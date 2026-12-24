@@ -152,9 +152,18 @@ class DesktopService:
             else:artifact=p['artifact']
             validate_result_artifact(artifact)
             payload=self.reproduce_result(artifact,p.get('source'),p.get('data'));kind='reproduction'
+        elif action=='export':
+            from .exports import export_result
+            with ProjectStore(p['project_path'],migrate=False) as project:
+                artifact=project.read_artifact(p['run_id'])
+                payload=export_result(artifact,p['path'],profile=p['profile'],share_policy=p.get('share_policy'),external_index=p.get('external_index',False),protected_paths=p.get('protected_paths',[]))
+                if payload.get('output_created'):project.record_export(p['run_id'],Path(p['path']).suffix,p['profile'],p['path'])
+            kind='export'
         elif action=='bundle_reproduce':
             from dataparadox.bundle import reproduce_bundle
-            payload=reproduce_bundle(p['bundle_path'],p.get('data'));kind='reproduction'
+            payload=reproduce_bundle(p['bundle_path'],p.get('data'));payload.pop('detail',None)
+            if payload.get('bundle_integrity_status')=='invalid':payload['reason_code']='bundle_integrity_error'
+            kind='reproduction'
         elif action=='holdout':
             from dataparadox.holdout import initialize_ledger,HoldoutUsageLedger,HoldoutProtocol,register_holdout_protocol,confirm_baseline_on_holdout
             from dataparadox.configuration import load_config

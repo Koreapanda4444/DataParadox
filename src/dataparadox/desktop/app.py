@@ -83,7 +83,7 @@ class MainWindow(QMainWindow):
 
     def display_artifact(self,artifact):
         from .presentation import ResultPresenter
-        self.artifact=artifact;self.presenter=ResultPresenter(artifact,trusted_worker=True);self.refresh_result_views();self.navigate('overview')
+        self.artifact=artifact;self.presenter=ResultPresenter(artifact,trusted_worker=True);self.refresh_result_views();self.pages['history'].update_export_options();self.navigate('overview')
 
     def refresh_result_views(self):
         if not self.presenter:return
@@ -149,6 +149,9 @@ class MainWindow(QMainWindow):
         elif request.action=='reproduce':
             if self.project:self.project.record_reproduction(request.payload['run_id'],result.payload)
             self.pages['history'].refresh();self.navigate('history')
+        elif request.action in ('export','bundle_reproduce'):
+            import json
+            self.pages['history'].refresh();self.pages['history'].result.setText(json.dumps(result.payload,ensure_ascii=False));self.navigate('history')
         elif request.action=='inspect':self.accept_input(result.payload)
         elif request.action=='preview':self.pages['data'].apply_page(result.payload)
         elif request.action=='holdout':

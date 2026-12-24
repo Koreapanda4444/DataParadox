@@ -14,6 +14,7 @@ def ledger_for(simpson,**ckw):
 
 def test_retry_counts_unique_candidates_once(simpson):
     l,p=ledger_for(simpson);key=next(iter(l.records))
+    l.records[key].update(baseline_frame_comparability='same',candidate_reference_claim_status='baseline_supported_descriptively',claim_comparison_valid=True)
     for state in ['scheduled','attempted','execution_error','scheduled','attempted','no_finding']:l.transition(key,state)
     m=l.snapshot(enumeration_complete=True)
     assert m['execution_attempted_count']==1 and m['evaluation_attempt_total']==2

@@ -128,3 +128,7 @@ C35: 200개 독립 유리수 oracle·Planner 누락 측정·100k/1m행 격리 su
 100k: off 4.459s/145.96MiB, on 2.277s/151.89MiB. 1m: off 48.148s/238.14MiB, on 20.707s/245.11MiB.
 오류 strict=0/분류 오류=0(참 strict5), 제한 검색에서 참 flip 후보3 중1 실행/2 미탐색을 별도 기록.
 원시 환경/설정/HEAD/측정은 benchmarks/scaling_2026-12-24.json, 한계는 benchmarks/README.md. 경쟁 실행은 not_benchmarked.
+
+C35-fix: 최종 수용 검토로 생산 후보 ID/계획 규칙·허용 매개변수·단일 제외 비용·실제 Witness 대비값을 재검증하도록 보강.
+실수 Claim 임계 근접치는 수학적 Finding과 분리하여 보류하고 가짜 Witness/완전 부재를 금지. split 제외 분자/지원량도 기록.
+스키마 손상 재현은 예외 탈출 대신 blocked. 누락/추가 필터·2범주 위장·비검색/빈공간/무자격/부분열거 수용 회귀 통과.

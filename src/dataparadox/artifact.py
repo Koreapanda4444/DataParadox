@@ -5,10 +5,10 @@ from importlib.resources import files
 import json
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator,ValidationError as SchemaValidationError
 from .alternatives import fraction, family_complete
-from .contracts import MetricSpec,ClaimSpec
-from .identity import claim_fingerprint,fingerprint,byte_fingerprint
+from .contracts import MetricSpec,ClaimSpec,ScanPolicy
+from .identity import claim_fingerprint,fingerprint,byte_fingerprint,candidate_identity
 from .manifest import validate_accounting,claim_flip_status,ManifestError
 from .numeric import sign
 
@@ -30,6 +30,7 @@ def _unique(items,key):
 def safe_relative_path(root, uri):
     _require(isinstance(uri,str) and uri and '\\' not in uri,'invalid_relative_index_path')
     path=PurePosixPath(uri)
+    _require(path.as_posix()==uri,'noncanonical_relative_index_path')
     _require(not path.is_absolute() and not PureWindowsPath(uri).drive and all(p not in ('.','..','') for p in path.parts)
              and '://' not in uri,'index_path_escape')
     root=Path(root).resolve(strict=True)
@@ -55,11 +56,14 @@ def load_candidates(artifact,base_dir=None):
 
 def validate_artifact(artifact,*,base_dir=None):
     schema=json.loads(files('dataparadox').joinpath('schemas/DataParadox_v1.7_RunArtifact.schema.json').read_text())
-    Draft202012Validator(schema).validate(artifact)
+    try:Draft202012Validator(schema).validate(artifact)
+    except SchemaValidationError as exc:raise ArtifactError('schema_validation_failed:'+'.'.join(map(str,exc.absolute_path))) from exc
     records=load_candidates(artifact,base_dir)
     # External records have the exact same record contract as embedded records.
     validator=Draft202012Validator({'$defs':schema['$defs'],'$ref':'#/$defs/candidate'})
-    for c in records:validator.validate(c)
+    for c in records:
+        try:validator.validate(c)
+        except SchemaValidationError as exc:raise ArtifactError('candidate_schema_validation_failed') from exc
     candidates=_unique(records,'candidate_id')
     evidence=_unique(artifact['evidence'],'evidence_id')
     witnesses=_unique(artifact['witnesses'],'witness_id')
@@ -133,5 +137,31 @@ def validate_artifact(artifact,*,base_dir=None):
         metric=MetricSpec.model_validate(artifact['metric_spec']);cs=ClaimSpec.model_validate(claim);cs.check_metric(metric)
         _require(artifact['run']['claim_fingerprint']==claim_fingerprint(cs,metric),'claim_fingerprint_mismatch')
         _require(artifact['run']['config_fingerprint']==fingerprint(artifact['resolved_config']),'config_fingerprint_mismatch')
+        policy=ScanPolicy.model_validate(artifact['resolved_config']['policy'])
+        for c in records:
+            _require(len(c['split_columns'])==1 and c['split_columns'][0] in cs.allowed_split_columns,'undeclared_split')
+            _require(c['transform_family'] in cs.allowed_transformations,'undeclared_transformation')
+            parameters=c.get('transform_parameters',{})
+            _require(set(parameters)==({'excluded_stratum_key'} if c['transform_family']=='exclude_whole_stratum' else set()),'unapproved_transformation_parameters')
+            expected,rules=candidate_identity(artifact['run']['input_fingerprint'],metric,cs,c['split_columns'][0],c['transform_family'],parameters,policy)
+            _require(c['candidate_id']==expected and c['planned_frame_rules']==rules,'planned_candidate_identity_mismatch')
+        universe=artifact['candidate_universe_definition']
+        _require(universe['input_fingerprint']==artifact['run']['input_fingerprint'] and universe['metric_fingerprint']==fingerprint(metric)
+                 and universe['claim_fingerprint']==artifact['run']['claim_fingerprint'],'universe_fingerprint_mismatch')
+        for w in witnesses.values():
+            c=candidates[w['candidate_id']]
+            if c['transform_family']=='stratify':
+                _require(w['witness_cost']['unit']=='additional_split_column_count' and fraction(w['witness_cost']['value_exact'])==1,'invalid_stratify_cost')
+                target=w.get('stratum_key')
+            else:
+                target=w.get('excluded_stratum_key')
+                _require(target==c['transform_parameters']['excluded_stratum_key'],'excluded_category_mismatch')
+                steps=[step for step in c.get('population_change_steps',[]) if step.get('operation')=='exclude_whole_stratum']
+                _require(len(steps)==1 and steps[0]['category']==target,'not_exactly_one_whole_category_exclusion')
+                base=artifact['baseline_metrics'];total=base['A']['support']+base['B']['support']
+                _require(fraction(w['witness_cost']['value_exact'])==Fraction(total-w['support_A']-w['support_B'],total),'exclusion_support_cost_mismatch')
+            comparisons=[v for v in c.get('evaluated_contrasts',[]) if v['stratum_key']==target]
+            _require(len(comparisons)==1 and comparisons[0]['effect_exact']==w['contrasted_effect_exact'],'witness_contrast_value_mismatch')
+            _require(w['support_A']==comparisons[0]['support_A'] and w['support_B']==comparisons[0]['support_B'],'witness_support_mismatch')
     return {'schema_status':'valid','reference_status':'valid','accounting_status':'valid',
             'math_status':'checked_from_exact_artifact_values','raw_input_reexecution':'not_run'}

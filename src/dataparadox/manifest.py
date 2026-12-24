@@ -81,7 +81,9 @@ def claim_flip_status(m,records):
     if m['enumeration_complete'] and m['candidate_count']==0: return 'empty_declared_space'
     if m['enumeration_complete'] and m['candidate_count']>0 and m['ineligible_count']==m['candidate_count']:
         return 'no_eligible_candidates'
-    comparable=all(r.get('claim_comparison_valid',True) for r in records if r['terminal_status'] in ('finding','no_finding'))
+    comparable=all(r.get('claim_comparison_valid',True) and r.get('baseline_frame_comparability','same')=='same'
+                   and r.get('candidate_reference_claim_status','baseline_supported_descriptively')=='baseline_supported_descriptively'
+                   for r in records if r['terminal_status'] in ('finding','no_finding'))
     full=m['exhaustive_within_declared_space'] and comparable
     if m['witness_item_count']:
         return 'observed_with_full_coverage' if full else 'observed_in_evaluated_candidates'

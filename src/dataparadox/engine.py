@@ -53,6 +53,11 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
     if reference is None: raise NumericError('missing_split_deferred_after_gate')
     ra,rb,rd=_effect_output(reference,metric,executor)
     comparability=compare_frames(registered,reference)
+    removed_rows=registered.frame.filter(pl.col(split).is_null())
+    if removed_rows.height:
+        removed_totals=aggregate(removed_rows,metric)
+        missing['excluded_support_by_group_exact']={g:exact(v.denominator) for (_,g),v in removed_totals.items()}
+        missing['excluded_numerator_by_group_exact']={g:exact(v.numerator) for (_,g),v in removed_totals.items()}
     reference_status=baseline_claim_status(rd,claim,numerically_indeterminate=numerically_indeterminate(rd,metric,claim.minimum_effect,max(abs(ra.value),abs(rb.value))))
     valid=comparability=='same' and reference_status=='baseline_supported_descriptively' and metric.kind!='count_rate'
     if metric.kind=='count_rate':candidate['reason_codes'].append('blocked_missing_exposure_witness_cost_contract')
@@ -111,8 +116,13 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
             result['influence']=influence_diagnostic(reference.frame,metric)
             influence=d04_evidence(candidate['candidate_id'],anchor,result['influence'])
             if influence:evidence.append(influence)
+    numeric_uncertain=[c for c in contrasts if numerically_indeterminate(c['delta'],metric,claim.minimum_effect,max(abs(c['a'].value),abs(c['b'].value)))]
+    if numeric_uncertain:
+        candidate['claim_comparison_valid']=False
+        candidate['reason_codes'].append('numerically_indeterminate_claim_contrast')
     if valid:
         for contrast in contrasts:
+            if contrast in numeric_uncertain:continue
             w=_witness(candidate,claim,contrast['delta'],contrast['a'],contrast['b'],rd,contrast['cost'],contrast['category'],population_change=population_change)
             if w: items.append(w)
     if population_change and delta*baseline_delta<0:
@@ -130,7 +140,7 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
     # Exact, valid nonflipping contrasts feed C14 without recomputing the candidate.
     candidate['evaluated_contrasts']=[{'stratum_key':c['category'],'effect_exact':exact(c['delta']),
                                        'support_A':int(c['a'].denominator),'support_B':int(c['b'].denominator),'witness_cost':c['cost']}
-                                      for c in contrasts] if valid else []
+                                      for c in contrasts if c not in numeric_uncertain] if valid else []
     return evidence,items
 
 

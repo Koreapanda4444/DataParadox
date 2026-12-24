@@ -1,0 +1,47 @@
+name: Windows Desktop package
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install build dependencies
+        run: python -m pip install ".[desktop]" "pyinstaller>=6.12,<7"
+      - name: Build standalone GUI and worker
+        run: python -m PyInstaller --noconfirm --clean packaging/windows/DataParadox.spec
+      - name: Build installer and archive
+        shell: pwsh
+        run: |
+          $version = python -c "from dataparadox.desktop import DESKTOP_VERSION; print(DESKTOP_VERSION)"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" packaging/windows/installer.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed' }
+          Compress-Archive -Path dist/DataParadox -DestinationPath "dist/installer/DataParadox-Desktop-$version-windows-x64-portable.zip"
+          Get-ChildItem dist/installer | Get-FileHash -Algorithm SHA256 | Format-List | Out-File dist/installer/SHA256SUMS.txt
+          python -m pip freeze | Out-File dist/installer/build-dependencies.txt
+      - name: Install and exercise native GUI
+        shell: pwsh
+        run: |
+          $installer = (Get-ChildItem dist/installer/*setup.exe).FullName
+          ./packaging/windows/smoke.ps1 -Installer $installer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DataParadox-Windows-package
+          path: dist/installer/*
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-native-acceptance
+          path: native-evidence/*
+          if-no-files-found: warn

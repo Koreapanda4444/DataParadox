@@ -118,7 +118,7 @@ class MainWindow(QMainWindow):
             self.artifact=result.payload;self.displayed_run_id=request.run_id;self.active_run_id=None
             if hasattr(self,'display_artifact'):self.display_artifact(result.payload)
             else:self.navigate('overview')
-            self.pages['history'].refresh()
+            self.pages['history'].refresh(request.run_id)
 
     def consume_job_failure(self,request,code):
         self.last_error=code
@@ -230,17 +230,26 @@ class MainWindow(QMainWindow):
         if self.project:self.project.close()
         if self.project_lock:self.project_lock.unlock()
         self.project_lock=lock;self.project=project;self.dataset=None;self.artifact=None;self.presenter=None;self.displayed_run_id=None
-        from .overview import OverviewPage
-        from .evidence_page import EvidencePage
-        from .alternatives_page import AlternativesPage
-        from .coverage_page import CoveragePage
-        for key,cls in [('overview',OverviewPage),('evidence',EvidencePage),('alternatives',AlternativesPage),('coverage',CoveragePage)]:self.replace_page(key,cls(self))
+        self.clear_result_views()
         self.pages['history'].refresh();self.pages['data'].previewModel.replace([],[])
         holdout=project.get('last_holdout_result')
         if holdout:self.pages['coverage'].accept_holdout(holdout)
         self.settings.remember(project.path);self.context.setText(project.get('name'))
         self.pages['home'].refresh();self.navigate('data')
         if hasattr(self,'project_changed'):self.project_changed()
+
+    def clear_result_views(self):
+        # Keep native Views/Scenes alive across project switches; clear only their data.
+        overview=self.pages['overview'];overview.presenter=None;overview.analysisChoice.clear();overview.countModel.replace([],[]);overview.banner.setText(self.prefs.text('no_result'))
+        for card in overview.cards.values():card.set_content('','—')
+        evidence=self.pages['evidence'];evidence.presenter=None;evidence.current_candidate=None;evidence.chart_rows=[];evidence.findingModel.replace([],[]);evidence.linkTree.clear();evidence.candidateChoice.clear();evidence.detailTree.clear();evidence.rateChart.clear();evidence.contributionChart.clear();evidence.sensitive.setChecked(False);evidence.sensitivity_confirmed=False
+        for model in evidence.models.values():model.replace([],[])
+        alternatives=self.pages['alternatives'];alternatives.presenter=None;alternatives.minimumModel.replace([],[]);alternatives.status.setText(self.prefs.state('not_evaluated'));alternatives.sensitive.setChecked(False);alternatives.sensitivity_confirmed=False
+        for model in alternatives.models.values():model.replace([],[])
+        for plot in alternatives.plots.values():plot.clear()
+        coverage=self.pages['coverage'];coverage.presenter=None;coverage.status.setText(self.prefs.text('no_result'))
+        for tree in coverage.trees.values():tree.clear()
+        coverage.ledgerModel.replace([],[]);coverage.ledgerPath.clear();coverage.ledgerId.clear();coverage.holdoutStatus.setText(self.prefs.state('not_validated'))
 
     def _source_changed(self,path):
         if self.dataset:
@@ -303,12 +312,15 @@ class MainWindow(QMainWindow):
 
 
 def main(argv=None):
-    parser=argparse.ArgumentParser(prog='dataparadox-desktop');parser.add_argument('--version',action='store_true')
+    parser=argparse.ArgumentParser(prog='dataparadox-desktop');parser.add_argument('--version',action='store_true');parser.add_argument('--acceptance',metavar='OUTPUT_DIRECTORY');parser.add_argument('--resume',action='store_true')
     args=parser.parse_args(argv)
     if args.version:print(DESKTOP_VERSION);return 0
     app=QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName('DataParadox Desktop');app.setOrganizationName('DataParadox')
     app.setApplicationVersion(DESKTOP_VERSION)
+    if args.acceptance:
+        from .acceptance import run_acceptance
+        return run_acceptance(args.acceptance,resume=args.resume)
     prefs=Preferences();prefs.apply()
     window=MainWindow(prefs);window.show()
     return app.exec()

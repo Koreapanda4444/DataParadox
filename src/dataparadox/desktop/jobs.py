@@ -38,7 +38,8 @@ class JobManager(QObject):
         process.errorOccurred.connect(lambda error:self._process_error(request.job_id,error))
         if getattr(sys,'frozen',False):arguments=['--worker',str(folder/'request.json')]
         else:arguments=['-m','dataparadox.desktop.launcher','--worker',str(folder/'request.json')]
-        process.setProgram(sys.executable);process.setArguments(arguments)
+        executable=str(Path(sys.executable).with_name('DataParadoxWorker.exe' if sys.platform=='win32' else 'DataParadoxWorker')) if getattr(sys,'frozen',False) else sys.executable
+        process.setProgram(executable);process.setArguments(arguments)
         self.busyChanged.emit(True);process.start();return request.job_id
 
     def _read(self,job_id):

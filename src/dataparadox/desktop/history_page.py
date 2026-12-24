@@ -24,8 +24,8 @@ class HistoryPage(Page):
         actions=QHBoxLayout();self.exportButton=self.button('export',self.export_dialog);actions.addWidget(self.exportButton);actions.addWidget(self.button('bundle_replay',self.replay_bundle));self.layout.addLayout(actions)
         self.exportProfile.currentIndexChanged.connect(self.update_export_options);self.update_export_options();self.refresh()
 
-    def refresh(self):
-        project=self.window.project;old=self.selected_id();self.runs=project.history(1000) if project else []
+    def refresh(self,preferred_id=None):
+        project=self.window.project;old=preferred_id or self.selected_id();self.runs=project.history(1000) if project else []
         fields=['id','mode','status','started_at','finished_at','reproduction_status']
         self.model.replace(fields,[[self.prefs.state(run.get(k)) if k in ('status','reproduction_status') else run.get(k) for k in fields] for run in self.runs])
         index=next((i for i,r in enumerate(self.runs) if r['id']==old),0)

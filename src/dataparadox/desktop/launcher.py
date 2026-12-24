@@ -4,6 +4,10 @@ import sys
 
 
 def main():
+    from pathlib import Path
+    if getattr(sys,'frozen',False) and Path(sys.executable).stem=='DataParadoxCLI':
+        from dataparadox.cli import app
+        app();return 0
     if '--worker' in sys.argv:
         from dataparadox.desktop.worker import main as worker_main
         return worker_main(sys.argv[sys.argv.index('--worker')+1:])

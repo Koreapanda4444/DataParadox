@@ -25,7 +25,7 @@ class MainWindow(QMainWindow):
         self.resize(1360,900);self.setMinimumSize(960,640)
         from .settings import DesktopSettings,DiagnosticLog
         self.settings=DesktopSettings(self.prefs.settings);self.diagnostic_log=DiagnosticLog();self.diagnostic_log.record('application_started')
-        self.project=None;self.dataset=None;self.artifact=None;self.pending_source_path=None;self.project_lock=None;self.pending_project_lock=None;self._close_after_job=False;self.active_run_id=None;self.displayed_run_id=None;self.last_error=None
+        self.project=None;self.dataset=None;self.artifact=None;self.pending_source_path=None;self.project_lock=None;self.pending_project_lock=None;self._close_after_job=False;self.active_run_id=None;self.displayed_run_id=None;self.last_error=None;self.presenter=None
         self.sourceWatcher=QFileSystemWatcher(self);self.sourceWatcher.fileChanged.connect(self._source_changed)
         root=QWidget();outer=QVBoxLayout(root);outer.setContentsMargins(0,0,0,0);outer.setSpacing(0)
         header=QFrame();header.setObjectName('header');top=QHBoxLayout(header)
@@ -59,7 +59,9 @@ class MainWindow(QMainWindow):
         self.replace_page('setup',SetupPage(self))
         from .run_page import RunPage
         from .jobs import JobManager
-        self.replace_page('run',RunPage(self));self.jobs=JobManager(self)
+        self.replace_page('run',RunPage(self))
+        from .overview import OverviewPage
+        self.replace_page('overview',OverviewPage(self));self.jobs=JobManager(self)
         self.jobs.progress.connect(self.pages['run'].on_progress);self.jobs.busyChanged.connect(self.pages['run'].on_busy)
         self.jobs.completed.connect(self._job_completed);self.jobs.failed.connect(self._job_failed)
         self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N')))
@@ -69,6 +71,17 @@ class MainWindow(QMainWindow):
 
 
 
+
+
+    def display_artifact(self,artifact):
+        from .presentation import ResultPresenter
+        self.artifact=artifact;self.presenter=ResultPresenter(artifact,trusted_worker=True);self.refresh_result_views();self.navigate('overview')
+
+    def refresh_result_views(self):
+        if not self.presenter:return
+        for key in ('overview','evidence','alternatives','coverage'):
+            page=self.pages[key]
+            if hasattr(page,'set_presenter'):page.set_presenter(self.presenter)
 
     def start_analysis(self):
         from .protocol import AnalysisPayload

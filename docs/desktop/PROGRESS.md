@@ -51,3 +51,7 @@ C14: 협력 취소+2초 grace 후 해당 worker 종료·idempotent cancel·중�
 C15: GUI→typed worker→기존 scan/audit→검증 정본/프로젝트 이력의 전체 경로 연결. 실제 예산·프로필·의미 확인을 적용.
 D05/06/09~12·D04 영향·D07 순위·D08 검정의 native 전용 폼/시나리오/설정 import/export도 연결했다.
 검증: GUI 클릭만으로 sample m0 Witness2→m.10 strict 유지/Witness0/NearMiss2→독립 scan 프로파일·private 정본 저장 통과.
+
+C16: 검증 정본의 baseline/수학 D01/Claim-flip/검증/Coverage/인과를 독립 카드와 단위별 카운터로 표시.
+scan은 지표별 선택·사전 Claim 해당 없음, 전용 분석은 초기 audit 판정을 상속하지 않는다. 정확 유리수와 표시값을 구분.
+검증: strict+Witness0+전공간 유효 Claim 미역전+not_validated의 동시 표시·정확43/240·m.1 보존 통과.

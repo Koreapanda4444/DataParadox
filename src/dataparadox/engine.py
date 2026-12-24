@@ -54,7 +54,8 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
     ra,rb,rd=_effect_output(reference,metric)
     comparability=compare_frames(registered,reference)
     reference_status=baseline_claim_status(rd,claim)
-    valid=comparability=='same' and reference_status=='baseline_supported_descriptively'
+    valid=comparability=='same' and reference_status=='baseline_supported_descriptively' and metric.kind!='count_rate'
+    if metric.kind=='count_rate':candidate['reason_codes'].append('blocked_missing_exposure_witness_cost_contract')
     transformed=reference
     population_change=candidate['transform_family']=='exclude_whole_stratum'
     items=[]
@@ -66,7 +67,7 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
         removed=(baseline_a.denominator+baseline_b.denominator)-(a.denominator+b.denominator)
         cost={'unit':'excluded_support_fraction','value':float(removed/(baseline_a.denominator+baseline_b.denominator)),
               'value_exact':exact(removed/(baseline_a.denominator+baseline_b.denominator)),
-              'excluded_support':int(removed),'baseline_support':int(baseline_a.denominator+baseline_b.denominator)}
+              'excluded_support_exact':exact(removed),'baseline_support_exact':exact(baseline_a.denominator+baseline_b.denominator)}
         result={'math_reversal_status':'not_applicable_population_change','baseline_effect':float(rd),
                 'baseline_effect_exact':exact(rd),'contrasted_effect':float(delta),'contrasted_effect_exact':exact(delta),
                 'contrasted_metrics':{'A':a.output(),'B':b.output()},'population_changed':True,

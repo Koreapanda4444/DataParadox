@@ -42,3 +42,11 @@ def test_count_rate_uses_exposure_and_can_exceed_one(tmp_path):
     assert r['baseline_metrics']['A']['value']==48
     assert r['candidates'][0]['math_reversal_status']=='not_applicable_metric_kind'
     assert all(e['detector_id']!='D01' for e in r['evidence'])
+
+
+def test_fractional_exposure_has_no_implicit_integer_witness_cost(tmp_path):
+    p=tmp_path/'exposure.csv';p.write_text('group,s,x,n\nA,e,45,50\nA,h,12,30\nB,e,19,20\nB,h,45,100\n')
+    m=metric(kind='count_rate',event_count='x',exposure_sum='n',exposure_unit='person-hour',observation_period='same_shift')
+    r=audit(p,m,claim())
+    assert r['manifest']['claim_flip_search_status']=='indeterminate' and not r['witnesses']
+    assert 'blocked_missing_exposure_witness_cost_contract' in r['candidates'][0]['reason_codes']

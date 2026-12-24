@@ -101,5 +101,17 @@ def bundle_reproduce_command(bundle:str,data:str|None=None):
     if result['reproduction_status']!='matched':raise typer.Exit(code=2)
 
 
+@app.command(name="share")
+def share_command(artifact:str,output:str=typer.Option(...),policy:str=typer.Option(...)):
+    """Export a separate redacted summary after an explicit disclosure policy check."""
+    import json
+    from pathlib import Path
+    from .configuration import load_config
+    from .sharing import export_shared
+    result=export_shared(json.loads(Path(artifact).read_text()),output,load_config(policy))
+    typer.echo(json.dumps(result))
+    if not result['output_created']:raise typer.Exit(code=2)
+
+
 if __name__ == "__main__":
     app()

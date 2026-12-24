@@ -65,7 +65,9 @@ class MainWindow(QMainWindow):
         from .evidence_page import EvidencePage
         self.replace_page('evidence',EvidencePage(self))
         from .alternatives_page import AlternativesPage
-        self.replace_page('alternatives',AlternativesPage(self));self.jobs=JobManager(self)
+        self.replace_page('alternatives',AlternativesPage(self))
+        from .coverage_page import CoveragePage
+        self.replace_page('coverage',CoveragePage(self));self.jobs=JobManager(self)
         self.jobs.progress.connect(self.pages['run'].on_progress);self.jobs.busyChanged.connect(self.pages['run'].on_busy)
         self.jobs.completed.connect(self._job_completed);self.jobs.failed.connect(self._job_failed)
         self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N')))
@@ -139,6 +141,9 @@ class MainWindow(QMainWindow):
             if source:self.request_import(source['source_path'],source['parse_options'],expected_fingerprint=source['input_fingerprint'])
         elif request.action=='inspect':self.accept_input(result.payload)
         elif request.action=='preview':self.pages['data'].apply_page(result.payload)
+        elif request.action=='holdout':
+            self.pages['coverage'].accept_holdout(result.payload)
+            if self.project:self.project.set('last_holdout_result',result.payload)
         elif hasattr(self,'consume_job_result'):self.consume_job_result(request,result)
         self.diagnostic_log.record('job_completed')
         if self._close_after_job:QTimer.singleShot(0,self.close)

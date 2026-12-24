@@ -136,5 +136,22 @@ class DesktopService:
         elif action=='bundle_reproduce':
             from dataparadox.bundle import reproduce_bundle
             payload=reproduce_bundle(p['bundle_path'],p.get('data'));kind='reproduction'
+        elif action=='holdout':
+            from dataparadox.holdout import initialize_ledger,HoldoutUsageLedger,HoldoutProtocol,register_holdout_protocol,confirm_baseline_on_holdout
+            from dataparadox.configuration import load_config
+            if p['operation']=='initialize':
+                identifier=initialize_ledger(p['path']);payload={'ledger_id':identifier,'path':p['path'],'ledger_integrity_status':'verified_local_chain','records':[]}
+            else:
+                ledger=HoldoutUsageLedger(p['path'],p['expected_id']);stored,_=ledger.read()
+                if p['operation']=='inspect':payload={'records':stored['records'],'ledger_integrity_status':'verified_local_chain'}
+                elif p['operation'] in ('register','confirm'):
+                    artifact=p['artifact'];validate_result_artifact(artifact)
+                    protocol=HoldoutProtocol.model_validate(load_config(p['protocol_path']))
+                    if p['operation']=='register':
+                        register_holdout_protocol(ledger,protocol,artifact['run']['run_id']);payload={'ledger_integrity_status':'verified_local_chain','validation_status':'not_validated'}
+                    else:payload=confirm_baseline_on_holdout(artifact,p['data'],ledger,protocol)
+                    payload['records']=ledger.read()[0]['records']
+                else:raise ValueError('unsupported_holdout_operation')
+            kind='holdout'
         else:raise ValueError('action_not_yet_connected')
         return JobResult(job_id=request.job_id,action=action,result_type=kind,payload=payload,engine_validation='validated' if kind=='artifact' else 'not_applicable')

@@ -184,3 +184,5 @@ class Preferences(QObject):
     def apply(self):
         from .theme import apply_theme
         if QApplication.instance():apply_theme(QApplication.instance(),self.theme,self.scale)
+
+STRINGS.update({'holdout_notice': ('Inference and causality are separate from search. The local checksum ledger cannot authenticate an externally replaced history. Confirmation applies only to a preregistered baseline Claim; reuse is blocked.', '표본추론·인과관계는 탐색 결과와 별개입니다. 원장은 로컬 체크섬 체인으로, 외부 교체의 진위를 보증하지 않습니다. 확인은 사전 등록된 기준 Claim에만 적용되며 재사용은 차단됩니다.'), 'open_ledger': ('Choose ledger', '원장 선택'), 'inspect_ledger': ('Inspect ledger', '원장 검사'), 'new_ledger': ('New ledger', '새 원장'), 'holdout_confirm': ('Validate registered holdout', '등록된 Holdout 검증'), 'registered_protocol': ('Choose preregistered protocol', '사전 등록된 검증 프로토콜 선택'), 'holdout_data': ('Choose independent holdout data', '독립 Holdout 데이터 선택'), 'register_protocol': ('Register protocol before access', '접근 전 프로토콜 등록')})

@@ -1,0 +1,77 @@
+"""Independent coverage, inference, population and persistent holdout inspection."""
+
+from PySide6.QtWidgets import QTabWidget,QWidget,QVBoxLayout,QTreeWidget,QTableView,QHBoxLayout,QLineEdit,QFileDialog,QLabel
+from .widgets import Page,configure_table
+from .models import ReadOnlyTableModel
+
+
+class CoveragePage(Page):
+    def __init__(self,window):
+        super().__init__(window,'coverage');self.presenter=None
+        self.status=self.label('no_result');self.layout.addWidget(self.status)
+        self.tabs=QTabWidget();self.trees={}
+        for key in ('coverage','validation','frames'):
+            tree=QTreeWidget();tree.setHeaderLabels(['field','value']);self.trees[key]=tree;self.tabs.addTab(tree,self.prefs.text(key))
+        holdout=QWidget();layout=QVBoxLayout(holdout);layout.addWidget(self.label('holdout_notice'))
+        self.ledgerPath=QLineEdit();self.ledgerPath.setReadOnly(True);row=QHBoxLayout();row.addWidget(self.ledgerPath,1);row.addWidget(self.button('open_ledger',self.choose_ledger));layout.addLayout(row)
+        self.ledgerId=QLineEdit();self.ledgerId.setPlaceholderText('expected ledger_id');layout.addWidget(self.ledgerId)
+        row=QHBoxLayout();row.addWidget(self.button('inspect_ledger',self.inspect_ledger));row.addWidget(self.button('new_ledger',self.new_ledger));row.addWidget(self.button('register_protocol',self.register_protocol));row.addWidget(self.button('holdout_confirm',self.confirm_holdout));layout.addLayout(row)
+        self.holdoutStatus=QLabel(self.prefs.state('not_validated'));self.holdoutStatus.setWordWrap(True);layout.addWidget(self.holdoutStatus)
+        self.ledgerTable=QTableView();configure_table(self.ledgerTable);self.ledgerModel=ReadOnlyTableModel();self.ledgerTable.setModel(self.ledgerModel);layout.addWidget(self.ledgerTable)
+        self.tabs.addTab(holdout,'Holdout');self.layout.addWidget(self.tabs,1)
+
+    def set_presenter(self,presenter):self.presenter=presenter;self.render()
+
+    def render(self):
+        if not self.presenter:return
+        from .evidence_page import EvidencePage
+        p=self.presenter;selected=p.selected;manifest=selected.get('manifest',{})
+        self.status.setText(self.prefs.state(manifest.get('claim_flip_search_status','not_applicable'))+' · '+self.prefs.state('not_established'))
+        values={'coverage':manifest or {'status':'not_applicable','profile':p.artifact.get('artifact_profile')},
+                'validation':{'causal_status':p.artifact.get('causal_status','not_established'),'validation_status':p.summary()['validation_statuses'],
+                              'inference':selected.get('baseline_metrics',{}).get('uncertainty',{}),'findings':[{'phenomenon_id':f['phenomenon_id'],'validation_status':f.get('validation_status','not_validated')} for f in p.findings()],
+                              'policy':p.artifact.get('scan_policy',p.artifact.get('policy',{}))},
+                'frames':[{'candidate_id':c['candidate_id'],**{k:v for k,v in c.items() if k.endswith(('claim_status','population_fingerprint')) or k in ('transform_family','baseline_frame_comparability','terminal_status','reason_codes')}} for c in p.candidates()]}
+        for key,value in values.items():
+            tree=self.trees[key];tree.clear();EvidencePage.fill_tree(self,tree.invisibleRootItem(),value)
+
+    def fill_tree(self,*args,**kwargs):
+        from .evidence_page import EvidencePage
+        return EvidencePage.fill_tree(self,*args,**kwargs)
+
+    def choose_ledger(self):
+        path,_=QFileDialog.getOpenFileName(self,self.prefs.text('open_ledger'),'', 'JSON (*.json)')
+        if path:self.ledgerPath.setText(path)
+
+    def inspect_ledger(self):
+        if not self.window.jobs.busy:self.window.jobs.start('holdout',{'operation':'inspect','path':self.ledgerPath.text(),'expected_id':self.ledgerId.text()})
+
+    def new_ledger(self):
+        path,_=QFileDialog.getSaveFileName(self,self.prefs.text('new_ledger'),'', 'JSON (*.json)')
+        if path and not self.window.jobs.busy:self.window.jobs.start('holdout',{'operation':'initialize','path':path})
+
+    def register_protocol(self):
+        if not self.presenter or not self.presenter.is_audit or self.window.jobs.busy:return
+        path,_=QFileDialog.getOpenFileName(self,self.prefs.text('registered_protocol'),'', 'JSON/YAML (*.json *.yaml *.yml)')
+        if path:self.window.jobs.start('holdout',{'operation':'register','path':self.ledgerPath.text(),'expected_id':self.ledgerId.text(),'protocol_path':path,'artifact':self.presenter.artifact})
+
+    def confirm_holdout(self):
+        if not self.presenter or not self.presenter.is_audit or self.window.jobs.busy:return
+        protocol,_=QFileDialog.getOpenFileName(self,self.prefs.text('registered_protocol'),'', 'JSON/YAML (*.json *.yaml *.yml)')
+        if not protocol:return
+        data,_=QFileDialog.getOpenFileName(self,self.prefs.text('holdout_data'),'', 'Data (*.csv *.parquet)')
+        if data:self.window.jobs.start('holdout',{'operation':'confirm','path':self.ledgerPath.text(),'expected_id':self.ledgerId.text(),'protocol_path':protocol,'data':data,'artifact':self.presenter.artifact})
+
+    def accept_holdout(self,payload):
+        if payload.get('ledger_id'):
+            self.ledgerPath.setText(payload['path']);self.ledgerId.setText(payload['ledger_id'])
+        self.holdoutStatus.setText(self.prefs.state(payload.get('validation_status','not_validated'))+' · '+payload.get('ledger_integrity_status','unverified')+' · '+payload.get('reason_code',''))
+        records=payload.get('records',[])
+        fields=['record_sequence','event_type','usage_time','used_for_selection','viewed_result','linked_run_ids']
+        self.ledgerModel.replace(fields,[[r.get(k) for k in fields] for r in records])
+
+    def retranslate(self):
+        super().retranslate()
+        if hasattr(self,'tabs'):
+            for i,key in enumerate(('coverage','validation','frames')):self.tabs.setTabText(i,self.prefs.text(key))
+        self.render()

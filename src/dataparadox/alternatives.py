@@ -14,7 +14,7 @@ def family_complete(artifact, family):
     if not m['candidate_universe_defined'] or not m['enumeration_complete']:return False
     records=[c for c in artifact['candidates'] if c['transform_family']==family]
     return all(c['terminal_status'] in ('finding','no_finding','ineligible')
-               and (c['terminal_status']=='ineligible' or c.get('claim_comparison_valid',False)) for c in records)
+               and (c['terminal_status']=='ineligible' or c.get('claim_comparison_valid',c.get('baseline_frame_comparability')=='same' and c.get('candidate_reference_claim_status')=='baseline_supported_descriptively')) for c in records)
 
 
 def witness_order(w):

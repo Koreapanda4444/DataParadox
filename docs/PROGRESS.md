@@ -102,3 +102,7 @@ C27: D05 명시 기간창·입력 시간대·최소 길이/지원량·baseline �
 
 C28: D06 day/week/month 집계 비교·원래 분자/분모 보존 검산·pooled 동일 estimand와 equal-period 평균의 다른 estimand 분리·CLI 구현.
 검증: 집계 빈도별 정확 지원량/pooled 효과 보존·단위/기간 경계·불완전 bin 비교 보류·결정적 재실행 통과.
+
+C29: root Python audit/scan API·AnalysisResult 내보내기·확정 지표 집중 scan·중립 0/1 auto_safe·별도 ScanArtifact 1.7·CLI/API 공통 실행 구현.
+scan은 등록 Claim/Witness 지위를 출력하지 않으며 동률 baseline의 이질성도 평가. 시간/집계/scan 프로파일 실제 재현 지원.
+검증: Python/CLI 동일 계산·JSON/HTML·scan schema·자동 의미 한계·동률 이질성·재실행 matched 통과. 단계6 누적 회귀 통과.

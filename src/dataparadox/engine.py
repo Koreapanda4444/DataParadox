@@ -159,7 +159,7 @@ def _findings(evidence,candidates,run_id):
     return found
 
 
-def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None):
+def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None, _scan_descriptive=False):
     dataset=data if isinstance(data,DatasetHandle) else load_dataset(data)
     metric=metric if isinstance(metric,MetricSpec) else MetricSpec.model_validate(metric)
     claim=claim if isinstance(claim,ClaimSpec) else ClaimSpec.model_validate(claim)
@@ -183,7 +183,8 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
     planner=Planner(dataset,registered,metric,claim,policy)
     ledger=SearchLedger();evidence=[];witnesses=[]
     start=time.monotonic()
-    if status=='baseline_supported_descriptively':
+    should_search=status=='baseline_supported_descriptively' or (_scan_descriptive and baseline_metrics is not None)
+    if should_search:
         iterator=planner.candidates()
         while policy.max_candidates_generated is None or len(ledger.records)<policy.max_candidates_generated:
             try:candidate=next(iterator)
@@ -208,7 +209,7 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
     candidates=ledger.finalize()
     run_id=str(uuid4())
     findings=_findings(evidence,candidates,run_id)
-    manifest=ledger.snapshot(enumeration_complete=planner.enumeration_complete,universe_defined=status=='baseline_supported_descriptively',
+    manifest=ledger.snapshot(enumeration_complete=planner.enumeration_complete,universe_defined=should_search,
                              findings=findings,evidence=evidence,witnesses=witnesses,duplicate_suppressed_count=planner.duplicate_suppressed_count)
     semantic_fp=claim_fingerprint(claim,metric)
     registration=registration or ClaimRegistration(claim_fingerprint=semantic_fp)

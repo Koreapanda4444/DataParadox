@@ -77,7 +77,11 @@ def reproduce_command(artifact: str, data: str | None = None):
     import json
     from pathlib import Path
     from .reproduction import reproduce
-    result=reproduce(json.loads(Path(artifact).read_text()),data,base_dir=Path(artifact).parent)
+    payload=json.loads(Path(artifact).read_text())
+    if payload.get('artifact_profile'):
+        from .api import reproduce_profile
+        result=reproduce_profile(payload,data)
+    else:result=reproduce(payload,data,base_dir=Path(artifact).parent)
     typer.echo(json.dumps(result,ensure_ascii=False))
     if result['reproduction_status']!='matched':raise typer.Exit(code=2)
 
@@ -133,6 +137,27 @@ def grain_compare_command(data:str,metric:str=typer.Option(...),time_spec:str=ty
     result=compare_aggregation_grains(data,load_config(metric),load_config(time_spec),frequencies.split(','))
     atomic_write(output,json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     typer.echo('Aggregation-grain comparison saved.')
+
+
+@app.command(name="scan")
+def scan_command(data:str,output:str=typer.Option(...),metric:str|None=None,split:str|None=None,
+                 target:str|None=None,compare:str|None=None,numerator:str|None=None,denominator:str|None=None):
+    """Explore confirmed metrics or neutral 0/1 proportions without registering claims."""
+    from .api import scan,ScanConfig
+    from .contracts import MetricSpec
+    from .configuration import load_config
+    from .data import load_dataset
+    metrics=[MetricSpec.model_validate(load_config(metric))] if metric else []
+    if target or numerator or denominator:
+        if not compare:raise typer.BadParameter('--compare is required for focused scan')
+        d=load_dataset(data);levels=sorted(str(v) for v in d.frame[compare].drop_nulls().unique().to_list())
+        metrics=[MetricSpec(metric_id='focused_metric',grain='individual' if target else 'aggregated',kind='binomial_rate',
+                            target=target,positive_label='1' if target else None,negative_label='0' if target else None,
+                            numerator=numerator,denominator=denominator,comparison_column=compare,comparison_levels=levels,unit='proportion')]
+    result=scan(data,ScanConfig(metrics=metrics,split_columns=split.split(',') if split else None))
+    if output.endswith('.html'):result.export_html(output)
+    else:result.export_json(output)
+    typer.echo(result['status'])
 
 
 if __name__ == "__main__":

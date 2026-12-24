@@ -1,0 +1,14 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:dataparadox:scan-artifact-schema:1.7",
+  "type":"object",
+  "required":["artifact_schema_version","artifact_profile","export_profile","run","input_fingerprint","scan_config","analyses","status","claim_registration_status","validation_status","causal_status"],
+  "properties":{
+    "artifact_schema_version":{"const":"1.7"},"artifact_profile":{"const":"scan"},"export_profile":{"const":"local_full"},
+    "run":{"type":"object","required":["run_id","engine_version","execution_environment"]},"input_fingerprint":{"type":"string"},
+    "scan_config":{"type":"object"},"analyses":{"type":"array","items":{"type":"object","required":["metric_spec","baseline_metrics","manifest","candidates","findings","evidence"]}},
+    "status":{"enum":["completed","needs_confirmation"]},"claim_registration_status":{"const":"not_registered_exploratory_scan"},
+    "validation_status":{"const":"not_validated"},"causal_status":{"const":"not_established"}
+  },
+  "not":{"anyOf":[{"required":["claim_spec"]},{"required":["claim_status"]},{"required":["witnesses"]}]}
+}

@@ -27,7 +27,8 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" packaging/windows/installer.iss
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed' }
           Compress-Archive -Path dist/DataParadox -DestinationPath "dist/installer/DataParadox-Desktop-$version-windows-x64-portable.zip"
-          Get-ChildItem dist/installer | Get-FileHash -Algorithm SHA256 | Format-List | Out-File dist/installer/SHA256SUMS.txt
+          $hashes = Get-ChildItem dist/installer -File | Where-Object { $_.Extension -in '.exe','.zip' } | Get-FileHash -Algorithm SHA256
+          $hashes | Format-List | Out-File dist/installer/SHA256SUMS.txt
           python -m pip freeze | Out-File dist/installer/build-dependencies.txt
       - name: Install and exercise native GUI
         shell: pwsh

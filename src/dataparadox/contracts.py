@@ -157,5 +157,6 @@ class ScanPolicy(Contract):
     top_k_per_family: int = Field(default=3, ge=1)
     standardization_reference_weights: dict[str, str] | None = None
     random_seed: int = 0
+    memory_budget_bytes: int | None = Field(default=None,ge=1)
     cache_max_bytes: int = Field(default=32 * 1024 * 1024, ge=0)
     policy_version: Literal["1.7"] = "1.7"

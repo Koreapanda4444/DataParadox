@@ -116,6 +116,8 @@ def reference_frame(dataset, registered, split, policy, comparison_column):
     if missing.height and policy == "defer":
         return None, {"reason_code": "missing_split_deferred", "removed_row_count": 0,
                       "missing_row_count": missing.height}
+    if not missing.height:
+        return registered.model_copy(update={'rule_fingerprint':fingerprint({'reference_split':split,'missing_split_policy':policy})}),{'missing_row_count':0,'removed_row_count':0,'removed_rows_by_group':{}}
     selected = registered.frame.filter(pl.col(split).is_not_null())
     counts = {str(g): int(n) for g, n in missing.group_by(comparison_column).len().iter_rows()}
     changes = [] if not missing.height else [{"operation": "complete_case_split", "column": split,

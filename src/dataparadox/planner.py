@@ -53,9 +53,10 @@ class Planner:
     def candidates(self):
         seen=set()
         for split in sorted(self.claim.allowed_split_columns):
-            diagnostics=self.column_diagnostics.setdefault(split,partition_diagnostics(
-                self.dataset,self.registered.frame,self.metric,split,self.claim.missing_split_policy,self.policy))
-            categories=(sorted({str(v) for v in self.registered.frame[split].drop_nulls().to_list()})
+            if split not in self.column_diagnostics:self.column_diagnostics[split]=partition_diagnostics(
+                self.dataset,self.registered.frame,self.metric,split,self.claim.missing_split_policy,self.policy)
+            diagnostics=self.column_diagnostics[split]
+            categories=(sorted({str(v) for v in self.registered.frame[split].drop_nulls().unique().to_list()})
                         if split in self.registered.frame.columns else [])
             for family in sorted(self.claim.allowed_transformations):
                 params=[{}] if family=="stratify" else [{"excluded_stratum_key":v} for v in categories]

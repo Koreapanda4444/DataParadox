@@ -1,5 +1,6 @@
 """Capability and partition gates separate arithmetic from inference support."""
 
+import polars as pl
 from .contracts import Contract, ScanPolicy
 from .data import ROW_ID, profile_dataset
 from .numeric import integer, rational
@@ -52,9 +53,10 @@ def partition_diagnostics(dataset, frame, metric, split, missing_split_policy="d
         return {"status":"ineligible","eligibility_reason_codes":["split_is_comparison_column"],"per_level_support":[]}
     if split not in frame.columns or split == ROW_ID:
         return {"status":"ineligible","eligibility_reason_codes":["missing_or_reserved_split"],"per_level_support":[]}
-    rows = frame.select([metric.comparison_column, split]).to_dicts()
-    categories = sorted({str(r[split]) for r in rows if r[split] is not None})
-    missing = sum(r[split] is None for r in rows)
+    grouped=frame.select([metric.comparison_column,split]).group_by([metric.comparison_column,split]).len()
+    counts={(str(g),str(s)):int(n) for g,s,n in grouped.iter_rows() if s is not None}
+    categories=sorted({s for g,s in counts})
+    missing=frame[split].null_count()
     reasons, warnings = [], []
     status = "eligible"
     if len(categories) < 2:
@@ -73,7 +75,7 @@ def partition_diagnostics(dataset, frame, metric, split, missing_split_policy="d
     for category in categories:
         item = {"stratum_key":category,"rows_by_group":{}}
         for group in metric.comparison_levels:
-            n = sum(str(r[metric.comparison_column]) == group and str(r[split]) == category for r in rows if r[split] is not None)
+            n = counts.get((group,category),0)
             item["rows_by_group"][group] = n
             if not n and status == "eligible":
                 status, reasons = "ineligible", ["missing_comparison_level_in_partition"]

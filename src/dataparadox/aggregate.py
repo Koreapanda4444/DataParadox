@@ -80,7 +80,7 @@ def _pair(row, metric):
         if frequency == 0:
             return None, "zero_frequency_weight"
         x, n = x * frequency, n * frequency
-    return (Fraction(x), Fraction(n)), None
+    return (x, n), None
 
 
 def metric_population(dataset, filtered, metric):
@@ -99,7 +99,7 @@ def metric_population(dataset, filtered, metric):
                 raise NumericError("missing_metric_deferred")
         else:
             ids.append(row[ROW_ID])
-    selected = filtered.frame.filter(pl.col(ROW_ID).is_in(ids))
+    selected = filtered.frame if not counts else filtered.frame.filter(pl.col(ROW_ID).is_in(ids))
     steps = filtered.population_change_steps + ([{"operation":"metric_validity","reasons":dict(counts)}] if counts else [])
     result = make_frame(dataset, selected, {"metric":metric,"filtered_rule":filtered.rule_fingerprint},
                         steps=steps, removed_row_count=sum(counts.values()), removed_rows_by_group=dict(excluded_by_group))
@@ -109,9 +109,10 @@ def metric_population(dataset, filtered, metric):
                     "null_count":sum(v for k,v in counts.items() if k.startswith("missing"))}
 
 
-def aggregate(frame: pl.DataFrame, metric, split: str | None = None) -> dict:
+def aggregate(frame: pl.DataFrame, metric, split: str | None = None, *, cancelled=None) -> dict:
     totals = {}
-    for row in frame.iter_rows(named=True):
+    for index,row in enumerate(frame.iter_rows(named=True)):
+        if cancelled and index%4096==0 and cancelled():raise NumericError("cancelled_during_aggregate")
         group = str(row[metric.comparison_column])
         if group not in metric.comparison_levels:
             continue
@@ -120,11 +121,11 @@ def aggregate(frame: pl.DataFrame, metric, split: str | None = None) -> dict:
         pair, why = _pair(row, metric)
         if why:
             raise NumericError("aggregate_requires_valid_metric_population:" + why)
-        entry = totals.setdefault(key, [Fraction(0),Fraction(0),0])
+        entry = totals.setdefault(key, [0,0,0])
         entry[0] += pair[0]
         entry[1] += pair[1]
         entry[2] += 1
-    result = {key: MetricValue(numerator=x,denominator=n,valid_row_count=rows,kind=metric.kind)
+    result = {key: MetricValue(numerator=Fraction(x),denominator=Fraction(n),valid_row_count=rows,kind=metric.kind)
               for key,(x,n,rows) in totals.items()}
     return result
 

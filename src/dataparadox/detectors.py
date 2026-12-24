@@ -14,10 +14,10 @@ def analysis_anchor(dataset_fingerprint, metric, registered, candidate, split):
                         "split_context":split,"comparison_levels":metric.comparison_levels})
 
 
-def evaluate_d01(reference, metric, split, policy=None):
+def evaluate_d01(reference, metric, split, policy=None, executor=None):
     policy = policy or ScanPolicy()
-    totals = aggregate(reference.frame, metric)
-    by_split = aggregate(reference.frame, metric, split)
+    totals = executor.summarize(reference,metric) if executor else aggregate(reference.frame,metric)
+    by_split = executor.summarize(reference,metric,split) if executor else aggregate(reference.frame,metric,split)
     a,b,delta = comparison(totals,metric.comparison_levels)
     categories = sorted({key for key,_ in by_split})
     if None in categories or len(categories)<2:

@@ -28,8 +28,8 @@ def execution_environment():
     return {'python':platform.python_version(),'platform':platform.platform(),'dependencies':packages}
 
 
-def _effect_output(frame, metric):
-    a,b,delta=comparison(aggregate(frame.frame,metric),metric.comparison_levels)
+def _effect_output(frame, metric, executor=None):
+    a,b,delta=comparison(executor.summarize(frame,metric) if executor else aggregate(frame.frame,metric),metric.comparison_levels)
     return a,b,delta
 
 
@@ -47,11 +47,11 @@ def _witness(candidate, claim, delta, a, b, reference_delta, cost, category, *, 
             'witness_cost':cost,'evidence_ids':[], 'validation_status':'not_validated','causal_status':'not_established'}
 
 
-def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, baseline_delta):
+def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, baseline_delta, executor=None):
     split=candidate['split_columns'][0]
     reference,missing=reference_frame(dataset,registered,split,claim.missing_split_policy,metric.comparison_column)
     if reference is None: raise NumericError('missing_split_deferred_after_gate')
-    ra,rb,rd=_effect_output(reference,metric)
+    ra,rb,rd=_effect_output(reference,metric,executor)
     comparability=compare_frames(registered,reference)
     reference_status=baseline_claim_status(rd,claim,numerically_indeterminate=numerically_indeterminate(rd,metric,claim.minimum_effect,max(abs(ra.value),abs(rb.value))))
     valid=comparability=='same' and reference_status=='baseline_supported_descriptively' and metric.kind!='count_rate'
@@ -62,8 +62,8 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
     if population_change:
         category=candidate['transform_parameters']['excluded_stratum_key']
         transformed=exclude_whole_category(dataset,reference,split,category)
-        a,b,delta=_effect_output(transformed,metric)
-        baseline_a,baseline_b,_=_effect_output(registered,metric)
+        a,b,delta=_effect_output(transformed,metric,executor)
+        baseline_a,baseline_b,_=_effect_output(registered,metric,executor)
         removed=(baseline_a.denominator+baseline_b.denominator)-(a.denominator+b.denominator)
         cost={'unit':'excluded_support_fraction','value':float(removed/(baseline_a.denominator+baseline_b.denominator)),
               'value_exact':exact(removed/(baseline_a.denominator+baseline_b.denominator)),
@@ -74,8 +74,8 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
                 'comparison_scope_changed':False,'estimand_changed':'unknown','causal_status':'not_established'}
         contrasts=[{'category':category,'delta':delta,'a':a,'b':b,'cost':cost}]
     else:
-        result=evaluate_d01(reference,metric,split,policy)
-        by_split=aggregate(reference.frame,metric,split)
+        result=evaluate_d01(reference,metric,split,policy,executor)
+        by_split=executor.summarize(reference,metric,split) if executor else aggregate(reference.frame,metric,split)
         contrasts=[]
         for row in result['subgroup_effects']:
             a,b,delta=comparison(by_split,metric.comparison_levels,row['stratum_key'])
@@ -166,16 +166,20 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
     claim.check_metric(metric)
     policy=policy or ScanPolicy(max_candidates_executed=None if claim.search_profile=='exhaustive_small' else 1000)
     dataset.verify_source()
+    from .executor import AggregateExecutor
+    executor=AggregateExecutor(policy.cache_max_bytes,cancelled)
     registered=baseline_frame(dataset,claim.baseline_population_filters)
     gate=metric_gate(dataset,metric)
     reason_codes=gate.reason_codes.copy()
     baseline_metrics=None
     status='not_computable'
     missing={}
-    if gate.status=='eligible':
+    memory_blocked=policy.memory_budget_bytes is not None and dataset.frame.estimated_size()>policy.memory_budget_bytes
+    if memory_blocked:reason_codes.append('estimated_dataframe_memory_budget_exceeded')
+    if gate.status=='eligible' and not memory_blocked:
         try:
             registered,missing=metric_population(dataset,registered,metric)
-            ba,bb,bd=_effect_output(registered,metric)
+            ba,bb,bd=_effect_output(registered,metric,executor)
             baseline_metrics={'A':ba.output(),'B':bb.output(),'effect_delta':float(bd),'effect_exact':exact(bd)}
             status=baseline_claim_status(bd,claim,numerically_indeterminate=numerically_indeterminate(bd,metric,claim.minimum_effect,max(abs(ba.value),abs(bb.value))))
         except NumericError as exc:
@@ -200,7 +204,7 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
                 continue
             ledger.transition(key,'scheduled');ledger.transition(key,'attempted')
             try:
-                ev,ws=_evaluate_candidate(dataset,registered,metric,claim,policy,candidate,bd)
+                ev,ws=_evaluate_candidate(dataset,registered,metric,claim,policy,candidate,bd,executor)
                 evidence.extend(ev);witnesses.extend(ws)
                 ledger.transition(key,'finding' if ev else 'no_finding')
             except (NumericError,ValueError,pl.exceptions.PolarsError) as exc:
@@ -244,6 +248,8 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
                                           'tested_candidate_count':manifest['executed_count'],
                                           'selection_warning':'Exploratory search is not independent confirmation.'}
     from .interpretation import interpretation_risks
+    artifact['resource_usage']={'aggregate_cache':executor.statistics(),'dataframe_estimated_bytes':dataset.frame.estimated_size(),
+                                'memory_budget_bytes':policy.memory_budget_bytes,'memory_limit_scope':'estimated_dataframe_soft_gate_not_process_rss'}
     artifact['interpretation_risks']=interpretation_risks(metric)
     artifact['analysis_correspondence']={'metric_definition_key':fingerprint(metric),'claim_semantic_key':semantic_fp,
                                         'audit_diff_status':'not_implemented_followup','advanced_redundancy_status':'not_implemented_followup'}

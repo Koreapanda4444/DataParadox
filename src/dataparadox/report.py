@@ -28,7 +28,8 @@ def evidence_view(artifact,minimum_cell_support=30):
     if any(min(w['support_A'],w['support_B'])<minimum_cell_support for w in artifact['witnesses']):sparse=True
     if sparse:
         return {'status':'suppressed_complementary_table','reason':'Sparse cells and all related numeric tables are suppressed together.',
-                'baseline_rows':[],'subgroups':[],'contributions':[],'alternatives':[]}
+                'baseline_rows':([[g,baseline[g]['value'],baseline[g]['support']] for g in ('A','B')] if baseline and min(baseline['A']['support'],baseline['B']['support'])>=minimum_cell_support else []),
+                'subgroups':[],'contributions':[],'alternatives':[]}
     return {'status':'displayable_local_aggregates','baseline_rows':[] if not baseline else [[g,baseline[g]['value'],baseline[g]['support']] for g in ('A','B')],
             'subgroups':[[f'Stratum {i+1}',g['A']['value'],g['B']['value'],g['effect_delta'],g['A']['support'],g['B']['support']] for i,g in enumerate(rows)],
             'contributions':[[f'Stratum {i+1}',g['share_A'],g['share_B'],g['within_contribution'],g['composition_contribution']] for i,g in enumerate(rows)],
@@ -47,11 +48,13 @@ def report_sections(artifact):
               ('Search Coverage',[('Counter/status','Value')]+list(artifact['manifest'].items()),None),
               ('Validity & Limitations',None,'Descriptive observations and sampling inference are separate. Causality is not established. Independent confirmation has not been granted by this report.'),
               ('Reproduction',None,'Use the canonical private JSON and original input: dataparadox reproduce ARTIFACT --data INPUT. Raw data is not embedded.')]
+    if details['baseline_rows']:
+        sections.append(('Baseline metrics',[('Group','Value','Valid support')]+details['baseline_rows'],None))
+        sections[0][1].append(('Baseline effect',artifact['baseline_metrics']['effect_delta']))
     risks=' '.join(risk['detector_id']+': '+risk['message'] for risk in artifact.get('interpretation_risks',[]))
     title,table,note=sections[5];sections[5]=(title,table,note+' '+risks)
     if details['status']=='displayable_local_aggregates':
-        sections.extend([('Baseline metrics',[('Group','Value','Valid support')]+details['baseline_rows'],None),
-                         ('Conditional metrics',[('Stratum','A','B','Difference','Support A','Support B')]+details['subgroups'],None),
+        sections.extend([('Conditional metrics',[('Stratum','A','B','Difference','Support A','Support B')]+details['subgroups'],None),
                          ('Contribution drilldown',[('Stratum','Share A','Share B','Within contribution','Composition contribution')]+details['contributions'],
                           'The symmetric decomposition is arithmetic, not causal.'),
                          ('Witness details',[('Contrast','Cost unit','Cost','Effect','Support A','Support B')]+details['alternatives'],None)])

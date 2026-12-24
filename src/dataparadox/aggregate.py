@@ -86,6 +86,8 @@ def _pair(row, metric):
 def metric_population(dataset, filtered, metric):
     ids, counts = [], Counter()
     excluded_by_group = Counter()
+    excluded_known_support = Counter()
+    excluded_unknown_support = Counter()
     for row in filtered.frame.iter_rows(named=True):
         group = row[metric.comparison_column]
         if group is None or str(group) not in metric.comparison_levels:
@@ -95,6 +97,16 @@ def metric_population(dataset, filtered, metric):
         if why:
             counts[why] += 1
             excluded_by_group[str(group)] += 1
+            support_column=(metric.denominator if metric.kind=='binomial_rate' else metric.observation_count if metric.kind=='arithmetic_mean' else metric.exposure_sum) if metric.grain=='aggregated' else (metric.exposure if metric.kind=='count_rate' else None)
+            raw_support=row.get(support_column) if support_column else 1
+            try:
+                support=rational(raw_support) if raw_support is not None else None
+                if support is not None and metric.frequency_weight:
+                    frequency=row[metric.frequency_weight]
+                    support=support*integer(frequency) if frequency is not None else None
+            except NumericError:support=None
+            if support is None:excluded_unknown_support[str(group)]+=1
+            else:excluded_known_support[str(group)]+=support
             if metric.missing_policy == "defer" and why.startswith("missing"):
                 raise NumericError("missing_metric_deferred")
         else:
@@ -106,6 +118,8 @@ def metric_population(dataset, filtered, metric):
     return result, {"total_row_count":filtered.row_count,"valid_row_count":len(ids),
                     "excluded_row_count":sum(counts.values()),"excluded_reasons":dict(counts),
                     "excluded_rows_by_group":dict(excluded_by_group),
+                    "excluded_known_support_by_group_exact":{g:exact(Fraction(v)) for g,v in excluded_known_support.items()},
+                    "excluded_unknown_support_row_count_by_group":dict(excluded_unknown_support),
                     "null_count":sum(v for k,v in counts.items() if k.startswith("missing"))}
 
 

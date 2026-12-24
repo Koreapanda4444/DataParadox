@@ -42,3 +42,28 @@ def test_float_claim_threshold_uncertainty_never_becomes_a_witness(tmp_path):
     assert not r['witnesses'] and r['manifest']['claim_flip_search_status']=='indeterminate'
     assert r['findings'] and 'numerically_indeterminate_claim_contrast' in r['candidates'][0]['reason_codes']
     validate_artifact(r)
+
+
+def test_known_and_unknown_excluded_support_are_distinguished(tmp_path):
+    from dataparadox.data import load_dataset
+    from dataparadox.population import baseline_frame
+    from dataparadox.aggregate import metric_population
+    p=tmp_path/'missing.csv';p.write_text('group,x,n\nA,,10\nA,1,\nB,1,2\n')
+    d=load_dataset(p);_,accounting=metric_population(d,baseline_frame(d,[]),metric())
+    assert accounting['excluded_known_support_by_group_exact']['A']=={'numerator':10,'denominator':1}
+    assert accounting['excluded_unknown_support_row_count_by_group']['A']==1
+
+
+def test_safe_baseline_remains_visible_when_subgroup_tables_are_suppressed(simpson):
+    from dataparadox.report import render_html
+    d,_=simpson;r=audit(d,metric(),claim());html=render_html(r)
+    assert str(r['baseline_metrics']['effect_delta']) in html
+    assert 'easy' not in html and 'hard' not in html
+
+
+def test_arithmetic_corruption_and_legacy_schema_are_blocked(simpson):
+    d,_=simpson;r=audit(d,metric(),claim())
+    r['candidates'][0]['result']['subgroup_effects'][0]['A']['numerator_exact']['numerator']+=1
+    with pytest.raises(ArtifactError):validate_artifact(r)
+    old=audit(d,metric(),claim());old['artifact_schema_version']='1.5'
+    assert reproduce(old,d.source_path)['reproduction_status']=='blocked'

@@ -91,6 +91,16 @@ def validate_artifact(artifact,*,base_dir=None):
             count=sum(s==-sign(delta) and sign(delta)!=0 for s in directions)
             math_status='strict_simpson_reversal' if count==len(directions) else ('partial_reversal' if count else 'no_reversal')
             _require(c['math_reversal_status']==math_status,'D01_pure_sign_mismatch')
+            for g in result['subgroup_effects']:
+                av,bv=fraction(g['A']['value_exact']),fraction(g['B']['value_exact'])
+                _require(av-bv==fraction(g['effect_exact']),'subgroup_effect_arithmetic_mismatch')
+                for level in ('A','B'):
+                    value=g[level]
+                    _require(fraction(value['numerator_exact'])/fraction(value['denominator_exact'])==fraction(value['value_exact']),'subgroup_rate_arithmetic_mismatch')
+            for level in ('A','B'):
+                total=result['baseline_metrics'][level]
+                _require(sum((fraction(g[level]['denominator_exact']) for g in result['subgroup_effects']),Fraction(0))==fraction(total['denominator_exact']),'partition_denominator_coverage_mismatch')
+                _require(sum((fraction(g[level]['numerator_exact']) for g in result['subgroup_effects']),Fraction(0))==fraction(total['numerator_exact']),'partition_numerator_coverage_mismatch')
             contribution=result['contribution']
             _require(fraction(contribution['within_exact'])+fraction(contribution['composition_exact'])==delta,'decomposition_identity_mismatch')
     for e in evidence.values():

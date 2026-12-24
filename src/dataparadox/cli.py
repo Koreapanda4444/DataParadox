@@ -178,5 +178,23 @@ def missingness_command(data:str,metric:str=typer.Option(...),spec:str=typer.Opt
     atomic_write(output,json.dumps(missingness_sensitivity(data,load_config(metric),load_config(spec)),ensure_ascii=False,indent=2)+'\n')
 
 
+@app.command(name="small-sample")
+def small_sample_command(data:str,metric:str=typer.Option(...),split:str=typer.Option(...),output:str=typer.Option(...),warning_below:int=30):
+    """Describe small binomial cells and intervals when independence is confirmed."""
+    import json
+    from .configuration import load_config,atomic_write
+    from .diagnostics import small_sample_diagnostics
+    atomic_write(output,json.dumps(small_sample_diagnostics(data,load_config(metric),split,warning_below=warning_below),ensure_ascii=False,indent=2)+'\n')
+
+
+@app.command(name="conditional")
+def conditional_command(data:str,spec:str=typer.Option(...),output:str=typer.Option(...)):
+    """Explain observed base rates and explicitly defined conditional events."""
+    import json
+    from .configuration import load_config,atomic_write
+    from .diagnostics import conditional_probabilities
+    atomic_write(output,json.dumps(conditional_probabilities(data,load_config(spec)),ensure_ascii=False,indent=2)+'\n')
+
+
 if __name__ == "__main__":
     app()

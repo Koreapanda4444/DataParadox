@@ -123,6 +123,12 @@ def reproduce_profile(artifact,data=None):
     elif profile=='missingness_analysis':
         from .diagnostics import missingness_sensitivity
         old=artifact;new=missingness_sensitivity(data,artifact['metric_spec'],artifact['missingness_spec'])
+    elif profile=='small_sample_analysis':
+        from .diagnostics import small_sample_diagnostics
+        old=artifact;new=small_sample_diagnostics(data,artifact['metric_spec'],artifact['split_column'],warning_below=artifact['warning_below'])
+    elif profile=='conditional_probability_analysis':
+        from .diagnostics import conditional_probabilities
+        old=artifact;new=conditional_probabilities(data,artifact['conditional_probability_spec'])
     elif profile=='trend_analysis':
         from .diagnostics import trend_correlation
         old=artifact;new=trend_correlation(data,artifact['trend_spec'])

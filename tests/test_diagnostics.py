@@ -30,3 +30,28 @@ def test_d10_complete_case_changes_population_and_never_reconstructs_missing_sam
     assert scenario['excluded_row_count']==2 and scenario['claim_witness_status'].startswith('not_applicable')
     assert r['missingness_mechanism']=='unknown'
     assert reproduce_profile(r,p)['reproduction_status']=='matched'
+
+
+def test_d11_small_cells_warn_and_intervals_require_independence(tmp_path):
+    from dataparadox.diagnostics import small_sample_diagnostics
+    from test_contracts import metric
+    p=tmp_path/'small.csv';p.write_text('group,s,x,n\nA,e,1,1\nB,e,0,2\nA,h,60,100\nB,h,50,100\n')
+    r=small_sample_diagnostics(p,metric(),'s')
+    assert sum(c['support_warning'] for c in r['cells'])==2
+    assert all(c['wilson_interval'] is None for c in r['cells'])
+    inferred=small_sample_diagnostics(p,metric(independence_confirmed=True),'s')
+    assert all(c['wilson_interval'] is not None for c in inferred['cells'])
+
+
+def test_d12_base_rates_have_distinct_denominators(tmp_path):
+    from dataparadox.diagnostics import conditional_probabilities
+    p=tmp_path/'joint.csv';p.write_text('disease,test,n\n1,1,90\n1,0,10\n0,1,90\n0,0,810\n')
+    spec={'event_a_column':'disease','event_b_column':'test','event_a_positive_label':'1','event_a_negative_label':'0',
+          'event_b_positive_label':'1','event_b_negative_label':'0','event_a_definition':'disease present','event_b_definition':'positive test',
+          'observation_unit':'person','count_column':'n','semantics_confirmed':True}
+    r=conditional_probabilities(p,spec)
+    assert r['probabilities']['P_A_given_B']['value']==.5
+    assert r['probabilities']['P_B_given_A']['value']==.9
+    assert r['probabilities']['P_A']['value']==.1
+    assert reproduce_profile(r,p)['reproduction_status']=='matched'
+    with pytest.raises(ValueError):conditional_probabilities(p,spec|{'semantics_confirmed':False})

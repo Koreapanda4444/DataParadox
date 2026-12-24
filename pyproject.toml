@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dataparadox"
+version = "0.1.0.dev0"
+description = "Local statistical conclusion audit and sensitivity engine"
+requires-python = ">=3.12"
+dependencies = ["polars>=1.30,<3", "pydantic>=2.10,<3", "typer>=0.15,<1", "rich>=13,<16", "PyYAML>=6,<7", "jsonschema>=4.23,<5", "scipy>=1.14,<2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "hypothesis>=6,<7", "build>=1,<2"]
+
+[project.scripts]
+dataparadox = "dataparadox.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dataparadox = ["schemas/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -12,3 +12,6 @@ pytest-qt에서 창 생성/페이지 전환/종료와 기존 엔진 누적 회�
 
 C04: 한/영 UI·통계 상태 카탈로그, system/light/dark·폰트 배율·지속 표시 설정·접근 가능한 native QSS 구현.
 검증: 실제 창의 언어/테마 교체·엄격 역전/Claim/부분 미발견 상태 번역 분리·설정 roundtrip 통과.
+
+C05: SQLite 메타데이터/별도 private 정본 파일·스키마 백업/transaction·단일 실행·중단 회복·설정/민감정보 제거 로그 구현.
+검증: 프로젝트 재개/설정 영속·migration backup·미래 schema 거부·동시 실행 거부·로그 경로/행/지문 비노출 통과.

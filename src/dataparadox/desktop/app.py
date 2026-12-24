@@ -52,10 +52,34 @@ class MainWindow(QMainWindow):
         from .home import HomePage
         from .settings_page import SettingsPage
         self.replace_page('home',HomePage(self));self.replace_page('settings',SettingsPage(self))
+        from .data_page import DataPage
+        self.replace_page('data',DataPage(self))
         self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N')))
         self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('open_project'),self.pages['home'].open_dialog,QKeySequence('Ctrl+O')))
 
 
+
+
+    def request_import(self,path,parse_options=None,*,expected_fingerprint=None,copy_source=False):
+        from .inputs import inspect_input
+        if not self.project:return self.show_error('no_project')
+        try:
+            metadata=inspect_input(path,parse_options,expected_fingerprint=expected_fingerprint,
+                                   copy_directory=self.project.data_dir/'source_copies' if copy_source else None)
+            self.accept_input(metadata)
+        except Exception as exc:self.dataset=None;self.show_error(type(exc).__name__)
+
+    def accept_input(self,metadata):
+        self.project.attach_source(metadata['source_path'],metadata['input_fingerprint'],metadata['schema_fingerprint'],metadata['parse_options'],copied=metadata['copied'])
+        self.dataset=metadata;self.pages['data'].show_input(metadata);self.diagnostic_log.record('source_verified')
+        if hasattr(self.pages['setup'],'set_dataset'):self.pages['setup'].set_dataset(metadata)
+        self.navigate('data')
+
+    def project_changed(self):
+        source=self.project.source()
+        if source:
+            self.pages['data'].sourceLabel.setText(source['source_path'])
+            self.pages['data'].connectionLabel.setText(self.prefs.text('missing'))
 
     def show_error(self,code):
         QMessageBox.warning(self,self.prefs.text('error'),self.prefs.text('error')+'\n'+str(code))

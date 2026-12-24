@@ -23,3 +23,6 @@ C05: 제한된 AST→Polars 필터, 원본 행 ID 기반 PopulationFrame·실제
 
 C06: 구조 제안·명시 확인·TTY 안내형 setup, 중복 키/실행 태그를 거부하는 YAML/JSON 로더, 원자적 출력 구현.
 검증: non-TTY 확인 필요 유지·명시 확인·재사용 설정 roundtrip·덮어쓰기 거부·안전 파싱 통과.
+
+C07: Metric Capability Matrix·意味/가중/종속성 게이트·분할 범주/양측 지원/결측/ID/사후 정보 진단 및 손실 없는 숫자 파서 구현.
+단계1 누적 검증: 전체 pytest 통과. 실제 정수 시행 지원량·분모 안전성은 C08 계산 커널에서 추가 검증한다.

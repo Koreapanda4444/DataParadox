@@ -10,27 +10,27 @@
       "rows": 100000,
       "columns": 4,
       "input_bytes": 1089026,
-      "import_profile_preview_seconds": 2.116,
-      "last_page_seconds": 0.888,
+      "import_profile_preview_seconds": 1.797,
+      "last_page_seconds": 0.876,
       "visible_rows": 100,
       "visible_cells": 400,
-      "gui_peak_rss_kib": 180660,
-      "children_peak_rss_kib": 180660,
-      "heartbeat_ticks": 283,
-      "maximum_heartbeat_gap_seconds": 0.0453
+      "gui_peak_rss_kib": 203332,
+      "children_peak_rss_kib": 203332,
+      "heartbeat_ticks": 236,
+      "maximum_heartbeat_gap_seconds": 0.0619
     },
     {
       "rows": 1000000,
       "columns": 4,
       "input_bytes": 10890026,
-      "import_profile_preview_seconds": 3.099,
-      "last_page_seconds": 0.602,
+      "import_profile_preview_seconds": 2.368,
+      "last_page_seconds": 1.11,
       "visible_rows": 100,
       "visible_cells": 400,
-      "gui_peak_rss_kib": 181044,
-      "children_peak_rss_kib": 240216,
-      "heartbeat_ticks": 339,
-      "maximum_heartbeat_gap_seconds": 0.0552
+      "gui_peak_rss_kib": 203332,
+      "children_peak_rss_kib": 237328,
+      "heartbeat_ticks": 333,
+      "maximum_heartbeat_gap_seconds": 0.0369
     }
   ]
 }

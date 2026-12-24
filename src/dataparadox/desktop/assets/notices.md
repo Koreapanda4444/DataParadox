@@ -15,6 +15,7 @@ Standalone builds preserve the installed distributions' metadata and license fil
 | PyYAML | MIT; https://github.com/yaml/pyyaml |
 | jsonschema / referencing / rpds-py | MIT; see their distribution metadata and https://github.com/python-jsonschema |
 | Typer / Rich | MIT; https://github.com/fastapi/typer ; https://github.com/Textualize/rich |
+| tzdata | Apache-2.0 package / IANA timezone data notices; https://github.com/python/tzdata |
 | CPython | PSF and included component notices; https://www.python.org/psf/license/ |
 | PyInstaller bootloader | GPL with distribution exception; https://pyinstaller.org/en/stable/license.html |
 | Inno Setup installer | See compiler terms; https://jrsoftware.org/isinfo.php |

@@ -25,7 +25,7 @@ class SettingsPage(Page):
         self.layout.addWidget(self.guide,1)
         self.about=QTextBrowser();self.about.setMaximumHeight(150)
         lines=[f'DataParadox Desktop {DESKTOP_VERSION}','Engine '+__import__('dataparadox').__version__,'Project source license: not specified by owner.']
-        for package in ('PySide6','pyqtgraph','polars','pydantic','scipy'):
+        for package in ('PySide6','pyqtgraph','polars','pydantic','scipy','numpy','jsonschema','PyYAML','typer','rich','tzdata'):
             dist=metadata.distribution(package);license=dist.metadata.get('License-Expression') or dist.metadata.get('License') or 'See bundled third-party notices'
             lines.append(f'{package} {dist.version}: {license[:160]}')
         from importlib.resources import files

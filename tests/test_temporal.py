@@ -33,3 +33,13 @@ def test_d06_preserves_pooled_support_and_labels_changed_estimands(timed):
     assert all(s['equal_period_estimand_changed'] for s in r['summaries'])
     assert all(s['pooled_effect_exact']==r['baseline_effect_exact'] for s in r['summaries'])
     assert r==compare_aggregation_grains(timed,metric(),spec(),['day','month'])
+
+
+def test_timezone_data_is_available_without_an_os_iana_database():
+    import zoneinfo
+    from datetime import datetime,timedelta
+    previous=zoneinfo.TZPATH
+    try:
+        zoneinfo.reset_tzpath(())
+        assert zoneinfo.ZoneInfo.no_cache('Asia/Seoul').utcoffset(datetime(2026,1,1))==timedelta(hours=9)
+    finally:zoneinfo.reset_tzpath(previous)

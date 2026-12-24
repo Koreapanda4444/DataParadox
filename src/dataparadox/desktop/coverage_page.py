@@ -19,7 +19,7 @@ class CoveragePage(Page):
         row=QHBoxLayout();row.addWidget(self.button('inspect_ledger',self.inspect_ledger));row.addWidget(self.button('new_ledger',self.new_ledger));row.addWidget(self.button('register_protocol',self.register_protocol));row.addWidget(self.button('holdout_confirm',self.confirm_holdout));layout.addLayout(row)
         self.holdoutStatus=QLabel(self.prefs.state('not_validated'));self.holdoutStatus.setWordWrap(True);layout.addWidget(self.holdoutStatus)
         self.ledgerTable=QTableView();configure_table(self.ledgerTable);self.ledgerModel=ReadOnlyTableModel();self.ledgerModel.setParent(self.ledgerTable);self.ledgerTable.setModel(self.ledgerModel);layout.addWidget(self.ledgerTable)
-        self.tabs.addTab(holdout,'Holdout');self.layout.addWidget(self.tabs,1)
+        self.holdoutDetail=JsonTree();layout.addWidget(self.holdoutDetail);self.tabs.addTab(holdout,'Holdout');self.layout.addWidget(self.tabs,1)
 
     def set_presenter(self,presenter):self.presenter=presenter;self.render()
 
@@ -67,8 +67,9 @@ class CoveragePage(Page):
         if payload.get('ledger_id'):
             self.ledgerPath.setText(payload['path']);self.ledgerId.setText(payload['ledger_id'])
         self.holdoutStatus.setText(self.prefs.state(payload.get('validation_status','not_validated'))+' · '+payload.get('ledger_integrity_status','unverified')+' · '+payload.get('reason_code',''))
+        self.holdoutDetail.set_value({k:v for k,v in payload.items() if k!='records'})
         records=payload.get('records',[])
-        fields=['record_sequence','event_type','usage_time','used_for_selection','viewed_result','linked_run_ids']
+        fields=['record_sequence','event_type','usage_time','used_for_selection','viewed_result','supported','validation_attempt_index','linked_run_ids']
         self.ledgerModel.replace(fields,[[r.get(k) for k in fields] for r in records])
 
     def retranslate(self):

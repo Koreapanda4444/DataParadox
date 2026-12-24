@@ -19,7 +19,17 @@
     "project_reopened",
     "canonical_artifact_preserved",
     "actual_recalculation_matched",
-    "parquet_gui_import_config_and_audit"
+    "parquet_gui_import_config_and_audit",
+    "gui_mode_time_windows",
+    "gui_mode_aggregation",
+    "gui_mode_missingness",
+    "gui_mode_small_sample",
+    "gui_mode_scan",
+    "gui_mode_trend",
+    "gui_mode_conditional",
+    "gui_mode_influence",
+    "gui_mode_ranking",
+    "gui_mode_multiple_testing"
   ],
   "dependencies": {
     "PySide6": "/home/agent/.local/lib/python3.12/site-packages/PySide6/__init__.py",

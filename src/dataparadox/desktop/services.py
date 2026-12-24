@@ -180,6 +180,7 @@ class DesktopService:
                     else:payload=confirm_baseline_on_holdout(artifact,p['data'],ledger,protocol)
                     payload['records']=ledger.read()[0]['records']
                 else:raise ValueError('unsupported_holdout_operation')
+            if p['operation']!='initialize':payload.update(path=p['path'],ledger_id=p['expected_id'])
             if 'reason_code' in payload:
                 import re
                 if not re.fullmatch(r'[a-z][a-z0-9_]{0,100}',payload['reason_code']):payload['reason_code']='holdout_validation_blocked'

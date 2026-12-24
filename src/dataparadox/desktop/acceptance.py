@@ -92,6 +92,45 @@ def run_acceptance(output,*,resume=False):
             QFileDialog.getOpenFileName=lambda *a,**kw:(str(assets.joinpath('claim.yaml')),'');claim.import_dialog()
             window.navigate('run');click(window.pages['run'].startButton);idle()
             assert window.artifact['manifest']['witness_item_count']==2;step('parquet_gui_import_config_and_audit')
+            def exercise(mode,source,configuration,profile,metric_definition=None):
+                if source:
+                    QFileDialog.getOpenFileName=lambda *a,**kw:(str(source),'');window.navigate('data');click(window.pages['data'].loadButton);idle()
+                if metric_definition:
+                    metric_file=output/'mode-metric.json';metric_file.write_text(json.dumps(metric_definition),encoding='utf-8')
+                    QFileDialog.getOpenFileName=lambda *a,**kw:(str(metric_file),'');window.pages['setup'].metricEditor.import_dialog()
+                    confirm=window.pages['setup'].metricEditor.confirm;confirm.setFocus();QTest.keyClick(confirm,Qt.Key.Key_Space);assert confirm.isChecked()
+                if mode not in ('scan','audit'):
+                    config_file=output/'mode-configuration.json';config_file.write_text(json.dumps({'mode':mode,'configuration':configuration}),encoding='utf-8')
+                    QFileDialog.getOpenFileName=lambda *a,**kw:(str(config_file),'');window.pages['setup'].advancedEditor.import_dialog()
+                combo=window.pages['run'].mode;combo.setCurrentIndex(combo.findData(mode));window.navigate('run');click(window.pages['run'].startButton);idle()
+                assert window.last_error is None,window.last_error
+                assert window.artifact.get('artifact_profile')==profile and window.artifact['causal_status']=='not_established';step('gui_mode_'+mode)
+                assert window.last_error is None,window.last_error
+            rate=json.loads(json.dumps(window.artifact['metric_spec']))
+            timed=output/'synthetic-time.csv';timed.write_text('method,difficulty,admitted_count,applicants_count,time\nA,easy,90,100,2026-01-01\nB,easy,70,100,2026-01-01\nA,hard,20,100,2026-02-01\nB,hard,30,100,2026-02-01\n',encoding='utf-8')
+            temporal={'time_column':'time','input_timezone':'Asia/Seoul','baseline_start':'2026-01-01','baseline_end_exclusive':'2026-03-01','minimum_window_days':1,'minimum_support':'1','missing_time_policy':'defer','baseline_population_filters':[],
+                      'windows':[{'window_id':'feb','start':'2026-02-01','end_exclusive':'2026-03-01'}]}
+            exercise('time_windows',timed,temporal,'temporal_analysis',rate)
+            assert window.artifact['windows'][0]['sign_changed']
+            exercise('aggregation',None,{'temporal_spec':temporal,'frequencies':['day','month']},'aggregation_analysis')
+            exercise('missingness',None,{'scenarios':[{'scenario_id':'observed','complete_case_columns':['difficulty'],'filters':[]}],'baseline_filters':[]},'missingness_analysis')
+            exercise('small_sample',None,{'split_column':'difficulty','warning_below':30},'small_sample_analysis')
+            exercise('scan',None,{},'scan');assert window.artifact['claim_registration_status']=='not_registered_exploratory_scan'
+            import math
+            from datetime import date,timedelta
+            trend=output/'synthetic-trend.csv';trend.write_text('time,x,y\n'+''.join(f'{date(2026,1,1)+timedelta(days=i)},{i+math.sin(i*.8)},{i+math.cos(i*1.3)}\n' for i in range(40)),encoding='utf-8')
+            exercise('trend',trend,{'time_column':'time','x_column':'x','y_column':'y','input_timezone':'Asia/Seoul','minimum_observations':8,'require_regular_time':True,'missing_policy':'defer','correlation_reduction_threshold':.3},'trend_analysis')
+            assert window.artifact['validation_status']=='blocked_missing_design'
+            joint=output/'synthetic-joint.csv';joint.write_text('disease,test,count\n1,1,90\n1,0,10\n0,1,90\n0,0,810\n',encoding='utf-8')
+            conditional={'event_a_column':'disease','event_b_column':'test','event_a_positive_label':'1','event_a_negative_label':'0','event_b_positive_label':'1','event_b_negative_label':'0',
+                         'event_a_definition':'synthetic disease','event_b_definition':'synthetic test','observation_unit':'synthetic person','count_column':'count','semantics_confirmed':True}
+            exercise('conditional',joint,conditional,'conditional_probability_analysis');assert window.artifact['probabilities']['P_A_given_B']['value']==.5
+            means=output/'synthetic-mean.csv';means.write_text('group,value\nA,1\nA,1\nA,1\nA,100\nB,2\nB,2\nB,2\nB,2\n',encoding='utf-8')
+            mean_metric={'metric_id':'synthetic_mean','kind':'arithmetic_mean','grain':'individual','comparison_column':'group','comparison_levels':['A','B'],'value_column':'value','unit':'points','semantics_status':'confirmed'}
+            exercise('influence',means,{},'influence_analysis',mean_metric)
+            exercise('ranking',None,{'baseline':{'A':1,'B':2},'scenarios':{'review':{'A':2,'B':1}},'post_hoc':True},'ranking_analysis')
+            exercise('multiple_testing',None,{'tests':[{'test_id':'one','pvalue':.01}],'declared_ids':['one'],'method':'holm','predeclared':True},'testing_analysis')
+
         import PySide6,polars,scipy,pyqtgraph
         evidence['dependencies']={m.__name__:str(m.__file__) for m in (PySide6,polars,scipy,pyqtgraph)}
         if evidence['frozen']:

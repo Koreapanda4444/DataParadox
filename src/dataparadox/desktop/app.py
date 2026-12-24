@@ -231,7 +231,7 @@ class MainWindow(QMainWindow):
         self.clear_result_views()
         self.pages['history'].refresh();self.pages['data'].previewModel.replace([],[])
         holdout=project.get('last_holdout_result')
-        if holdout:self.pages['coverage'].accept_holdout(holdout)
+        if holdout:self.pages['coverage'].accept_holdout(holdout|{'ledger_integrity_status':'not_rechecked_since_open'})
         self.settings.remember(project.path);self.context.setText(project.get('name'))
         self.pages['home'].refresh();self.navigate('data')
         if hasattr(self,'project_changed'):self.project_changed()
@@ -247,7 +247,7 @@ class MainWindow(QMainWindow):
         for plot in alternatives.plots.values():plot.clear()
         coverage=self.pages['coverage'];coverage.presenter=None;coverage.status.setText(self.prefs.text('no_result'))
         for tree in coverage.trees.values():tree.clear()
-        coverage.ledgerModel.replace([],[]);coverage.ledgerPath.clear();coverage.ledgerId.clear();coverage.holdoutStatus.setText(self.prefs.state('not_validated'))
+        coverage.holdoutDetail.clear();coverage.ledgerModel.replace([],[]);coverage.ledgerPath.clear();coverage.ledgerId.clear();coverage.holdoutStatus.setText(self.prefs.state('not_validated'))
 
     def _source_changed(self,path):
         if self.dataset and path==self.dataset['source_path']:

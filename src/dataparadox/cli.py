@@ -124,5 +124,16 @@ def time_compare_command(data:str,metric:str=typer.Option(...),time_spec:str=typ
     typer.echo('Declared time-window comparison saved.')
 
 
+@app.command(name="grain-compare")
+def grain_compare_command(data:str,metric:str=typer.Option(...),time_spec:str=typer.Option(...),output:str=typer.Option(...),frequencies:str="day,week,month"):
+    """Compare declared time aggregation grains while preserving pooled support."""
+    import json
+    from .configuration import load_config,atomic_write
+    from .temporal import compare_aggregation_grains
+    result=compare_aggregation_grains(data,load_config(metric),load_config(time_spec),frequencies.split(','))
+    atomic_write(output,json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+    typer.echo('Aggregation-grain comparison saved.')
+
+
 if __name__ == "__main__":
     app()

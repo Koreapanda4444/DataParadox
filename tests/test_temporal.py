@@ -24,3 +24,12 @@ def test_declared_window_reverses_and_reexecutes_exactly(timed):
 def test_short_or_outside_window_is_rejected(timed):
     with pytest.raises(ValueError):compare_time_windows(timed,metric(),spec(windows=[TimeWindow(window_id='bad',start='2025-12-01',end_exclusive='2026-02-01')]))
     with pytest.raises(ValueError):compare_time_windows(timed,metric(),spec(minimum_window_days=40))
+
+
+def test_d06_preserves_pooled_support_and_labels_changed_estimands(timed):
+    from dataparadox.temporal import compare_aggregation_grains
+    r=compare_aggregation_grains(timed,metric(),spec(),['day','month'])
+    assert all(s['pooled_aggregation_preserved'] and not s['pooled_estimand_changed'] for s in r['summaries'])
+    assert all(s['equal_period_estimand_changed'] for s in r['summaries'])
+    assert all(s['pooled_effect_exact']==r['baseline_effect_exact'] for s in r['summaries'])
+    assert r==compare_aggregation_grains(timed,metric(),spec(),['day','month'])

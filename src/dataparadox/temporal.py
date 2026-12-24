@@ -96,3 +96,55 @@ def compare_time_windows(data,metric,spec):
             'near_miss_status':'not_supported_temporal_claim_contract','reproduction':{'input_required':True,'recipe_fingerprint':fingerprint({'metric':metric,'time':spec})},
             'warnings':['Time dependence and seasonality require a specialized inference design.','Only supplied windows were evaluated.']}
     dataset.verify_source();return result
+
+
+def compare_aggregation_grains(data,metric,spec,frequencies=('day','week','month')):
+    """D06 compares pooled summaries and explicitly changed equal-period estimands."""
+    dataset=data if isinstance(data,DatasetHandle) else load_dataset(data)
+    metric=metric if isinstance(metric,MetricSpec) else MetricSpec.model_validate(metric)
+    spec=spec if isinstance(spec,TemporalSpec) else TemporalSpec.model_validate(spec)
+    if not frequencies or any(f not in ('day','week','month') for f in frequencies):raise ValueError('supported_grains_are_day_week_month')
+    base,parsed,start,end=_temporal_population(dataset,metric,spec)
+    ba,bb,baseline_delta=comparison(aggregate(base.frame,metric),metric.comparison_levels)
+    summaries=[]
+    bucket_column='__dataparadox_period__'
+    if bucket_column in base.frame.columns:raise ValueError('reserved_period_column')
+    for frequency in sorted(set(frequencies)):
+        def label(value):
+            local=value.astimezone(ZoneInfo(spec.input_timezone))
+            if frequency=='day':return local.date().isoformat()
+            if frequency=='month':return local.strftime('%Y-%m')
+            year,week,_=local.isocalendar();return f'{year}-W{week:02}'
+        labels=[label(parsed[key]) for key in base.frame[ROW_ID].to_list()]
+        grouped=aggregate(base.frame.with_columns(pl.Series(bucket_column,labels)),metric,bucket_column)
+        periods=sorted({key for key,_ in grouped});bins=[];group_means={g:[] for g in metric.comparison_levels}
+        complete=True
+        for period in periods:
+            item={'period':period}
+            for group in metric.comparison_levels:
+                value=grouped.get((period,group))
+                if value is None:complete=False;item[group]=None
+                else:item[group]=value.output();group_means[group].append(value.value)
+            bins.append(item)
+        for group,baseline_value in zip(metric.comparison_levels,(ba,bb)):
+            if sum((value.numerator for (period,g),value in grouped.items() if g==group),Fraction(0))!=baseline_value.numerator:
+                raise ValueError('aggregation_numerator_not_preserved')
+            if sum((value.denominator for (period,g),value in grouped.items() if g==group),Fraction(0))!=baseline_value.denominator:
+                raise ValueError('aggregation_denominator_not_preserved')
+        equal_period_delta=(sum(group_means[metric.comparison_levels[0]],Fraction(0))/len(periods)
+                            -sum(group_means[metric.comparison_levels[1]],Fraction(0))/len(periods)) if complete and periods else None
+        summaries.append({'frequency':frequency,'period_count':len(periods),'bins':bins,'pooled_effect_exact':exact(baseline_delta),
+                          'pooled_aggregation_preserved':True,'pooled_estimand_changed':False,
+                          'equal_period_mean_status':'evaluated' if equal_period_delta is not None else 'not_computable_missing_comparison_in_bin',
+                          'equal_period_effect':float(equal_period_delta) if equal_period_delta is not None else None,
+                          'equal_period_effect_exact':exact(equal_period_delta) if equal_period_delta is not None else None,
+                          'equal_period_estimand_changed':True,
+                          'sign_changed':bool(equal_period_delta is not None and equal_period_delta*baseline_delta<0)})
+    dataset.verify_source()
+    return {'artifact_schema_version':'1.7','artifact_profile':'aggregation_analysis','detector_id':'D06',
+            'input_fingerprint':dataset.input_fingerprint,'metric_spec':metric.model_dump(),'temporal_spec':spec.model_dump(),
+            'frequencies':sorted(set(frequencies)),'baseline_population_fingerprint':base.population_fingerprint,
+            'baseline_effect_exact':exact(baseline_delta),'summaries':summaries,'validation_status':'blocked_missing_design',
+            'causal_status':'not_established','minimality_status':'not_supported_aggregation_cost_contract',
+            'near_miss_status':'not_supported_aggregation_claim_contract','frontier_status':'not_supported_aggregation_cost_contract',
+            'warnings':['Pooled numerators and denominators are preserved. Equal-period means define a different estimand.']}

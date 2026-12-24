@@ -47,6 +47,8 @@ STRINGS={
  'confirm_semantics':('I confirm grain, labels, denominators, units and weight meanings.','관측 단위·라벨·분모·단위·가중치 의미를 확인했습니다.'),
  'confirm_independence':('Independence is externally confirmed (not inferred).','독립성이 외부에서 확인되었습니다 (자동 추론 아님).'),
  'import_config':('Import configuration','설정 가져오기'),'export_config':('Export configuration','설정 내보내기'),
+ 'configuration_valid':('Configuration valid; baseline has not yet been evaluated.','설정 유효 · 기준 결론은 아직 계산하지 않았습니다.'),'add_group':('Add logical group','논리 그룹 추가'),
+ 'stratify':('Conditional stratification (one column)','조건부 분할 (단일 열)'),'exclude_whole_stratum':('Exclude one whole category','전체 범주 하나 제외'),
  'validate':('Validate configuration','설정 검사'),'relation':('Claim relation','주장 관계'),'minimum_effect':('Strict minimum effect','엄격 효과 임계값'),
  'claim_id':('Claim ID','주장 ID'),'splits':('Authorized split columns','승인된 분할 열'),
  'transformations':('Authorized transformations','승인된 변환'),'search_profile':('Search profile','탐색 프로필'),

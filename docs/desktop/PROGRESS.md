@@ -32,3 +32,6 @@ C10: 모든 Metric kind/grain·A/B/양성음성/분모·노출 단위/기간·�
 설정 import/export 및 프로젝트 저장 연결. 검증: 확인 전 실행 금지·sample 정확 매핑·kind 변경 시 재확인·평균 계약 분리 통과.
 
 C10 검증 중 Qt QPaintDevice.metric 가상 메서드와 설정 accessor 이름 충돌을 발견하여 metric_spec으로 수정. 테마는 Qt 지침에 따라 QSS 폰트만 적용하고 setFont와 혼용하지 않는다. 실패한 변경은 게시하지 않았다.
+
+C11: Claim 방향/손실 없는 십진 임계·승인 분할/두 변환·결측/검색 프로필·재귀 and/or/not 및 typed 비교 AST builder 연결.
+검증: m=.1000→.1·계열/분할 정확성·중첩 AST·설정 import/export·기준은 실행 전 미평가라는 문구 유지 통과.

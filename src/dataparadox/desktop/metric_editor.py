@@ -118,7 +118,7 @@ class MetricEditor(Page):
 
     def validate_and_save(self):
         try:
-            metric=self.metric_spec();self.note.setText(self.prefs.state('baseline_supported_descriptively')+' · '+self.prefs.state('not_validated'))
+            metric=self.metric_spec();self.note.setText(self.prefs.text('configuration_valid')+' · '+self.prefs.state('not_validated'))
             if self.window.project:self.window.project.save_configuration('metric',metric.model_dump(),confirmed=True)
             self.configurationChanged.emit(metric.model_dump(),True)
         except Exception as exc:self.note.setText(self.prefs.text('confirm_required') if not self.confirm.isChecked() else self.prefs.text('error')+' · '+type(exc).__name__)

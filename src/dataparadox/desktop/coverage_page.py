@@ -66,7 +66,7 @@ class CoveragePage(Page):
     def accept_holdout(self,payload):
         if payload.get('ledger_id'):
             self.ledgerPath.setText(payload['path']);self.ledgerId.setText(payload['ledger_id'])
-        self.holdoutStatus.setText(self.prefs.state(payload.get('validation_status','not_validated'))+' · '+payload.get('ledger_integrity_status','unverified')+' · '+payload.get('reason_code',''))
+        self.holdoutStatus.setText(self.prefs.state(payload.get('validation_status','not_validated'))+' · '+self.prefs.state(payload.get('ledger_integrity_status','unverified'))+' · '+payload.get('reason_code',''))
         self.holdoutDetail.set_value({k:v for k,v in payload.items() if k!='records'})
         records=payload.get('records',[])
         fields=['record_sequence','event_type','usage_time','used_for_selection','viewed_result','supported','validation_attempt_index','linked_run_ids']

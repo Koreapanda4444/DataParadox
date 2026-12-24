@@ -227,3 +227,6 @@ STRINGS.update({'advanced_policy':('Advanced search policy','고급 탐색 정�
  'top_k_per_family':('Top K per transformation family','변환 계열별 Top K'),'random_seed':('Random seed','난수 시드'),'cache_max_bytes':('Aggregate cache limit in bytes','집계 캐시 제한 (바이트)'),
  'reference_weights':('Declared standardization reference weights','선언한 표준화 참조 가중치'),'exploratory_only':('Exploratory only','탐색적 분석만'),'registered_holdout':('Registered holdout protocol (not confirmation)','등록 Holdout 프로토콜 (검증 완료 아님)'),
  'holdout_protocol_mode':('Validation protocol intent','검증 프로토콜 의도')})
+
+STRINGS['canonical_preserved']=('Result delivery was interrupted after a validated canonical result was saved. Open it from History.','결과 전달이 중단됐지만 검증된 정본은 이미 저장됐습니다. 이력에서 열 수 있습니다.')
+STRINGS['state.not_rechecked_since_open']=('Ledger not rechecked since opening; previous result only','프로젝트를 연 뒤 원장 미재검사 · 과거 결과')

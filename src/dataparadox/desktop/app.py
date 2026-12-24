@@ -125,7 +125,11 @@ class MainWindow(QMainWindow):
         if request.action=='reproduce' and self.project:
             self.project.record_reproduction(request.payload['run_id'],{'reproduction_status':'blocked','reason_code':code});self.pages['history'].refresh()
         if request.action=='analyze' and request.run_id and self.project:
-            self.project.finish_run(request.run_id,'cancelled' if code=='cancelled' else 'failed');self.active_run_id=None
+            stored=self.project.run(request.run_id)
+            if stored['status'] in ('completed','partial') and stored['artifact_path']:
+                self.last_error='canonical_saved_delivery_interrupted'
+            else:self.project.finish_run(request.run_id,'cancelled' if code=='cancelled' else 'failed')
+            self.active_run_id=None;self.pages['history'].refresh()
 
     def request_preview(self,request):
         if not self.jobs.busy:self.jobs.start('preview',request)
@@ -138,6 +142,7 @@ class MainWindow(QMainWindow):
         self.jobs.start('inspect',payload)
 
     def _job_completed(self,request,result):
+        self.last_error=None
         if request.action=='project_open':
             from .projects import ProjectStore
             project=ProjectStore(result.payload['path'],migrate=False,check_integrity=False);project.recover_interrupted()
@@ -167,7 +172,8 @@ class MainWindow(QMainWindow):
         self.pages['run'].bar.setRange(0,1);self.pages['run'].bar.setValue(0)
         if hasattr(self,'consume_job_failure'):self.consume_job_failure(request,code)
         self.diagnostic_log.record('job_cancelled' if code=='cancelled' else 'job_failed')
-        if code!='cancelled':self.statusBar().showMessage(self.prefs.text('error')+' · '+code)
+        if self.last_error=='canonical_saved_delivery_interrupted':self.statusBar().showMessage(self.prefs.text('canonical_preserved'))
+        elif code!='cancelled':self.statusBar().showMessage(self.prefs.text('error')+' · '+code)
         if self._close_after_job:QTimer.singleShot(0,self.close)
 
     def accept_input(self,metadata):
@@ -250,8 +256,8 @@ class MainWindow(QMainWindow):
         coverage.holdoutDetail.clear();coverage.ledgerModel.replace([],[]);coverage.ledgerPath.clear();coverage.ledgerId.clear();coverage.holdoutStatus.setText(self.prefs.state('not_validated'))
 
     def _source_changed(self,path):
-        if self.dataset and path==self.dataset['source_path']:
-            from pathlib import Path
+        from pathlib import Path
+        if self.dataset and Path(path).absolute()==Path(self.dataset['source_path']).absolute():
             self.dataset['source_status']='stale' if Path(path).is_file() else 'missing'
             self.pages['data'].connectionLabel.setText(self.prefs.text(self.dataset['source_status']))
             self.pages['data'].previewModel.replace([],[])

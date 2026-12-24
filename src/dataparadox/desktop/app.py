@@ -56,6 +56,11 @@ class MainWindow(QMainWindow):
         self.replace_page('data',DataPage(self))
         from .setup_page import SetupPage
         self.replace_page('setup',SetupPage(self))
+        from .run_page import RunPage
+        from .jobs import JobManager
+        self.replace_page('run',RunPage(self));self.jobs=JobManager(self)
+        self.jobs.progress.connect(self.pages['run'].on_progress);self.jobs.busyChanged.connect(self.pages['run'].on_busy)
+        self.jobs.completed.connect(self._job_completed);self.jobs.failed.connect(self._job_failed)
         self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N')))
         self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('open_project'),self.pages['home'].open_dialog,QKeySequence('Ctrl+O')))
 
@@ -64,18 +69,27 @@ class MainWindow(QMainWindow):
 
 
     def request_preview(self,request):
-        from .preview import query_page
-        try:self.pages['data'].apply_page(query_page(request))
-        except Exception as exc:self.show_error(type(exc).__name__)
+        if not self.jobs.busy:self.jobs.start('preview',request)
 
     def request_import(self,path,parse_options=None,*,expected_fingerprint=None,copy_source=False):
-        from .inputs import inspect_input
         if not self.project:return self.show_error('no_project')
-        try:
-            metadata=inspect_input(path,parse_options,expected_fingerprint=expected_fingerprint,
-                                   copy_directory=self.project.data_dir/'source_copies' if copy_source else None)
-            self.accept_input(metadata)
-        except Exception as exc:self.dataset=None;self.show_error(type(exc).__name__)
+        if self.jobs.busy:return self.show_error('job_already_running')
+        payload={'path':str(path),'parse_options':parse_options or {},'expected_fingerprint':expected_fingerprint,
+                 'copy_directory':str(self.project.data_dir/'source_copies') if copy_source else None}
+        self.jobs.start('inspect',payload)
+
+    def _job_completed(self,request,result):
+        if request.action=='inspect':self.accept_input(result.payload)
+        elif request.action=='preview':self.pages['data'].apply_page(result.payload)
+        elif hasattr(self,'consume_job_result'):self.consume_job_result(request,result)
+        self.diagnostic_log.record('job_completed')
+
+    def _job_failed(self,request,code):
+        self.pages['run'].state.setText(self.prefs.state('cancelled' if code=='cancelled' else 'failed')+' · '+code)
+        self.pages['run'].bar.setRange(0,1);self.pages['run'].bar.setValue(0)
+        if hasattr(self,'consume_job_failure'):self.consume_job_failure(request,code)
+        self.diagnostic_log.record('job_cancelled' if code=='cancelled' else 'job_failed')
+        if code!='cancelled':self.statusBar().showMessage(self.prefs.text('error')+' · '+code)
 
     def accept_input(self,metadata):
         self.project.attach_source(metadata['source_path'],metadata['input_fingerprint'],metadata['schema_fingerprint'],metadata['parse_options'],copied=metadata['copied'])
@@ -125,6 +139,7 @@ class MainWindow(QMainWindow):
         return True
 
     def closeEvent(self,event):
+        if hasattr(self,'jobs'):self.jobs.shutdown()
         if self.project:self.project.close();self.project=None
         self.diagnostic_log.record('application_closed');event.accept()
 

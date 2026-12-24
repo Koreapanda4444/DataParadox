@@ -39,3 +39,7 @@ C11: Claim 방향/손실 없는 십진 임계·승인 분할/두 변환·결측/
 C12: 단일 typed DesktopService·독립 IPC1 모델·audit/scan/전용 D05/06/09~12/영향/순위/검정 adapter·프로파일 검증 연결.
 근거 있는 엔진 보완: 선택적 progress callback과 scan의 DatasetHandle/협력 취소 전달을 추가. 기존 수학/ID/schema1.7은 유지.
 검증: 같은 core 실제 m.10 결과·typed 단계/실제 후보 수·비공개 경로 이벤트 비노출·엔진 회귀 통과.
+
+C13: 동일 EXE/모듈의 별도 QProcess worker·strict JSONL IPC1·원자 결과/지문·500개 bounded 이벤트·Run Center 연결.
+CSV/Parquet inspect/preview가 UI 스레드 밖에서 실행된다. stdout 자연어 파싱 없이 typed sequence/identity만 허용.
+검증: 실제 다른 PID·Qt10ms heartbeat·단계 이벤트·bounded 결과·작업 staging 정리·기존 회귀 통과.

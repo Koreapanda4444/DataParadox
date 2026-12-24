@@ -169,5 +169,14 @@ def trend_command(data:str,spec:str=typer.Option(...),output:str=typer.Option(..
     atomic_write(output,json.dumps(trend_correlation(data,load_config(spec)),ensure_ascii=False,indent=2)+'\n')
 
 
+@app.command(name="missingness")
+def missingness_command(data:str,metric:str=typer.Option(...),spec:str=typer.Option(...),output:str=typer.Option(...)):
+    """Compare explicitly supplied complete-case and selection scenarios."""
+    import json
+    from .configuration import load_config,atomic_write
+    from .diagnostics import missingness_sensitivity
+    atomic_write(output,json.dumps(missingness_sensitivity(data,load_config(metric),load_config(spec)),ensure_ascii=False,indent=2)+'\n')
+
+
 if __name__ == "__main__":
     app()

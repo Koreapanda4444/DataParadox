@@ -18,3 +18,15 @@ def test_d09_declared_detrending_reduces_synthetic_cotrend(tmp_path):
 def test_d09_refuses_duplicate_times(tmp_path):
     p=tmp_path/'bad.csv';p.write_text('time,x,y\n'+''.join(f'2026-01-01,{i},{i*2}\n' for i in range(8)))
     with pytest.raises(ValueError):trend_correlation(p,TrendSpec(time_column='time',x_column='x',y_column='y',input_timezone='UTC'))
+
+
+def test_d10_complete_case_changes_population_and_never_reconstructs_missing_samples(tmp_path):
+    from dataparadox.diagnostics import missingness_sensitivity
+    from test_contracts import metric
+    p=tmp_path/'missing.csv';p.write_text('group,s,x,n\nA,e,1,10\nB,e,2,10\nA,h,1,10\nB,h,2,10\nA,,90,90\nB,,0,90\n')
+    r=missingness_sensitivity(p,metric(),{'scenarios':[{'scenario_id':'complete_s','complete_case_columns':['s']}]})
+    scenario=r['scenarios'][0]
+    assert r['baseline_effect']>0 and scenario['effect_delta']<0 and scenario['population_changed']
+    assert scenario['excluded_row_count']==2 and scenario['claim_witness_status'].startswith('not_applicable')
+    assert r['missingness_mechanism']=='unknown'
+    assert reproduce_profile(r,p)['reproduction_status']=='matched'

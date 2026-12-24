@@ -229,8 +229,9 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
               'near_miss':{'status':'not_evaluated','items':[]},'resolved_config':resolved,
               'reproduction':{'status':'recipe_available','bundle_schema_version':'1.7','included_raw_data':False,
                               'reproduction_status':'not_run','input_required_for_full_replay':True}}
-    from .alternatives import derive_alternatives
+    from .alternatives import derive_alternatives,derive_pareto_frontier
     derive_alternatives(artifact,policy.top_k_per_family)
+    derive_pareto_frontier(artifact)
     from .robustness import derive_robustness
     artifact['robustness_envelope']=derive_robustness(artifact)
     artifact['multiple_testing_context']={'detector_id':'D08','status':'descriptive_no_pvalues','family_defined':False,

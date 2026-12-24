@@ -70,3 +70,36 @@ def derive_alternatives(artifact, top_k=3):
     artifact['near_miss']={'status':'completed' if near else 'completed_empty',
                           'near_miss_best_scope':'complete_within_declared_space' if full else 'evaluated_candidates_only','items':near}
     return artifact
+
+
+def pareto_witnesses(witnesses, relation):
+    """Predeclared axes: cost down, remaining support up, opposite effect up."""
+    orientation=1 if relation=='A_gt_B' else -1
+    def axes(w):
+        return (-fraction(w['witness_cost']['value_exact']),w['support_A']+w['support_B'],
+                -orientation*fraction(w['contrasted_effect_exact']))
+    values={w['witness_id']:axes(w) for w in witnesses}
+    result=[]
+    for w in witnesses:
+        point=values[w['witness_id']]
+        dominated=any(all(a>=b for a,b in zip(other,point)) and any(a>b for a,b in zip(other,point))
+                      for key,other in values.items() if key!=w['witness_id'])
+        if not dominated:result.append(w)
+    return sorted(result,key=witness_order)
+
+
+def derive_pareto_frontier(artifact):
+    if artifact['claim_status']!='baseline_supported_descriptively':return artifact
+    mapping={c['candidate_id']:c for c in artifact['candidates']}
+    points=[]
+    for family in sorted(artifact['candidate_universe_definition']['allowed_transformations']):
+        group=[w for w in artifact['witnesses'] if mapping[w['candidate_id']]['transform_family']==family]
+        for w in pareto_witnesses(group,artifact['claim_spec']['relation']):
+            points.append({'candidate_id':w['candidate_id'],'witness_id':w['witness_id'],'transform_family':family,
+                           'witness_cost':w['witness_cost'],'support_A':w['support_A'],'support_B':w['support_B'],
+                           'contrasted_effect_delta':w['contrasted_effect_delta']})
+    artifact['flip_frontier']['pareto_items']=points
+    artifact['flip_frontier']['pareto_axes']=['minimize_family_cost','maximize_remaining_support','maximize_opposite_effect']
+    artifact['flip_frontier']['validation_status_used_as_score']=False
+    if points:artifact['flip_frontier']['status']='pareto_and_representatives'
+    return artifact

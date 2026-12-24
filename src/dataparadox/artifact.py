@@ -112,7 +112,7 @@ def validate_artifact(artifact,*,base_dir=None):
         _require(set(f['witness_ids'])=={wid for eid in f['evidence_ids'] for wid in evidence[eid]['witness_ids']},'finding_witness_reference')
         _require(f['claim_flip_observed']==bool(f['witness_ids']),'finding_claim_flip_mismatch')
         for related in f.get('related_phenomenon_ids',[]):_require(related['phenomenon_id'] in anchors,'dangling_related_anchor')
-    for item in artifact['flip_frontier']['items']:
+    for item in artifact['flip_frontier']['items']+artifact['flip_frontier'].get('pareto_items',[]):
         _require(item['candidate_id'] in candidates and item['witness_id'] in witnesses and witnesses[item['witness_id']]['candidate_id']==item['candidate_id'],'frontier_reference_mismatch')
     for item in artifact['near_miss']['items']:
         _require(item['candidate_id'] in candidates,'near_miss_reference_mismatch')

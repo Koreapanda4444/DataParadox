@@ -120,5 +120,8 @@ def reproduce_profile(artifact,data=None):
     elif profile=='aggregation_analysis':
         from .temporal import compare_aggregation_grains
         old=artifact;new=compare_aggregation_grains(data,artifact['metric_spec'],artifact['temporal_spec'],artifact['frequencies'])
+    elif profile=='trend_analysis':
+        from .diagnostics import trend_correlation
+        old=artifact;new=trend_correlation(data,artifact['trend_spec'])
     else:return {'reproduction_status':'blocked','reason_code':'unsupported_artifact_profile'}
     return {'reproduction_status':'matched' if old==new else 'differed','reexecuted':True}

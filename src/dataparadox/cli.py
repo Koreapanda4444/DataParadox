@@ -160,5 +160,14 @@ def scan_command(data:str,output:str=typer.Option(...),metric:str|None=None,spli
     typer.echo(result['status'])
 
 
+@app.command(name="trend")
+def trend_command(data:str,spec:str=typer.Option(...),output:str=typer.Option(...)):
+    """Compare correlations before and after an explicitly declared linear detrending."""
+    import json
+    from .configuration import load_config,atomic_write
+    from .diagnostics import trend_correlation
+    atomic_write(output,json.dumps(trend_correlation(data,load_config(spec)),ensure_ascii=False,indent=2)+'\n')
+
+
 if __name__ == "__main__":
     app()

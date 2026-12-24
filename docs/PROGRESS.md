@@ -106,3 +106,6 @@ C28: D06 day/week/month 집계 비교·원래 분자/분모 보존 검산·poole
 C29: root Python audit/scan API·AnalysisResult 내보내기·확정 지표 집중 scan·중립 0/1 auto_safe·별도 ScanArtifact 1.7·CLI/API 공통 실행 구현.
 scan은 등록 Claim/Witness 지위를 출력하지 않으며 동률 baseline의 이질성도 평가. 시간/집계/scan 프로파일 실제 재현 지원.
 검증: Python/CLI 동일 계산·JSON/HTML·scan schema·자동 의미 한계·동률 이질성·재실행 matched 통과. 단계6 누적 회귀 통과.
+
+C30: D09 명시 시간/두 수치열·정규 시간 간격·선형 추세 제거 전후 상관의 조건부 기술 진단과 CLI/재현 구현.
+검증: 합성 공동 추세의 상관 감소·중복 시점/지원량 거부·종속 설계 보류·비인과 해석·실제 재실행 통과.

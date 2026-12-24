@@ -40,3 +40,15 @@ def test_cli_end_to_end_on_actual_document_fixture(tmp_path):
     assert result.exit_code==0,result.output
     assert json.loads(out.read_text())['manifest']['witness_item_count']==2
     assert runner.invoke(app,['reproduce',str(out),'--data',str(path)]).exit_code==0
+
+
+def test_detailed_reports_use_complementary_suppression_and_escape(simpson):
+    from dataparadox.report import evidence_view,render_markdown
+    d,_=simpson;r=audit(d,metric(),claim())
+    assert evidence_view(r)['status']=='suppressed_complementary_table'
+    markdown=render_markdown(r)
+    assert 'Sparse cells' in markdown and 'easy' not in markdown
+    r['findings'][0]['subtype']='<img src=x onerror=alert(1)>'
+    html=render_html(r)
+    assert '<img src=x' not in html and '&lt;img' in html
+    assert all(title in markdown for title in ['Summary','Metric & Population','Evidence','Alternatives','Search Coverage','Validity & Limitations','Reproduction'])

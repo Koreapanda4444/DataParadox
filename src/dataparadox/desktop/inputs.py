@@ -29,7 +29,7 @@ def inspect_input(path,parse_options=None,*,expected_fingerprint=None,copy_direc
     for column in dataset.frame.columns:
         if column!=ROW_ID:
             series=dataset.frame[column].drop_nulls();choices[column]=sorted(str(v) for v in series.unique().head(64).to_list())
-            sample=series.head(1000);counts=sample.cast(__import__('polars').String).value_counts(sort=True).head(20)
+            sample=series.head(1000);counts=sample.cast(__import__('polars').String).alias('preview_value').value_counts(sort=True,name='preview_count').head(20)
             distributions[column]={'sampled':len(series)>len(sample),'sample_size':len(sample),'kind':'category_counts',
                                    'items':[{'label':str(label),'count':int(n)} for label,n in counts.iter_rows()]}
     from dataparadox.eligibility import capability_matrix

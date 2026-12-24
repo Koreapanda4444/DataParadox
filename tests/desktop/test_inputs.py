@@ -21,3 +21,10 @@ def test_profile_and_distribution_are_structural_and_bounded(tmp_path):
     assert sum(r['count'] for r in m['distributions']['x']['items'])==1000
     assert all(c['semantics_status']=='structural' for c in m['profile']['columns'])
     assert all(c['inference_support']!='confirmed_on_holdout' for c in m['metric_capabilities'])
+
+
+def test_profile_count_column_does_not_collide_with_polars_count_alias(tmp_path):
+    p=tmp_path/'count.csv';p.write_text('count,preview_count,preview_value\n1,2,3\n2,3,4\n')
+    result=inspect_input(p)
+    assert set(result['distributions'])=={'count','preview_count','preview_value'}
+    assert sum(item['count'] for item in result['distributions']['count']['items'])==2

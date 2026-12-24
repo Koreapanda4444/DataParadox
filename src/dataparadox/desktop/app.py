@@ -5,7 +5,7 @@ import sys
 from PySide6.QtCore import Qt,Signal,QLockFile,QFileSystemWatcher,QTimer
 from PySide6.QtGui import QAction,QKeySequence
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,
-    QLabel,QListWidget,QListWidgetItem,QStackedWidget,QFrame,QStatusBar,QMessageBox)
+    QLabel,QListWidget,QListWidgetItem,QStackedWidget,QFrame,QStatusBar,QMessageBox,QScrollArea)
 from . import DESKTOP_VERSION
 from .i18n import Preferences
 
@@ -42,7 +42,7 @@ class MainWindow(QMainWindow):
             page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(28,24,28,24)
             label=QLabel(title);label.setObjectName('pageTitle');layout.addWidget(label)
             note=QLabel('Open a project to begin.');note.setObjectName('emptyState');layout.addWidget(note);layout.addStretch()
-            self.pages[key]=page;self.stack.addWidget(page)
+            self.pages[key]=page;self.stack.addWidget(self.page_container(page))
         body.addWidget(self.navigation);body.addWidget(self.stack,1);outer.addLayout(body,1)
         self.setCentralWidget(root);self.setStatusBar(QStatusBar());self.statusBar().showMessage('Ready · No remote upload')
         self.navigation.currentRowChanged.connect(self._select)
@@ -230,6 +230,7 @@ class MainWindow(QMainWindow):
         if self.project:self.project.close()
         if self.project_lock:self.project_lock.unlock()
         self.project_lock=lock;self.project=project;self.dataset=None;self.artifact=None;self.presenter=None;self.displayed_run_id=None
+        if self.sourceWatcher.files():self.sourceWatcher.removePaths(self.sourceWatcher.files())
         self.clear_result_views()
         self.pages['history'].refresh();self.pages['data'].previewModel.replace([],[])
         holdout=project.get('last_holdout_result')
@@ -252,7 +253,7 @@ class MainWindow(QMainWindow):
         coverage.ledgerModel.replace([],[]);coverage.ledgerPath.clear();coverage.ledgerId.clear();coverage.holdoutStatus.setText(self.prefs.state('not_validated'))
 
     def _source_changed(self,path):
-        if self.dataset:
+        if self.dataset and path==self.dataset['source_path']:
             from pathlib import Path
             self.dataset['source_status']='stale' if Path(path).is_file() else 'missing'
             self.pages['data'].connectionLabel.setText(self.prefs.text(self.dataset['source_status']))
@@ -303,9 +304,14 @@ class MainWindow(QMainWindow):
     def navigate(self,key):
         self.navigation.setCurrentRow([k for k,_ in PAGES].index(key))
 
+    @staticmethod
+    def page_container(page):
+        scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setFrameShape(QFrame.Shape.NoFrame);scroll.setWidget(page)
+        return scroll
+
     def replace_page(self,key,page):
-        index=[k for k,_ in PAGES].index(key);old=self.pages[key]
-        self.stack.removeWidget(old);old.deleteLater();self.stack.insertWidget(index,page);self.pages[key]=page
+        index=[k for k,_ in PAGES].index(key);old=self.stack.widget(index)
+        self.stack.removeWidget(old);old.deleteLater();self.stack.insertWidget(index,self.page_container(page));self.pages[key]=page
         self.stack.setCurrentIndex(self.navigation.currentRow())
 
     def show_about(self):

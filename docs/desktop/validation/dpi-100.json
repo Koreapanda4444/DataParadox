@@ -1,0 +1,448 @@
+{
+  "qt_platform": "offscreen",
+  "device_pixel_ratio": 1.0,
+  "QT_SCALE_FACTOR": "1",
+  "text_scale": 1.5,
+  "states": [
+    {
+      "language": "ko",
+      "theme": "light",
+      "page": "home",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "light",
+      "page": "data",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "light",
+      "page": "setup",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "light",
+      "page": "run",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "light",
+      "page": "overview",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "light",
+      "page": "evidence",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "light",
+      "page": "alternatives",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "light",
+      "page": "coverage",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "light",
+      "page": "history",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "light",
+      "page": "settings",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "dark",
+      "page": "home",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "dark",
+      "page": "data",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "dark",
+      "page": "setup",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "dark",
+      "page": "run",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "dark",
+      "page": "overview",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "dark",
+      "page": "evidence",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "dark",
+      "page": "alternatives",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "dark",
+      "page": "coverage",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "dark",
+      "page": "history",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "ko",
+      "theme": "dark",
+      "page": "settings",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        624,
+        224
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "page": "home",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "page": "data",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "page": "setup",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "page": "run",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "page": "overview",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "page": "evidence",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "page": "alternatives",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "page": "coverage",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "page": "history",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "page": "settings",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "dark",
+      "page": "home",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "dark",
+      "page": "data",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "dark",
+      "page": "setup",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "dark",
+      "page": "run",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "dark",
+      "page": "overview",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "dark",
+      "page": "evidence",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "dark",
+      "page": "alternatives",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "dark",
+      "page": "coverage",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "dark",
+      "page": "history",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    },
+    {
+      "language": "en",
+      "theme": "dark",
+      "page": "settings",
+      "width": 1360,
+      "height": 900,
+      "minimum_hint": [
+        748,
+        216
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ from dataparadox.report import evidence_view
 from .widgets import Page,configure_table
 from .models import ReadOnlyTableModel
 from .presentation import exact_text
+from .json_tree import JsonTree
 
 
 class EvidencePage(Page):
@@ -28,7 +29,7 @@ class EvidencePage(Page):
                 if key=='subgroups':self.rateChart=chart
                 else:self.contributionChart=chart
             self.tabs.addTab(widget,self.prefs.text(key))
-        self.detailTree=QTreeWidget();self.detailTree.setHeaderLabels(['field','value']);self.tabs.addTab(self.detailTree,self.prefs.text('advanced'))
+        self.detailTree=JsonTree();self.detailTree.setHeaderLabels(['field','value']);self.tabs.addTab(self.detailTree,self.prefs.text('advanced'))
         self.layout.addWidget(self.tabs,2)
 
     def sensitive_changed(self,checked):
@@ -102,6 +103,8 @@ class EvidencePage(Page):
             self.tabs.setCurrentWidget(self.detailTree)
 
     def fill_tree(self,parent,value,*,depth=0,budget=None):
+        tree=parent.treeWidget()
+        if isinstance(tree,JsonTree):tree.set_value(value);return
         budget=budget if budget is not None else [1000]
         if budget[0]<=0 or depth>10:return
         items=value.items() if isinstance(value,dict) else enumerate(value) if isinstance(value,list) else []

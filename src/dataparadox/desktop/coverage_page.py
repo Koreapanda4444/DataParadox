@@ -3,6 +3,7 @@
 from PySide6.QtWidgets import QTabWidget,QWidget,QVBoxLayout,QTreeWidget,QTableView,QHBoxLayout,QLineEdit,QFileDialog,QLabel
 from .widgets import Page,configure_table
 from .models import ReadOnlyTableModel
+from .json_tree import JsonTree
 
 
 class CoveragePage(Page):
@@ -11,7 +12,7 @@ class CoveragePage(Page):
         self.status=self.label('no_result');self.layout.addWidget(self.status)
         self.tabs=QTabWidget();self.trees={}
         for key in ('coverage','validation','frames'):
-            tree=QTreeWidget();tree.setHeaderLabels(['field','value']);self.trees[key]=tree;self.tabs.addTab(tree,self.prefs.text(key))
+            tree=JsonTree();tree.setHeaderLabels(['field','value']);self.trees[key]=tree;self.tabs.addTab(tree,self.prefs.text(key))
         holdout=QWidget();layout=QVBoxLayout(holdout);layout.addWidget(self.label('holdout_notice'))
         self.ledgerPath=QLineEdit();self.ledgerPath.setReadOnly(True);row=QHBoxLayout();row.addWidget(self.ledgerPath,1);row.addWidget(self.button('open_ledger',self.choose_ledger));layout.addLayout(row)
         self.ledgerId=QLineEdit();self.ledgerId.setPlaceholderText('expected ledger_id');layout.addWidget(self.ledgerId)

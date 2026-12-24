@@ -189,10 +189,7 @@ class MainWindow(QMainWindow):
         if not self.project:return
         policy,_=self.project.configuration('policy');mode,_=self.project.configuration('mode');advanced,_=self.project.configuration('advanced')
         run=self.pages['run']
-        if policy:
-            run.limitEnabled.setChecked(policy.get('max_candidates_executed') is not None);run.limit.setValue(policy.get('max_candidates_executed') or 0)
-            run.timeEnabled.setChecked(policy.get('time_budget_seconds') is not None);run.seconds.setValue(int(policy.get('time_budget_seconds') or 0))
-            run.categories.setValue(policy.get('max_categories_per_split',8))
+        if policy:run.load_policy(policy)
         if mode:run.mode.setCurrentIndex(run.mode.findData(mode))
         if advanced:self.pages['setup'].advancedEditor.load_definition(advanced['mode'],advanced['configuration'])
 

@@ -17,6 +17,7 @@ class ClaimEditor(Page):
         self.threshold=QLineEdit('0');self.threshold.setValidator(QRegularExpressionValidator(QRegularExpression(r'\d*(?:\.\d*)?')));form.addRow(self.label('minimum_effect'),self.threshold)
         self.profile=self.combo([('search_profile','auto_default'),('search_profile','exhaustive_small')]);self.profile.setItemText(0,'auto_default');self.profile.setItemText(1,'exhaustive_small');self.profile.setCurrentIndex(1);form.addRow(self.label('search_profile'),self.profile)
         self.missing=self.combo([('state.deferred','defer'),('state.changed','complete_case_with_accounting')]);form.addRow(self.label('missing_split_policy'),self.missing)
+        self.holdout=self.combo([('exploratory_only','exploratory_only'),('registered_holdout','registered_holdout')]);form.addRow(self.label('holdout_protocol_mode'),self.holdout)
         self.layout.addLayout(form);self.layout.addWidget(self.label('transformations'))
         controls=QHBoxLayout();self.stratify=QCheckBox(self.prefs.text('stratify'));self.stratify.setChecked(True)
         self.exclude=QCheckBox(self.prefs.text('exclude_whole_stratum'))
@@ -43,11 +44,11 @@ class ClaimEditor(Page):
         claim=ClaimSpec(claim_id=self.claimId.text().strip(),metric_id=metric.metric_id,comparison_levels=metric.comparison_levels,
                         relation=self.relation.currentData(),minimum_effect=self.threshold.text(),baseline_population_filters=self.filters.filters(),
                         allowed_transformations=transformations,allowed_split_columns=[self.splits.item(i).text() for i in range(self.splits.count()) if self.splits.item(i).checkState()==Qt.CheckState.Checked],
-                        missing_split_policy=self.missing.currentData(),search_profile=self.profile.currentData(),holdout_validation='exploratory_only')
+                        missing_split_policy=self.missing.currentData(),search_profile=self.profile.currentData(),holdout_validation=self.holdout.currentData())
         claim.check_metric(metric);return claim
 
     def load_definition(self,definition):
-        claim=ClaimSpec.model_validate(definition);self.claimId.setText(claim.claim_id);self.threshold.setText(claim.minimum_effect)
+        claim=ClaimSpec.model_validate(definition);self.holdout.setCurrentIndex(self.holdout.findData(claim.holdout_validation));self.claimId.setText(claim.claim_id);self.threshold.setText(claim.minimum_effect)
         self.relation.setCurrentIndex(self.relation.findData(claim.relation));self.profile.setCurrentIndex(self.profile.findData(claim.search_profile));self.missing.setCurrentIndex(self.missing.findData(claim.missing_split_policy))
         self.stratify.setChecked('stratify' in claim.allowed_transformations);self.exclude.setChecked('exclude_whole_stratum' in claim.allowed_transformations)
         for i in range(self.splits.count()):self.splits.item(i).setCheckState(Qt.CheckState.Checked if self.splits.item(i).text() in claim.allowed_split_columns else Qt.CheckState.Unchecked)

@@ -20,6 +20,7 @@ class AdvancedEditor(Page):
         self.windows=self.grid(['window_id','start','end_exclusive'],[['window_1','2026-01-01','2026-02-01']]);self.timeForm.addRow(self.windows)
         self.windowActions=self.grid_actions(self.windows);self.timeForm.addRow(self.windowActions)
         self.frequency=QLineEdit('day,week,month');self.timeForm.addRow(QLabel('day / week / month'),self.frequency)
+        self.temporalFilters=FilterEditor(self.prefs);self.timeForm.addRow(self.label('baseline_filters'),self.temporalFilters)
         trend,form=self.panel('trend','advanced')
         for key,kind,default in [('time_column','column',''),('input_timezone','text','Asia/Seoul'),('x_column','column',''),('y_column','column',''),('minimum_observations','integer',8),('require_regular_time','boolean',True),('correlation_reduction_threshold','number',.3)]:self.add(form,'trend',key,kind,default)
         self.add(form,'trend','missing_policy','choice',['defer','complete_case_with_accounting'])
@@ -84,7 +85,7 @@ class AdvancedEditor(Page):
                 old=widget.currentData();widget.clear();widget.addItem('—',None)
                 for column in metadata['columns']:widget.addItem(column,column)
                 widget.setCurrentIndex(max(0,widget.findData(old)))
-        self.baselineFilters.set_columns(metadata['columns'])
+        self.baselineFilters.set_columns(metadata['columns']);self.temporalFilters.set_columns(metadata['columns'])
         previous,_=self.window.project.configuration('advanced') if self.window.project else (None,False)
         if previous:self.load_definition(previous['mode'],previous['configuration'])
 
@@ -102,7 +103,7 @@ class AdvancedEditor(Page):
     def configuration(self,mode=None):
         mode=mode or self.mode
         if mode in ('time_windows','aggregation'):
-            config=self.values('time');config['windows']=[dict(zip(['window_id','start','end_exclusive'],row)) for row in self.rows(self.windows)] if mode=='time_windows' else []
+            config=self.values('time');config['baseline_population_filters']=self.temporalFilters.filters();config['windows']=[dict(zip(['window_id','start','end_exclusive'],row)) for row in self.rows(self.windows)] if mode=='time_windows' else []
             return config if mode=='time_windows' else {'temporal_spec':config,'frequencies':[s.strip() for s in self.frequency.text().split(',') if s.strip()]}
         if mode=='trend':return self.values('trend')
         if mode=='missingness':return {'scenarios':[{'scenario_id':row[0],'complete_case_columns':[s.strip() for s in row[1].split(',') if s.strip()],
@@ -146,6 +147,7 @@ class AdvancedEditor(Page):
             table.setRowCount(len(rows))
             for row,values in enumerate(rows):
                 for col,value in enumerate(values):table.setItem(row,col,QTableWidgetItem(str(value)))
+        if mode in ('time_windows','aggregation'):self.temporalFilters.load_filters(values.get('baseline_population_filters',[]))
         if mode=='time_windows':fill(self.windows,[[w['window_id'],w['start'],w['end_exclusive']] for w in config.get('windows',[])])
         if mode=='aggregation':self.frequency.setText(','.join(config['frequencies']))
         if mode=='missingness':

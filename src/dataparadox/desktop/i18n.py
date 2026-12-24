@@ -221,3 +221,9 @@ for code,pair in {
  'validating':('Validating canonical result','정본 검증'),'exporting':('Exporting report','보고서 출력'),'reproducing':('Recalculating result','결과 재계산'),
  'project':('Opening project metadata','프로젝트 열기'),'done':('Task ended','작업 종료'),'cancelling':('Cancelling task','작업 취소 중'),
 }.items():STRINGS['phase.'+code]=pair
+
+STRINGS.update({'advanced_policy':('Advanced search policy','고급 탐색 정책'),'max_candidates_generated':('Generated candidate limit (blank: unlimited)','후보 생성 제한 (공백: 무제한)'),
+'min_denominator_for_computation':('Minimum computational denominator','계산 가능한 최소 분모'),'subgroup_warning_denominator_below':('Subgroup denominator warning threshold','하위집단 분모 경고 기준'),
+ 'top_k_per_family':('Top K per transformation family','변환 계열별 Top K'),'random_seed':('Random seed','난수 시드'),'cache_max_bytes':('Aggregate cache limit in bytes','집계 캐시 제한 (바이트)'),
+ 'reference_weights':('Declared standardization reference weights','선언한 표준화 참조 가중치'),'exploratory_only':('Exploratory only','탐색적 분석만'),'registered_holdout':('Registered holdout protocol (not confirmation)','등록 Holdout 프로토콜 (검증 완료 아님)'),
+ 'holdout_protocol_mode':('Validation protocol intent','검증 프로토콜 의도')})

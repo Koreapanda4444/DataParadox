@@ -35,3 +35,5 @@ Holdout tools inspect a ledger by its expected ID, explicitly register an extern
 Source changes interrupt active work. Check permissions/free space/output location after failures. A project has one writer; unfinished runs recover as interrupted. Save sanitized diagnostics in Settings. Report issues at https://github.com/Koreapanda4444/DataParadox/issues without uploading private input or canonical artifacts.
 
 Ctrl+N creates a project, Ctrl+O opens one and Ctrl+Q exits. Use Tab/Shift+Tab and Space. Korean/English, system/light/dark themes, text size, output folder and budgets persist locally. Contract field names/IDs remain visible for auditability. Settings shows build, version, dependencies and license notices.
+
+Advanced search policy exposes generated candidate limits, denominator gates, support warnings, Top K per family, seed/cache limits, declared standardization weights and policy import/export. Temporal/aggregation baseline filters remain explicit. Selecting registered holdout intent does not grant confirmation. Imported values outside native control ranges are rejected rather than silently rounded.

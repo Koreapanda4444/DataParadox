@@ -95,6 +95,20 @@ STRINGS={
  'count_optional':('Joint count column (optional)','공동 count 열 (선택)'),
 }
 
+STRINGS.update({
+ 'mode.audit':('Claim audit', '주장 감사'),
+ 'mode.scan':('Exploratory scan', '탐색적 scan'),
+ 'mode.time_windows':('D05 time windows', 'D05 기간창'),
+ 'mode.aggregation':('D06 aggregation grains', 'D06 집계 단위'),
+ 'mode.trend':('D09 trend correlation', 'D09 추세 상관'),
+ 'mode.missingness':('D10 missingness/selection', 'D10 결측·선택'),
+ 'mode.small_sample':('D11 small samples', 'D11 소표본'),
+ 'mode.conditional':('D12 conditional probability', 'D12 조건부 확률'),
+ 'mode.influence':('D04 influence', 'D04 영향 진단'),
+ 'mode.ranking':('D07 rank scenarios', 'D07 순위 시나리오'),
+ 'mode.multiple_testing':('D08 test family adjustment', 'D08 검정 가족 보정'),
+})
+
 STATES={
  'baseline_supported_descriptively':('Baseline supported descriptively','기준 주장 성립 (기술적)'),
  'contradicted_at_baseline':('Opposite claim supported at baseline','기준부터 반대 주장 성립'),

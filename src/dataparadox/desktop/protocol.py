@@ -29,6 +29,8 @@ class JobRequest(Contract):
     job_id:str=Field(default_factory=lambda:str(uuid4()))
     action:Action
     payload:dict=Field(default_factory=dict)
+    project_path:str|None=None
+    run_id:str|None=None
 
     @field_validator('job_id')
     @classmethod
@@ -55,5 +57,6 @@ class JobResult(Contract):
     job_id:str
     action:Action
     status:Literal['completed','partial','cancelled']='completed'
+    engine_validation:Literal['validated','not_applicable']='not_applicable'
     result_type:Literal['input','preview','verification','project','artifact','reproduction','export','holdout']
     payload:dict

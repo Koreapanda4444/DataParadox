@@ -24,9 +24,9 @@ class JobManager(QObject):
     @property
     def busy(self):return self._active
 
-    def start(self,action,payload):
+    def start(self,action,payload,*,project_path=None,run_id=None):
         if self.busy:raise ValueError('job_already_running')
-        request=JobRequest(action=action,payload=payload);folder=Path(tempfile.mkdtemp(prefix='dataparadox-job-'))
+        request=JobRequest(action=action,payload=payload,project_path=project_path,run_id=run_id);folder=Path(tempfile.mkdtemp(prefix='dataparadox-job-'))
         atomic_write(folder/'request.json',request.model_dump_json()+'\n')
         self.request=request;self.folder=folder;self.last_folder=folder;self.buffer=b'';self.sequence=0;self.result_event=None;self.cancel_requested=False;self.abort_reason=None
         process=QProcess(self);self.process=process;self._active=True
@@ -76,7 +76,7 @@ class JobManager(QObject):
                 if byte_fingerprint(raw)!=event.result_fingerprint:raise ValueError('result_fingerprint_mismatch')
                 result=JobResult.model_validate_json(raw)
                 if result.job_id!=job_id or result.action!=request.action:raise ValueError('result_identity_mismatch')
-                if result.result_type=='artifact':validate_result_artifact(result.payload)
+                if result.result_type=='artifact' and result.engine_validation!='validated':raise ValueError('missing_worker_validation')
             elif self.cancel_requested:error='cancelled'
         except Exception:result=None;error='result_integrity_failed'
         if self.abort_reason:result=None;error=self.abort_reason

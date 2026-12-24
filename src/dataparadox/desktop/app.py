@@ -25,7 +25,7 @@ class MainWindow(QMainWindow):
         self.resize(1360,900);self.setMinimumSize(960,640)
         from .settings import DesktopSettings,DiagnosticLog
         self.settings=DesktopSettings(self.prefs.settings);self.diagnostic_log=DiagnosticLog();self.diagnostic_log.record('application_started')
-        self.project=None;self.dataset=None;self.artifact=None;self.pending_source_path=None;self.project_lock=None;self.pending_project_lock=None;self._close_after_job=False
+        self.project=None;self.dataset=None;self.artifact=None;self.pending_source_path=None;self.project_lock=None;self.pending_project_lock=None;self._close_after_job=False;self.active_run_id=None;self.displayed_run_id=None;self.last_error=None
         self.sourceWatcher=QFileSystemWatcher(self);self.sourceWatcher.fileChanged.connect(self._source_changed)
         root=QWidget();outer=QVBoxLayout(root);outer.setContentsMargins(0,0,0,0);outer.setSpacing(0)
         header=QFrame();header.setObjectName('header');top=QHBoxLayout(header)
@@ -68,6 +68,40 @@ class MainWindow(QMainWindow):
 
 
 
+
+
+    def start_analysis(self):
+        from .protocol import AnalysisPayload
+        from dataparadox.identity import fingerprint
+        if not self.project:return self.show_error('no_project')
+        if not self.dataset or self.dataset.get('source_status')!='connected':return self.show_error('no_source')
+        if self.jobs.busy:return self.show_error('job_already_running')
+        setup=self.pages['setup'];run=self.pages['run'];mode=run.mode.currentData()
+        try:
+            metric=None if (mode=='scan' and run.autoSafe.isChecked()) or mode in ('trend','conditional','ranking','multiple_testing') else setup.metricEditor.metric_spec()
+            claim=setup.claimEditor.claim_spec(metric) if mode=='audit' else None
+            config=({'split_columns':[setup.claimEditor.splits.item(i).text() for i in range(setup.claimEditor.splits.count()) if setup.claimEditor.splits.item(i).checkState()==Qt.CheckState.Checked] or None} if mode=='scan' else setup.advancedEditor.configuration(mode))
+            source={key:self.dataset[key] for key in ('source_path','input_fingerprint','parse_options')}
+            payload=AnalysisPayload(source=source,mode=mode,metric=metric,claim=claim,policy=run.policy(),config=config)
+            if metric:self.project.save_configuration('metric',metric.model_dump(),confirmed=True)
+            if claim:self.project.save_configuration('claim',claim.model_dump(),confirmed=True)
+            self.project.save_configuration('policy',payload.policy.model_dump(),confirmed=True);self.project.save_configuration('mode',mode,confirmed=True)
+            if mode not in ('audit','scan'):self.project.save_configuration('advanced',{'mode':mode,'configuration':config},confirmed=True)
+            self.active_run_id=self.project.begin_run(mode,self.dataset['input_fingerprint'],fingerprint(payload.model_dump()))
+            self.jobs.start('analyze',payload.model_dump(),project_path=str(self.project.path),run_id=self.active_run_id)
+            self.diagnostic_log.record('job_started');self.navigate('run')
+        except Exception as exc:self.last_error=type(exc).__name__;self.show_error('confirm_required' if not setup.metricEditor.confirm.isChecked() and mode in ('audit','scan') else type(exc).__name__)
+
+    def consume_job_result(self,request,result):
+        if request.action=='analyze':
+            self.artifact=result.payload;self.displayed_run_id=request.run_id;self.active_run_id=None
+            if hasattr(self,'display_artifact'):self.display_artifact(result.payload)
+            else:self.navigate('overview')
+
+    def consume_job_failure(self,request,code):
+        self.last_error=code
+        if request.action=='analyze' and request.run_id and self.project:
+            self.project.finish_run(request.run_id,'cancelled' if code=='cancelled' else 'failed');self.active_run_id=None
 
     def request_preview(self,request):
         if not self.jobs.busy:self.jobs.start('preview',request)

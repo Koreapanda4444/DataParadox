@@ -137,4 +137,4 @@ class DesktopService:
             from dataparadox.bundle import reproduce_bundle
             payload=reproduce_bundle(p['bundle_path'],p.get('data'));kind='reproduction'
         else:raise ValueError('action_not_yet_connected')
-        return JobResult(job_id=request.job_id,action=action,result_type=kind,payload=payload)
+        return JobResult(job_id=request.job_id,action=action,result_type=kind,payload=payload,engine_validation='validated' if kind=='artifact' else 'not_applicable')

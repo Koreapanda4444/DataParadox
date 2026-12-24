@@ -37,6 +37,10 @@ def main(argv=None):
         if cancel_file.exists() and not partial:
             emit('cancelled','cancelling',status='cancelled');return 2
         if partial:result=result.model_copy(update={'status':'partial'})
+        if result.result_type=='artifact' and request.project_path and request.run_id:
+            from .projects import ProjectStore
+            with ProjectStore(request.project_path,migrate=False,check_integrity=False) as project:
+                project.finish_run(request.run_id,result.status,result.payload,validate=validate_result_artifact)
         raw=(result.model_dump_json()+'\n').encode();atomic_write(root/'result.json',raw)
         emit('result','done',status=result.status,result_file='result.json',result_fingerprint=byte_fingerprint(raw));return 0
     except Exception as exc:

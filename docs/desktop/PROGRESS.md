@@ -47,3 +47,7 @@ CSV/Parquet inspect/preview가 UI 스레드 밖에서 실행된다. stdout 자�
 C14: 협력 취소+2초 grace 후 해당 worker 종료·idempotent cancel·중단/오류 staging 정리·프로젝트 세션 락·원본 변경 watcher 연결.
 프로젝트 open/migration은 worker에서 수행하고 완료 전 기존 프로젝트를 보존한다. 실행 중 종료는 확인 후 비동기 취소한다.
 검증: 즉시 취소/강제 종료 뒤 안전한 재실행·staging/고아 방지·디스크 부족 민감정보 제거 실패 이벤트·미완성 정본 비게시 통과.
+
+C15: GUI→typed worker→기존 scan/audit→검증 정본/프로젝트 이력의 전체 경로 연결. 실제 예산·프로필·의미 확인을 적용.
+D05/06/09~12·D04 영향·D07 순위·D08 검정의 native 전용 폼/시나리오/설정 import/export도 연결했다.
+검증: GUI 클릭만으로 sample m0 Witness2→m.10 strict 유지/Witness0/NearMiss2→독립 scan 프로파일·private 정본 저장 통과.

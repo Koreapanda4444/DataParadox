@@ -196,5 +196,14 @@ def conditional_command(data:str,spec:str=typer.Option(...),output:str=typer.Opt
     atomic_write(output,json.dumps(conditional_probabilities(data,load_config(spec)),ensure_ascii=False,indent=2)+'\n')
 
 
+@app.command(name="capabilities")
+def capabilities_command():
+    """Show detector roles and separate calculation/inference requirements."""
+    import json
+    from .interpretation import detector_capabilities
+    from .eligibility import capability_matrix
+    typer.echo(json.dumps({'detectors':detector_capabilities(),'metric_matrix':capability_matrix()},ensure_ascii=False,indent=2))
+
+
 if __name__ == "__main__":
     app()

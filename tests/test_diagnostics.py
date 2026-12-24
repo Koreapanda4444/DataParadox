@@ -55,3 +55,14 @@ def test_d12_base_rates_have_distinct_denominators(tmp_path):
     assert r['probabilities']['P_A']['value']==.1
     assert reproduce_profile(r,p)['reproduction_status']=='matched'
     with pytest.raises(ValueError):conditional_probabilities(p,spec|{'semantics_confirmed':False})
+
+
+def test_d13_d14_are_warnings_and_all_ids_have_honest_roles():
+    from dataparadox.interpretation import interpretation_risks,detector_capabilities
+    from test_contracts import metric
+    risks=interpretation_risks(metric())
+    assert risks[0]['status']=='not_confirmable_without_external_population'
+    assert risks[1]['reason_code']=='aggregate_to_individual_inference_risk'
+    capabilities=detector_capabilities()
+    assert [c['detector_id'] for c in capabilities]==[f'D{i:02}' for i in range(1,15)]
+    assert capabilities[7]['role']=='common_layer' and capabilities[12]['role']=='interpretation_warning'

@@ -243,6 +243,13 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
     artifact['multiple_testing_context']={'detector_id':'D08','status':'descriptive_no_pvalues','family_defined':False,
                                           'tested_candidate_count':manifest['executed_count'],
                                           'selection_warning':'Exploratory search is not independent confirmation.'}
+    from .interpretation import interpretation_risks
+    artifact['interpretation_risks']=interpretation_risks(metric)
+    artifact['analysis_correspondence']={'metric_definition_key':fingerprint(metric),'claim_semantic_key':semantic_fp,
+                                        'audit_diff_status':'not_implemented_followup','advanced_redundancy_status':'not_implemented_followup'}
+    for record in candidates:
+        record['analysis_correspondence_key']=fingerprint({'metric':metric,'split':record['split_columns'],
+                                                          'family':record['transform_family'],'parameters':record['transform_parameters']})
     from .validation import comparison_uncertainty
     if baseline_metrics is not None:
         try:artifact['baseline_uncertainty']=comparison_uncertainty(registered.frame,metric)

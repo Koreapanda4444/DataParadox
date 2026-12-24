@@ -6,6 +6,7 @@ from statistics import mean
 
 from pydantic import Field
 from scipy import stats
+from .interpretation import interpretation_risks
 from .contracts import Contract
 from .data import DatasetHandle,load_dataset,ROW_ID
 from .identity import fingerprint
@@ -43,7 +44,7 @@ def trend_correlation(data,spec):
     regular=max(gaps)-min(gaps)<1e-6
     if spec.require_regular_time and not regular:raise ValueError('irregular_time_requires_explicit_review')
     x=[r[1] for r in rows];y=[r[2] for r in rows]
-    base={'artifact_schema_version':'1.7','artifact_profile':'trend_analysis','detector_id':'D09',
+    base={'artifact_schema_version':'1.7','artifact_profile':'trend_analysis','detector_id':'D09','interpretation_risks':interpretation_risks(),
           'input_fingerprint':dataset.input_fingerprint,'trend_spec':spec.model_dump(),'valid_row_count':len(rows),'excluded_row_count':excluded,
           'time_grid_regular':regular,'validation_status':'blocked_missing_design','causal_status':'not_established',
           'inference_scope':'descriptive_only','recipe_fingerprint':fingerprint(spec)}
@@ -105,7 +106,7 @@ def missingness_sensitivity(data,metric,spec):
         except ValueError as exc:result.update(status='not_computable',reason_code=str(exc))
         scenarios.append(result)
     dataset.verify_source()
-    return {'artifact_schema_version':'1.7','artifact_profile':'missingness_analysis','detector_id':'D10',
+    return {'artifact_schema_version':'1.7','artifact_profile':'missingness_analysis','detector_id':'D10','interpretation_risks':interpretation_risks(),
             'input_fingerprint':dataset.input_fingerprint,'metric_spec':metric.model_dump(),'missingness_spec':spec.model_dump(),
             'baseline_effect':float(delta),'baseline_effect_exact':exact(delta),'baseline_missingness_accounting':accounting,
             'scenarios':scenarios,'missingness_mechanism':'unknown','validation_status':'not_validated','causal_status':'not_established',
@@ -134,7 +135,7 @@ def small_sample_diagnostics(data,metric,split,*,warning_below=30):
                      'support_warning':value.denominator<warning_below,'observed_extreme_rate':value.value in (0,1),
                      'wilson_interval':interval,'validation_status':'not_validated' if interval is None else 'interval_estimated_not_confirmed'})
     dataset.verify_source()
-    return {'artifact_schema_version':'1.7','artifact_profile':'small_sample_analysis','detector_id':'D11','input_fingerprint':dataset.input_fingerprint,
+    return {'artifact_schema_version':'1.7','artifact_profile':'small_sample_analysis','detector_id':'D11','interpretation_risks':interpretation_risks(),'input_fingerprint':dataset.input_fingerprint,
             'metric_spec':metric.model_dump(),'split_column':split,'warning_below':warning_below,'cells':rows,
             'missingness_accounting':accounting,'validation_status':'not_validated','causal_status':'not_established',
             'warnings':['The warning threshold is a configurable policy, not a universal statistical cutoff. Extreme observed proportions do not prove an error.']}
@@ -178,7 +179,7 @@ def conditional_probabilities(data,spec):
     probabilities={'P_A':probability(a_total,total),'P_B':probability(b_total,total),
                    'P_A_given_B':probability(cells[(True,True)],b_total),'P_B_given_A':probability(cells[(True,True)],a_total)}
     dataset.verify_source()
-    return {'artifact_schema_version':'1.7','artifact_profile':'conditional_probability_analysis','detector_id':'D12',
+    return {'artifact_schema_version':'1.7','artifact_profile':'conditional_probability_analysis','detector_id':'D12','interpretation_risks':interpretation_risks(),
             'input_fingerprint':dataset.input_fingerprint,'conditional_probability_spec':spec.model_dump(),'total_support':total,
             'excluded_missing_rows':missing,'probabilities':probabilities,'validation_status':'not_applicable','causal_status':'not_established',
             'warnings':['P(A|B) and P(B|A) have different denominators. Observed base rates are not causal probabilities.']}

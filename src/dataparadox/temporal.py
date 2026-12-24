@@ -8,6 +8,7 @@ from typing import Literal
 import polars as pl
 from pydantic import Field,model_validator
 from .aggregate import aggregate,comparison,metric_population
+from .interpretation import interpretation_risks
 from .contracts import Contract,MetricSpec
 from .data import DatasetHandle,load_dataset,ROW_ID
 from .identity import fingerprint
@@ -88,7 +89,7 @@ def compare_time_windows(data,metric,spec):
                        sign_changed=sign(wd)!=0 and sign(wd)!=sign(delta))
         except ValueError as exc:row.update(status='not_computable',reason_code=str(exc))
         windows.append(row)
-    result={'artifact_schema_version':'1.7','artifact_profile':'temporal_analysis','detector_id':'D05','input_fingerprint':dataset.input_fingerprint,
+    result={'artifact_schema_version':'1.7','artifact_profile':'temporal_analysis','detector_id':'D05','interpretation_risks':interpretation_risks(),'input_fingerprint':dataset.input_fingerprint,
             'metric_spec':metric.model_dump(),'temporal_spec':spec.model_dump(),'baseline_population_fingerprint':base.population_fingerprint,
             'baseline_effect':float(delta),'baseline_effect_exact':exact(delta),'baseline_metrics':{'A':a.output(),'B':b.output()},
             'windows':windows,'observation_status':'descriptive','validation_status':'blocked_missing_design','causal_status':'not_established',
@@ -141,7 +142,7 @@ def compare_aggregation_grains(data,metric,spec,frequencies=('day','week','month
                           'equal_period_estimand_changed':True,
                           'sign_changed':bool(equal_period_delta is not None and equal_period_delta*baseline_delta<0)})
     dataset.verify_source()
-    return {'artifact_schema_version':'1.7','artifact_profile':'aggregation_analysis','detector_id':'D06',
+    return {'artifact_schema_version':'1.7','artifact_profile':'aggregation_analysis','detector_id':'D06','interpretation_risks':interpretation_risks(),
             'input_fingerprint':dataset.input_fingerprint,'metric_spec':metric.model_dump(),'temporal_spec':spec.model_dump(),
             'frequencies':sorted(set(frequencies)),'baseline_population_fingerprint':base.population_fingerprint,
             'baseline_effect_exact':exact(baseline_delta),'summaries':summaries,'validation_status':'blocked_missing_design',

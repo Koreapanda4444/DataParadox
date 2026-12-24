@@ -47,6 +47,8 @@ def report_sections(artifact):
               ('Search Coverage',[('Counter/status','Value')]+list(artifact['manifest'].items()),None),
               ('Validity & Limitations',None,'Descriptive observations and sampling inference are separate. Causality is not established. Independent confirmation has not been granted by this report.'),
               ('Reproduction',None,'Use the canonical private JSON and original input: dataparadox reproduce ARTIFACT --data INPUT. Raw data is not embedded.')]
+    risks=' '.join(risk['detector_id']+': '+risk['message'] for risk in artifact.get('interpretation_risks',[]))
+    title,table,note=sections[5];sections[5]=(title,table,note+' '+risks)
     if details['status']=='displayable_local_aggregates':
         sections.extend([('Baseline metrics',[('Group','Value','Valid support')]+details['baseline_rows'],None),
                          ('Conditional metrics',[('Stratum','A','B','Difference','Support A','Support B')]+details['subgroups'],None),

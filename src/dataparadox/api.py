@@ -92,6 +92,7 @@ def scan(data,config=None):
             'analyses':analyses,'status':'completed' if analyses else 'needs_confirmation',
             'inference_scope':'descriptive_only','validation_status':'not_validated','causal_status':'not_established',
             'claim_registration_status':'not_registered_exploratory_scan',
+            'interpretation_risks':__import__('dataparadox.interpretation',fromlist=['interpretation_risks']).interpretation_risks(),
             'coverage_limits':{'maximum_metric_count':config.max_metrics,'metrics_evaluated':len(analyses),'all_possible_metrics_enumerated':False},
             'warnings':['Scan patterns are exploratory and cannot be relabeled as preregistered independent confirmation.']}
     validate_scan_artifact(result);dataset.verify_source()

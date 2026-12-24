@@ -106,7 +106,8 @@ def decimal_string(value: Any) -> str:
         raise ValueError("expected a decimal threshold") from exc
     if not d.is_finite() or d < 0:
         raise ValueError("effect threshold must be finite and nonnegative")
-    return format(d, "f").rstrip("0").rstrip(".") if "." in format(d, "f") else str(d)
+    text = format(d, "f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 class ClaimSpec(Contract):

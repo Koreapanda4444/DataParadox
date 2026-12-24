@@ -48,3 +48,9 @@ def test_kind_specific_fields_and_claim_match():
 @pytest.mark.parametrize("node", [{"op":"exec","value":"print(1)"}, {"op":"not","children":[]}, {"op":"eq","column":"x","value":{"sql":"drop"}}])
 def test_filter_ast_rejects_code(node):
     with pytest.raises(ValidationError): FilterNode(**node)
+
+
+def test_exponent_thresholds_use_plain_decimal_serialization():
+    assert claim(minimum_effect="1e3").minimum_effect == "1000"
+    assert claim(minimum_effect="0e5").minimum_effect == "0"
+    assert claim(minimum_effect="1e-5").minimum_effect == "0.00001"

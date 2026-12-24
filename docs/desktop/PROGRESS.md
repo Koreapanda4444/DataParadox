@@ -35,3 +35,7 @@ C10 검증 중 Qt QPaintDevice.metric 가상 메서드와 설정 accessor 이름
 
 C11: Claim 방향/손실 없는 십진 임계·승인 분할/두 변환·결측/검색 프로필·재귀 and/or/not 및 typed 비교 AST builder 연결.
 검증: m=.1000→.1·계열/분할 정확성·중첩 AST·설정 import/export·기준은 실행 전 미평가라는 문구 유지 통과.
+
+C12: 단일 typed DesktopService·독립 IPC1 모델·audit/scan/전용 D05/06/09~12/영향/순위/검정 adapter·프로파일 검증 연결.
+근거 있는 엔진 보완: 선택적 progress callback과 scan의 DatasetHandle/협력 취소 전달을 추가. 기존 수학/ID/schema1.7은 유지.
+검증: 같은 core 실제 m.10 결과·typed 단계/실제 후보 수·비공개 경로 이벤트 비노출·엔진 회귀 통과.

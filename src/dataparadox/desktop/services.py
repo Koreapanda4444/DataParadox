@@ -1,0 +1,140 @@
+"""The only Desktop-to-core adapter. No statistical formulas are implemented here."""
+
+import copy
+import json
+from pathlib import Path
+from dataparadox.contracts import MetricSpec,ClaimSpec
+from dataparadox.data import load_dataset
+from dataparadox.artifact import validate_artifact,load_candidates,ArtifactError
+from dataparadox.api import scan,ScanConfig,validate_scan_artifact,reproduce_profile
+from dataparadox.engine import audit
+from dataparadox.manifest import validate_accounting
+from .protocol import JobRequest,JobResult,AnalysisPayload,SourceReference
+from .inputs import inspect_input,verify_reference,InputError
+from .preview import query_page
+from .projects import ProjectStore
+
+SPECIAL_PROFILES={
+ 'temporal_analysis':['temporal_spec','windows','baseline_effect_exact'],
+ 'aggregation_analysis':['temporal_spec','summaries','frequencies'],
+ 'trend_analysis':['trend_spec','status'],
+ 'missingness_analysis':['metric_spec','missingness_spec','scenarios'],
+ 'small_sample_analysis':['metric_spec','split_column','cells'],
+ 'conditional_probability_analysis':['conditional_probability_spec','probabilities'],
+ 'influence_analysis':['metric_spec','diagnostic'],
+ 'ranking_analysis':['ranking_spec','diagnostic'],
+ 'testing_analysis':['testing_spec','diagnostic'],
+}
+
+
+def validate_result_artifact(artifact,base_dir=None):
+    profile=artifact.get('artifact_profile')
+    if profile is None:return validate_artifact(artifact,base_dir=base_dir)
+    if profile=='scan':
+        validate_scan_artifact(artifact)
+        for analysis in artifact['analyses']:
+            candidates={c['candidate_id']:c for c in analysis['candidates']}
+            evidence={e['evidence_id']:e for e in analysis['evidence']}
+            validate_accounting(analysis['manifest'],analysis['candidates'])
+            if len(candidates)!=len(analysis['candidates']) or len(evidence)!=len(analysis['evidence']):raise ArtifactError('scan_duplicate_reference')
+            for finding in analysis['findings']:
+                if any(cid not in candidates for cid in finding['candidate_ids']) or any(eid not in evidence for eid in finding['evidence_ids']):raise ArtifactError('scan_dangling_finding')
+            for item in evidence.values():
+                if item['candidate_id'] not in candidates:raise ArtifactError('scan_dangling_evidence')
+        return {'schema_status':'valid','profile':'scan'}
+    if profile not in SPECIAL_PROFILES or artifact.get('artifact_schema_version')!='1.7':raise ArtifactError('unsupported_analysis_profile')
+    if any(key not in artifact for key in SPECIAL_PROFILES[profile]) or not artifact.get('input_fingerprint'):raise ArtifactError('incomplete_specialized_artifact')
+    if artifact.get('causal_status')!='not_established':raise ArtifactError('unsupported_causal_status')
+    json.dumps(artifact,allow_nan=False)
+    return {'schema_status':'specialized_contract_checked','profile':profile}
+
+
+class DesktopService:
+    def load_reference(self,reference):
+        reference=reference if isinstance(reference,SourceReference) else SourceReference.model_validate(reference)
+        dataset=load_dataset(reference.source_path,reference.parse_options)
+        if dataset.input_fingerprint!=reference.input_fingerprint:raise InputError('source_fingerprint_changed')
+        return dataset
+
+    def analyze(self,payload,*,cancelled=None,progress=None):
+        payload=payload if isinstance(payload,AnalysisPayload) else AnalysisPayload.model_validate(payload)
+        dataset=self.load_reference(payload.source);metric=payload.metric;config=payload.config;mode=payload.mode
+        if metric and metric.semantics_status!='confirmed':raise ValueError('metric_semantics_unconfirmed')
+        if mode=='audit':
+            if not metric or not payload.claim:raise ValueError('metric_and_claim_required')
+            result=audit(dataset,metric,payload.claim,payload.policy,cancelled=cancelled,progress=progress)
+        elif mode=='scan':
+            result=scan(dataset,ScanConfig(metrics=[metric] if metric else [],split_columns=config.get('split_columns'),policy=payload.policy),cancelled=cancelled,progress=progress).artifact
+        elif mode=='time_windows':
+            from dataparadox.temporal import compare_time_windows
+            result=compare_time_windows(dataset,metric,config)
+        elif mode=='aggregation':
+            from dataparadox.temporal import compare_aggregation_grains
+            result=compare_aggregation_grains(dataset,metric,config['temporal_spec'],config['frequencies'])
+        elif mode=='trend':
+            from dataparadox.diagnostics import trend_correlation
+            result=trend_correlation(dataset,config)
+        elif mode=='missingness':
+            from dataparadox.diagnostics import missingness_sensitivity
+            result=missingness_sensitivity(dataset,metric,config)
+        elif mode=='small_sample':
+            from dataparadox.diagnostics import small_sample_diagnostics
+            result=small_sample_diagnostics(dataset,metric,config['split_column'],warning_below=config.get('warning_below',30))
+        elif mode=='conditional':
+            from dataparadox.diagnostics import conditional_probabilities
+            result=conditional_probabilities(dataset,config)
+        elif mode=='influence':
+            from dataparadox.influence import influence_diagnostic
+            from dataparadox.aggregate import metric_population
+            from dataparadox.population import baseline_frame
+            frame,_=metric_population(dataset,baseline_frame(dataset,[]),metric)
+            result={'artifact_schema_version':'1.7','artifact_profile':'influence_analysis','input_fingerprint':dataset.input_fingerprint,
+                    'metric_spec':metric.model_dump(),'diagnostic':influence_diagnostic(frame.frame,metric),'causal_status':'not_established','validation_status':'not_validated'}
+        elif mode=='ranking':
+            from dataparadox.robustness import ranking_stability
+            for values in [config['baseline'],*config['scenarios'].values()]:
+                for value in values.values():
+                    import math
+                    if not math.isfinite(float(value)):raise ValueError('nonfinite_ranking_value')
+            result={'artifact_schema_version':'1.7','artifact_profile':'ranking_analysis','input_fingerprint':dataset.input_fingerprint,
+                    'ranking_spec':config,'diagnostic':ranking_stability(config['baseline'],config['scenarios'],post_hoc=config.get('post_hoc',False)),
+                    'causal_status':'not_established','validation_status':'not_validated'}
+        else:
+            from dataparadox.validation import adjust_test_family
+            result={'artifact_schema_version':'1.7','artifact_profile':'testing_analysis','input_fingerprint':dataset.input_fingerprint,
+                    'testing_spec':config,'diagnostic':adjust_test_family(config['tests'],config['declared_ids'],method=config['method'],predeclared=config['predeclared']),
+                    'causal_status':'not_established','validation_status':'exploratory_adjusted'}
+        validate_result_artifact(result);dataset.verify_source();return result
+
+    def execute(self,request,*,cancelled=None,progress=None):
+        request=request if isinstance(request,JobRequest) else JobRequest.model_validate(request)
+        p=request.payload;action=request.action
+        if action=='inspect':payload=inspect_input(**p);kind='input'
+        elif action=='preview':payload=query_page(p);kind='preview'
+        elif action=='verify_source':payload=verify_reference(p['source_path'],p['input_fingerprint']);kind='verification'
+        elif action=='project_create':
+            with ProjectStore.create(p['path'],p['name']) as project:payload=project.metadata()|{'source':None}
+            kind='project'
+        elif action=='project_open':
+            with ProjectStore(p['path']) as project:
+                payload=project.metadata()|{'source':project.source(),'history':project.history()}
+            kind='project'
+        elif action=='analyze':payload=self.analyze(p,cancelled=cancelled,progress=progress);kind='artifact'
+        elif action=='artifact_read':
+            with ProjectStore(p['project_path'],migrate=False) as project:payload=project.read_artifact(p['run_id'])
+            validate_result_artifact(payload);kind='artifact'
+        elif action=='reproduce':
+            artifact=p['artifact'];validate_result_artifact(artifact)
+            if p.get('source'):self.load_reference(p['source'])
+            if artifact.get('artifact_profile') in ('influence_analysis','ranking_analysis','testing_analysis'):
+                raise ValueError('specialized_replay_implemented_in_history_phase')
+            if artifact.get('artifact_profile'):payload=reproduce_profile(artifact,p.get('data'))
+            else:
+                from dataparadox.reproduction import reproduce
+                payload=reproduce(artifact,p.get('data'))
+            kind='reproduction'
+        elif action=='bundle_reproduce':
+            from dataparadox.bundle import reproduce_bundle
+            payload=reproduce_bundle(p['bundle_path'],p.get('data'));kind='reproduction'
+        else:raise ValueError('action_not_yet_connected')
+        return JobResult(job_id=request.job_id,action=action,result_type=kind,payload=payload)

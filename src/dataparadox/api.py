@@ -8,7 +8,7 @@ from uuid import uuid4
 from jsonschema import Draft202012Validator
 from pydantic import Field
 from .contracts import Contract,MetricSpec,ClaimSpec,ScanPolicy
-from .data import load_dataset,profile_dataset,ROW_ID
+from .data import load_dataset,profile_dataset,ROW_ID,DatasetHandle
 from .aggregate import metric_population,aggregate,comparison
 from .population import baseline_frame
 from .configuration import atomic_write
@@ -59,12 +59,13 @@ def _auto_safe_metrics(dataset,config):
     return metrics
 
 
-def scan(data,config=None):
+def scan(data,config=None,*,cancelled=None,progress=None):
     config=config if isinstance(config,ScanConfig) else ScanConfig.model_validate(config or {})
-    dataset=load_dataset(data)
+    dataset=data if isinstance(data,DatasetHandle) else load_dataset(data)
     metrics=config.metrics[:config.max_metrics] or (_auto_safe_metrics(dataset,config) if config.auto_safe else [])
     analyses=[];remaining=config.policy.max_candidates_executed
     for metric in metrics:
+        if cancelled and cancelled():raise ValueError('scan_cancelled')
         splits=config.split_columns if config.split_columns is not None else [c for c in dataset.frame.columns
             if c not in (ROW_ID,metric.comparison_column,metric.target,metric.numerator,metric.denominator,metric.value_column)
             and 2<=dataset.frame[c].drop_nulls().n_unique()<=config.policy.max_categories_per_split]
@@ -77,7 +78,8 @@ def scan(data,config=None):
         internal=ClaimSpec(claim_id='internal_exploratory_reference',metric_id=metric.metric_id,comparison_levels=metric.comparison_levels,
                            relation=relation,allowed_transformations=['stratify'],allowed_split_columns=splits,search_profile='auto_default')
         policy=config.policy.model_copy(update={'max_candidates_executed':remaining})
-        run=audit_engine(dataset,metric,internal,policy,_scan_descriptive=True)
+        run=audit_engine(dataset,metric,internal,policy,_scan_descriptive=True,cancelled=cancelled,progress=progress)
+        if cancelled and cancelled():raise ValueError('scan_cancelled')
         if remaining is not None:remaining=max(0,remaining-run['manifest']['execution_attempted_count'])
         findings=[{k:v for k,v in f.items() if k not in ('finding_id','claim_flip_observed','witness_ids')} for f in run['findings']]
         evidence=[{k:v for k,v in e.items() if k!='witness_ids'} for e in run['evidence']]

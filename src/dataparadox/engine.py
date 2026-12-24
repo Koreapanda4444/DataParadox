@@ -169,7 +169,10 @@ def _findings(evidence,candidates,run_id):
     return found
 
 
-def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None, _scan_descriptive=False):
+def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None, _scan_descriptive=False, progress=None):
+    def notify(phase,**values):
+        if progress:progress(phase,**values)
+    notify('loading')
     dataset=data if isinstance(data,DatasetHandle) else load_dataset(data)
     metric=metric if isinstance(metric,MetricSpec) else MetricSpec.model_validate(metric)
     claim=claim if isinstance(claim,ClaimSpec) else ClaimSpec.model_validate(claim)
@@ -194,11 +197,13 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
             status=baseline_claim_status(bd,claim,numerically_indeterminate=numerically_indeterminate(bd,metric,claim.minimum_effect,max(abs(ba.value),abs(bb.value))))
         except NumericError as exc:
             reason_codes.append(str(exc))
+    notify('baseline')
     planner=Planner(dataset,registered,metric,claim,policy)
     ledger=SearchLedger();evidence=[];witnesses=[]
     start=time.monotonic()
     should_search=status=='baseline_supported_descriptively' or (_scan_descriptive and baseline_metrics is not None)
     if should_search:
+        notify('planning')
         iterator=planner.candidates()
         while policy.max_candidates_generated is None or len(ledger.records)<policy.max_candidates_generated:
             try:candidate=next(iterator)
@@ -217,6 +222,7 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
                 ev,ws=_evaluate_candidate(dataset,registered,metric,claim,policy,candidate,bd,executor)
                 evidence.extend(ev);witnesses.extend(ws)
                 ledger.transition(key,'finding' if ev else 'no_finding')
+                notify('evaluating',processed_count=ledger.evaluation_attempt_total)
             except (NumericError,ValueError,pl.exceptions.PolarsError) as exc:
                 candidate['reason_codes'].append(str(exc))
                 ledger.transition(key,'execution_error')
@@ -225,6 +231,7 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
     findings=_findings(evidence,candidates,run_id)
     manifest=ledger.snapshot(enumeration_complete=planner.enumeration_complete,universe_defined=should_search,
                              findings=findings,evidence=evidence,witnesses=witnesses,duplicate_suppressed_count=planner.duplicate_suppressed_count)
+    notify('validating',processed_count=manifest['execution_attempted_count'],total_count=manifest['eligible_count'] if manifest['enumeration_complete'] else None)
     semantic_fp=claim_fingerprint(claim,metric)
     registration=registration or ClaimRegistration(claim_fingerprint=semantic_fp)
     if registration.claim_fingerprint!=semantic_fp:raise ValueError('registration_claim_mismatch')

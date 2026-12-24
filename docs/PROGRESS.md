@@ -9,3 +9,6 @@
 | C02 | 패키지 설치·CLI help·pytest·원문 바이트 비교 | 로컬 통과, 이 커밋으로 원격 반영 |
 
 단계 1 진행 중. 아직 통계 기능·Golden 런타임·성능·공유 보호 완료를 주장하지 않는다.
+
+C03: Pydantic kind별 계약·십진 임계값·Claim 등록 분리·버전드 의미/계획 ID 구현.
+검증: `pytest tests/test_contracts.py -q` 및 기존 CLI 회귀 통과. 아직 물리 프레임을 해석하지 않는다.

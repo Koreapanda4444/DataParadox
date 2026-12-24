@@ -2,7 +2,7 @@
 
 import json
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout,QFormLayout,QLineEdit,QCheckBox,QFileDialog,QLabel,QPlainTextEdit,QTabWidget,QWidget,QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout,QFormLayout,QLineEdit,QCheckBox,QFileDialog,QLabel,QPlainTextEdit,QTabWidget,QWidget,QVBoxLayout,QTableView,QComboBox,QSpinBox
 from .widgets import Page
 
 
@@ -18,10 +18,49 @@ class DataPage(Page):
         self.copyCheck=QCheckBox(self.prefs.text('copy_source'));self.bindings.append((self.copyCheck,'copy_source','setText'));form.addRow(self.copyCheck)
         self.layout.addLayout(form);self.layout.addWidget(self.label('reference_only'))
         self.tabs=QTabWidget();self.previewContainer=QWidget();self.previewLayout=QVBoxLayout(self.previewContainer)
-        self.previewLayout.addWidget(self.label('empty'));self.tabs.addTab(self.previewContainer,self.prefs.text('source'))
+        from .models import PreviewTableModel
+        from .widgets import configure_table
+        self.previewOffset=0;self.previewColumnOffset=0;self.lastPage=None
+        controls=QHBoxLayout();self.previousButton=self.button('previous',lambda:self.page_step(-1));self.nextPageButton=self.button('next',lambda:self.page_step(1))
+        controls.addWidget(self.previousButton);controls.addWidget(self.nextPageButton)
+        self.pageSize=QSpinBox();self.pageSize.setRange(10,200);self.pageSize.setValue(100);controls.addWidget(self.label('page_size'));controls.addWidget(self.pageSize)
+        self.sortColumn=QComboBox();self.sortColumn.addItem('—',None);controls.addWidget(self.label('sort'));controls.addWidget(self.sortColumn)
+        self.sortDirection=self.combo([('ascending','ascending'),('descending','descending')]);controls.addWidget(self.sortDirection)
+        controls.addWidget(self.button('apply',lambda:self.load_page(0)));self.previewLayout.addLayout(controls)
+        filter_row=QHBoxLayout();self.filterColumn=QComboBox();self.filterValue=QLineEdit();filter_row.addWidget(self.label('filter'));filter_row.addWidget(self.filterColumn);filter_row.addWidget(self.filterValue)
+        filter_row.addWidget(self.button('apply',lambda:self.load_page(0)));filter_row.addWidget(self.button('previous',lambda:self.column_step(-1)));filter_row.addWidget(self.button('next',lambda:self.column_step(1)))
+        self.previewLayout.addLayout(filter_row)
+        self.previewTable=QTableView();configure_table(self.previewTable);self.previewModel=PreviewTableModel();self.previewTable.setModel(self.previewModel)
+        self.previewLayout.addWidget(self.previewTable,1);self.pageLabel=QLabel('—');self.previewLayout.addWidget(self.pageLabel)
+        self.tabs.addTab(self.previewContainer,self.prefs.text('source'))
         self.profileText=QPlainTextEdit();self.profileText.setReadOnly(True);self.profileText.setMaximumBlockCount(10000)
         self.tabs.addTab(self.profileText,self.prefs.text('profile'));self.layout.addWidget(self.tabs,1)
         self.nextButton=self.button('nav.setup',lambda:window.navigate('setup'));self.layout.addWidget(self.nextButton)
+
+
+    def load_page(self,offset=None):
+        if not self.window.dataset:return
+        metadata=self.window.dataset
+        request={'source_path':metadata['source_path'],'input_fingerprint':metadata['input_fingerprint'],
+                 'parse_options':metadata['parse_options'],'offset':self.previewOffset if offset is None else max(0,offset),
+                 'limit':self.pageSize.value(),'column_offset':self.previewColumnOffset,
+                 'sort_column':self.sortColumn.currentData(),'sort_direction':self.sortDirection.currentData(),'filters':[]}
+        if self.filterColumn.currentData() and self.filterValue.text():
+            request['filters']=[{'op':'eq','column':self.filterColumn.currentData(),'value':self.filterValue.text()}]
+        self.window.request_preview(request)
+
+    def apply_page(self,page):
+        self.lastPage=page;self.previewOffset=page['offset'];self.previewModel.apply_page(page)
+        self.pageLabel.setText(f"{page['offset']+1 if page['rows'] else 0}–{page['offset']+len(page['rows'])} / {page['total_rows']} · columns {page['column_offset']+1}–{page['column_offset']+len(page['columns'])} / {page['total_columns']} · {page['display_policy']}")
+        self.previousButton.setEnabled(page['offset']>0);self.nextPageButton.setEnabled(page['offset']+len(page['rows'])<page['total_rows'])
+
+    def page_step(self,direction):
+        if self.lastPage:self.load_page(max(0,self.previewOffset+direction*self.lastPage['limit']))
+
+    def column_step(self,direction):
+        if self.lastPage:
+            target=self.previewColumnOffset+direction*128
+            if 0<=target<self.lastPage['total_columns']:self.previewColumnOffset=target;self.load_page(self.previewOffset)
 
     def parse_options(self):return {'separator':self.separator.text() or ',', 'null_values':[v for v in self.nulls.text().split(',') if v!=''],'encoding':'utf8'}
 
@@ -39,6 +78,9 @@ class DataPage(Page):
     def show_input(self,metadata):
         self.sourceLabel.setText(metadata['source_path']);self.connectionLabel.setText(self.prefs.text('connected'))
         self.profileText.setPlainText(json.dumps(metadata['profile'],ensure_ascii=False,indent=2))
+        self.sortColumn.clear();self.sortColumn.addItem('—',None);self.filterColumn.clear();self.filterColumn.addItem('—',None)
+        for column in metadata['columns']:self.sortColumn.addItem(column,column);self.filterColumn.addItem(column,column)
+        self.previewColumnOffset=0;self.load_page(0)
         self.separator.setText(metadata['parse_options']['separator']);self.nulls.setText(','.join(metadata['parse_options']['null_values']))
 
     def dragEnterEvent(self,event):

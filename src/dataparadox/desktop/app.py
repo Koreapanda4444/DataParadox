@@ -60,6 +60,12 @@ class MainWindow(QMainWindow):
 
 
 
+
+    def request_preview(self,request):
+        from .preview import query_page
+        try:self.pages['data'].apply_page(query_page(request))
+        except Exception as exc:self.show_error(type(exc).__name__)
+
     def request_import(self,path,parse_options=None,*,expected_fingerprint=None,copy_source=False):
         from .inputs import inspect_input
         if not self.project:return self.show_error('no_project')

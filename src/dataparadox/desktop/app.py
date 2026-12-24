@@ -67,7 +67,9 @@ class MainWindow(QMainWindow):
         from .alternatives_page import AlternativesPage
         self.replace_page('alternatives',AlternativesPage(self))
         from .coverage_page import CoveragePage
-        self.replace_page('coverage',CoveragePage(self));self.jobs=JobManager(self)
+        self.replace_page('coverage',CoveragePage(self))
+        from .history_page import HistoryPage
+        self.replace_page('history',HistoryPage(self));self.jobs=JobManager(self)
         self.jobs.progress.connect(self.pages['run'].on_progress);self.jobs.busyChanged.connect(self.pages['run'].on_busy)
         self.jobs.completed.connect(self._job_completed);self.jobs.failed.connect(self._job_failed)
         self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N')))
@@ -116,9 +118,12 @@ class MainWindow(QMainWindow):
             self.artifact=result.payload;self.displayed_run_id=request.run_id;self.active_run_id=None
             if hasattr(self,'display_artifact'):self.display_artifact(result.payload)
             else:self.navigate('overview')
+            self.pages['history'].refresh()
 
     def consume_job_failure(self,request,code):
         self.last_error=code
+        if request.action=='reproduce' and self.project:
+            self.project.record_reproduction(request.payload['run_id'],{'reproduction_status':'blocked','reason_code':code});self.pages['history'].refresh()
         if request.action=='analyze' and request.run_id and self.project:
             self.project.finish_run(request.run_id,'cancelled' if code=='cancelled' else 'failed');self.active_run_id=None
 
@@ -139,6 +144,11 @@ class MainWindow(QMainWindow):
             self._set_project(project,self.pending_project_lock);self.pending_project_lock=None
             source=project.source()
             if source:self.request_import(source['source_path'],source['parse_options'],expected_fingerprint=source['input_fingerprint'])
+        elif request.action=='artifact_read':
+            self.displayed_run_id=request.payload['run_id'];self.display_artifact(result.payload)
+        elif request.action=='reproduce':
+            if self.project:self.project.record_reproduction(request.payload['run_id'],result.payload)
+            self.pages['history'].refresh();self.navigate('history')
         elif request.action=='inspect':self.accept_input(result.payload)
         elif request.action=='preview':self.pages['data'].apply_page(result.payload)
         elif request.action=='holdout':
@@ -159,13 +169,29 @@ class MainWindow(QMainWindow):
 
     def accept_input(self,metadata):
         self.project.attach_source(metadata['source_path'],metadata['input_fingerprint'],metadata['schema_fingerprint'],metadata['parse_options'],copied=metadata['copied'])
+        previous=self.project.get('last_confirmed_source')
+        if previous and previous!=metadata['input_fingerprint']:
+            value,_=self.project.configuration('metric')
+            if value:self.project.save_configuration('metric',value,confirmed=False)
+        self.project.set('last_confirmed_source',metadata['input_fingerprint'])
         self.dataset=metadata
         paths=self.sourceWatcher.files()
         if paths:self.sourceWatcher.removePaths(paths)
         self.sourceWatcher.addPath(metadata['source_path'])
         self.pages['data'].show_input(metadata);self.diagnostic_log.record('source_verified')
         if hasattr(self.pages['setup'],'set_dataset'):self.pages['setup'].set_dataset(metadata)
-        self.navigate('data')
+        self.restore_run_configuration();self.navigate('data')
+
+    def restore_run_configuration(self):
+        if not self.project:return
+        policy,_=self.project.configuration('policy');mode,_=self.project.configuration('mode');advanced,_=self.project.configuration('advanced')
+        run=self.pages['run']
+        if policy:
+            run.limitEnabled.setChecked(policy.get('max_candidates_executed') is not None);run.limit.setValue(policy.get('max_candidates_executed') or 0)
+            run.timeEnabled.setChecked(policy.get('time_budget_seconds') is not None);run.seconds.setValue(int(policy.get('time_budget_seconds') or 0))
+            run.categories.setValue(policy.get('max_categories_per_split',8))
+        if mode:run.mode.setCurrentIndex(run.mode.findData(mode))
+        if advanced:self.pages['setup'].advancedEditor.load_definition(advanced['mode'],advanced['configuration'])
 
     def project_changed(self):
         source=self.project.source()
@@ -179,11 +205,13 @@ class MainWindow(QMainWindow):
     def create_project(self,path,name):
         from .projects import ProjectStore
         if self.jobs.busy:return False
+        from pathlib import Path
+        Path(path).parent.mkdir(parents=True,exist_ok=True)
         lock=QLockFile(str(path)+'.session.lock');lock.setStaleLockTime(0)
         if not lock.tryLock(0):return False
         try:
             project=ProjectStore.create(path,name);self._set_project(project,lock);self.diagnostic_log.record('project_created')
-        except (ValueError,OSError,Exception) as exc:self.show_error(type(exc).__name__);return False
+        except Exception as exc:lock.unlock();self.show_error(type(exc).__name__);return False
         return True
 
     def open_project(self,path):
@@ -198,7 +226,15 @@ class MainWindow(QMainWindow):
     def _set_project(self,project,lock=None):
         if self.project:self.project.close()
         if self.project_lock:self.project_lock.unlock()
-        self.project_lock=lock;self.project=project;self.dataset=None;self.artifact=None
+        self.project_lock=lock;self.project=project;self.dataset=None;self.artifact=None;self.presenter=None;self.displayed_run_id=None
+        from .overview import OverviewPage
+        from .evidence_page import EvidencePage
+        from .alternatives_page import AlternativesPage
+        from .coverage_page import CoveragePage
+        for key,cls in [('overview',OverviewPage),('evidence',EvidencePage),('alternatives',AlternativesPage),('coverage',CoveragePage)]:self.replace_page(key,cls(self))
+        self.pages['history'].refresh();self.pages['data'].previewModel.replace([],[])
+        holdout=project.get('last_holdout_result')
+        if holdout:self.pages['coverage'].accept_holdout(holdout)
         self.settings.remember(project.path);self.context.setText(project.get('name'))
         self.pages['home'].refresh();self.navigate('data')
         if hasattr(self,'project_changed'):self.project_changed()

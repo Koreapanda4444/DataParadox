@@ -17,7 +17,7 @@ class CoveragePage(Page):
         self.ledgerId=QLineEdit();self.ledgerId.setPlaceholderText('expected ledger_id');layout.addWidget(self.ledgerId)
         row=QHBoxLayout();row.addWidget(self.button('inspect_ledger',self.inspect_ledger));row.addWidget(self.button('new_ledger',self.new_ledger));row.addWidget(self.button('register_protocol',self.register_protocol));row.addWidget(self.button('holdout_confirm',self.confirm_holdout));layout.addLayout(row)
         self.holdoutStatus=QLabel(self.prefs.state('not_validated'));self.holdoutStatus.setWordWrap(True);layout.addWidget(self.holdoutStatus)
-        self.ledgerTable=QTableView();configure_table(self.ledgerTable);self.ledgerModel=ReadOnlyTableModel();self.ledgerTable.setModel(self.ledgerModel);layout.addWidget(self.ledgerTable)
+        self.ledgerTable=QTableView();configure_table(self.ledgerTable);self.ledgerModel=ReadOnlyTableModel();self.ledgerModel.setParent(self.ledgerTable);self.ledgerTable.setModel(self.ledgerModel);layout.addWidget(self.ledgerTable)
         self.tabs.addTab(holdout,'Holdout');self.layout.addWidget(self.tabs,1)
 
     def set_presenter(self,presenter):self.presenter=presenter;self.render()

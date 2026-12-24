@@ -111,7 +111,8 @@ def validate_scan_artifact(artifact):
 
 def reproduce_profile(artifact,data=None):
     if data is None:return {'reproduction_status':'blocked','reason_code':'original_input_required'}
-    dataset=load_dataset(data)
+    dataset=data if isinstance(data,DatasetHandle) else load_dataset(data)
+    data=dataset
     if dataset.input_fingerprint!=artifact['input_fingerprint']:return {'reproduction_status':'blocked','reason_code':'input_fingerprint_mismatch'}
     profile=artifact['artifact_profile']
     if profile=='scan':

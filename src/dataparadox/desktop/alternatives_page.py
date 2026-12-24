@@ -15,10 +15,10 @@ class AlternativesPage(Page):
         controls=QHBoxLayout();self.family=self.combo([('all_families','all'),('stratify','stratify'),('exclude_whole_stratum','exclude_whole_stratum')]);controls.addWidget(self.family)
         self.sensitive=QCheckBox(self.prefs.text('show_sensitive'));self.bindings.append((self.sensitive,'show_sensitive','setText'));controls.addWidget(self.sensitive);self.layout.addLayout(controls)
         self.status=QLabel(self.prefs.state('not_evaluated'));self.status.setWordWrap(True);self.layout.addWidget(self.status)
-        self.minimumModel=ReadOnlyTableModel();self.minimumTable=QTableView();configure_table(self.minimumTable);self.minimumTable.setModel(self.minimumModel);self.minimumTable.setMaximumHeight(110);self.layout.addWidget(self.minimumTable)
+        self.minimumModel=ReadOnlyTableModel();self.minimumTable=QTableView();configure_table(self.minimumTable);self.minimumModel.setParent(self.minimumTable);self.minimumTable.setModel(self.minimumModel);self.minimumTable.setMaximumHeight(110);self.layout.addWidget(self.minimumTable)
         self.tabs=QTabWidget();self.models={};self.tables={}
         for key in ('witnesses','near_miss','frontier'):
-            table=QTableView();configure_table(table);model=ReadOnlyTableModel();table.setModel(model);self.models[key]=model;self.tables[key]=table;self.tabs.addTab(table,self.prefs.text(key))
+            table=QTableView();configure_table(table);model=ReadOnlyTableModel();model.setParent(table);table.setModel(model);self.models[key]=model;self.tables[key]=table;self.tabs.addTab(table,self.prefs.text(key))
         self.layout.addWidget(self.tabs,2)
         plots=QHBoxLayout();self.plots={}
         for family in ('stratify','exclude_whole_stratum'):

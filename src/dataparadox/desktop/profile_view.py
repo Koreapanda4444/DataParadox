@@ -10,11 +10,11 @@ class ProfileView(QWidget):
     def __init__(self,prefs):
         super().__init__();self.prefs=prefs;self.metadata=None
         layout=QVBoxLayout(self);self.summary=QLabel('—');layout.addWidget(self.summary)
-        self.table=QTableView();configure_table(self.table);self.model=ReadOnlyTableModel();self.table.setModel(self.model);layout.addWidget(self.table,2)
+        self.table=QTableView();configure_table(self.table);self.model=ReadOnlyTableModel();self.model.setParent(self.table);self.table.setModel(self.model);layout.addWidget(self.table,2)
         self.column=QComboBox();self.column.setAccessibleName(prefs.text('distribution'));layout.addWidget(self.column)
         self.notice=QLabel(prefs.text('sample_notice'));self.notice.setWordWrap(True);layout.addWidget(self.notice)
         self.chart=pg.PlotWidget();self.chart.setMinimumHeight(140);self.chart.setBackground('w');self.chart.setLabel('left','count');layout.addWidget(self.chart,1)
-        self.capabilities=QTableView();configure_table(self.capabilities);self.capabilityModel=ReadOnlyTableModel();self.capabilities.setModel(self.capabilityModel);layout.addWidget(self.capabilities,1)
+        self.capabilities=QTableView();configure_table(self.capabilities);self.capabilityModel=ReadOnlyTableModel();self.capabilityModel.setParent(self.capabilities);self.capabilities.setModel(self.capabilityModel);layout.addWidget(self.capabilities,1)
         self.column.currentTextChanged.connect(self.show_distribution);prefs.changed.connect(self.retranslate)
 
     def apply_metadata(self,metadata):

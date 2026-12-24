@@ -30,7 +30,7 @@ class DataPage(Page):
         filter_row=QHBoxLayout();self.filterColumn=QComboBox();self.filterValue=QLineEdit();filter_row.addWidget(self.label('filter'));filter_row.addWidget(self.filterColumn);filter_row.addWidget(self.filterValue)
         filter_row.addWidget(self.button('apply',lambda:self.load_page(0)));filter_row.addWidget(self.button('previous',lambda:self.column_step(-1)));filter_row.addWidget(self.button('next',lambda:self.column_step(1)))
         self.previewLayout.addLayout(filter_row)
-        self.previewTable=QTableView();configure_table(self.previewTable);self.previewModel=PreviewTableModel();self.previewTable.setModel(self.previewModel)
+        self.previewTable=QTableView();configure_table(self.previewTable);self.previewModel=PreviewTableModel();self.previewModel.setParent(self.previewTable);self.previewTable.setModel(self.previewModel)
         self.previewLayout.addWidget(self.previewTable,1);self.pageLabel=QLabel('—');self.previewLayout.addWidget(self.pageLabel)
         self.tabs.addTab(self.previewContainer,self.prefs.text('source'))
         self.profileText=QPlainTextEdit();self.profileText.setReadOnly(True);self.profileText.setMaximumBlockCount(10000)

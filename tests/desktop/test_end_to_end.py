@@ -23,3 +23,20 @@ def test_gui_only_sample_audit_thresholds_and_scan_use_actual_worker(qtbot,tmp_p
     w.pages['run'].mode.setCurrentIndex(w.pages['run'].mode.findData('scan'));w.artifact=None;w.start_analysis()
     qtbot.waitUntil(lambda:w.artifact is not None and not w.jobs.busy,timeout=45000)
     assert w.artifact['artifact_profile']=='scan' and w.artifact['claim_registration_status']=='not_registered_exploratory_scan'
+
+
+def test_history_reopens_and_recalculates_without_changing_canonical_result(qtbot,tmp_path):
+    w=make_window(qtbot,tmp_path);w.pages['setup'].metricEditor.confirm.setChecked(True);w.start_analysis()
+    qtbot.waitUntil(lambda:w.artifact is not None and not w.jobs.busy,timeout=45000)
+    identifier=w.displayed_run_id;fingerprint=w.project.run(identifier)['artifact_fingerprint'];w.close()
+    reopened=MainWindow(Preferences(QSettings(str(tmp_path/'reopen.ini'),QSettings.Format.IniFormat)));qtbot.addWidget(reopened);reopened.show()
+    assert reopened.open_project(tmp_path/'sample.dpx')
+    qtbot.waitUntil(lambda:reopened.dataset is not None and not reopened.jobs.busy,timeout=45000)
+    history=reopened.pages['history'];history.open_selected()
+    qtbot.waitUntil(lambda:reopened.artifact is not None and not reopened.jobs.busy,timeout=45000)
+    assert reopened.displayed_run_id==identifier and reopened.artifact['manifest']['witness_item_count']==2
+    history.reproduce_selected()
+    qtbot.waitUntil(lambda:not reopened.jobs.busy,timeout=45000)
+    assert reopened.project.run(identifier)['reproduction_status']=='matched'
+    assert reopened.project.run(identifier)['artifact_fingerprint']==fingerprint
+    assert reopened.pages['setup'].metricEditor.confirm.isChecked()

@@ -24,7 +24,7 @@ class OverviewPage(Page):
         grid=QGridLayout();self.cards={key:SummaryCard() for key in ('baseline','math_status','claim_flip','validation','coverage','causality')}
         for index,card in enumerate(self.cards.values()):grid.addWidget(card,index//3,index%3)
         self.layout.addLayout(grid)
-        self.counts=QTableView();configure_table(self.counts);self.countModel=ReadOnlyTableModel();self.counts.setModel(self.countModel);self.layout.addWidget(self.counts,1)
+        self.counts=QTableView();configure_table(self.counts);self.countModel=ReadOnlyTableModel();self.countModel.setParent(self.counts);self.counts.setModel(self.countModel);self.layout.addWidget(self.counts,1)
         actions=QHBoxLayout()
         for key in ('evidence','alternatives','coverage','history'):actions.addWidget(self.button('nav.'+key,lambda checked=False,key=key:window.navigate(key)))
         self.layout.addLayout(actions)

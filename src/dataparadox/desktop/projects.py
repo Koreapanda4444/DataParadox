@@ -162,6 +162,9 @@ class ProjectStore:
     def record_export(self,run_id,format,profile,path):
         with self.connection:self.connection.execute('INSERT INTO exports VALUES(?,?,?,?,?,?)',(str(uuid4()),run_id,format,profile,str(Path(path).absolute()),utc_now()))
 
+    def exports(self,run_id):
+        return [dict(r) for r in self.connection.execute('SELECT * FROM exports WHERE run_id=? ORDER BY created_at DESC',(run_id,))]
+
     def recover_interrupted(self):
         with self.connection:
             result=self.connection.execute("UPDATE runs SET status='interrupted',finished_at=? WHERE status IN ('running','cancel_requested')",(utc_now(),))

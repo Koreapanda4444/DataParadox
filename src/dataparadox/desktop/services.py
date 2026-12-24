@@ -106,6 +106,29 @@ class DesktopService:
                     'causal_status':'not_established','validation_status':'exploratory_adjusted'}
         validate_result_artifact(result);dataset.verify_source();return result
 
+    def reproduce_result(self,artifact,source=None,data=None):
+        try:
+            expected=artifact.get('input_fingerprint',artifact.get('run',{}).get('input_fingerprint'))
+            if source:
+                dataset=self.load_reference(source)
+                if dataset.input_fingerprint!=expected:return {'reproduction_status':'blocked','reason_code':'input_fingerprint_mismatch','reexecuted':False}
+                data=dataset.source_path
+            elif data:
+                dataset=load_dataset(data)
+                if dataset.input_fingerprint!=expected:return {'reproduction_status':'blocked','reason_code':'input_fingerprint_mismatch','reexecuted':False}
+            else:return {'reproduction_status':'blocked','reason_code':'original_input_required','reexecuted':False}
+            profile=artifact.get('artifact_profile')
+            extra={'influence_analysis':('influence','metric_spec',None),'ranking_analysis':('ranking',None,'ranking_spec'),'testing_analysis':('multiple_testing',None,'testing_spec')}
+            if profile in extra:
+                mode,metric_key,config_key=extra[profile]
+                reference={'source_path':str(dataset.source_path),'input_fingerprint':dataset.input_fingerprint,'parse_options':dataset.parse_options.model_dump()}
+                replay=self.analyze(AnalysisPayload(source=reference,mode=mode,metric=artifact[metric_key] if metric_key else None,config=artifact[config_key] if config_key else {}))
+                return {'reproduction_status':'matched' if artifact==replay else 'differed','reexecuted':True,'input_fingerprint_verified':True}
+            if profile:return reproduce_profile(artifact,dataset)
+            from dataparadox.reproduction import reproduce
+            result=reproduce(artifact,data);result.pop('detail',None);return result
+        except (ValueError,OSError,KeyError):return {'reproduction_status':'blocked','reason_code':'input_or_artifact_unavailable','reexecuted':False}
+
     def execute(self,request,*,cancelled=None,progress=None):
         request=request if isinstance(request,JobRequest) else JobRequest.model_validate(request)
         p=request.payload;action=request.action
@@ -124,15 +147,11 @@ class DesktopService:
             with ProjectStore(p['project_path'],migrate=False) as project:payload=project.read_artifact(p['run_id'])
             validate_result_artifact(payload);kind='artifact'
         elif action=='reproduce':
-            artifact=p['artifact'];validate_result_artifact(artifact)
-            if p.get('source'):self.load_reference(p['source'])
-            if artifact.get('artifact_profile') in ('influence_analysis','ranking_analysis','testing_analysis'):
-                raise ValueError('specialized_replay_implemented_in_history_phase')
-            if artifact.get('artifact_profile'):payload=reproduce_profile(artifact,p.get('data'))
-            else:
-                from dataparadox.reproduction import reproduce
-                payload=reproduce(artifact,p.get('data'))
-            kind='reproduction'
+            if p.get('project_path'):
+                with ProjectStore(p['project_path'],migrate=False) as project:artifact=project.read_artifact(p['run_id'])
+            else:artifact=p['artifact']
+            validate_result_artifact(artifact)
+            payload=self.reproduce_result(artifact,p.get('source'),p.get('data'));kind='reproduction'
         elif action=='bundle_reproduce':
             from dataparadox.bundle import reproduce_bundle
             payload=reproduce_bundle(p['bundle_path'],p.get('data'));kind='reproduction'

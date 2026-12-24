@@ -25,7 +25,7 @@ class RunPage(Page):
         self.cancelButton=self.button('cancel',lambda:window.jobs.cancel());self.cancelButton.setEnabled(False)
         actions.addWidget(self.startButton);actions.addWidget(self.cancelButton);actions.addStretch();self.layout.addLayout(actions)
         self.events=[];self.eventModel=ReadOnlyTableModel(['#','phase','processed','total','status'])
-        self.table=QTableView();configure_table(self.table);self.table.setModel(self.eventModel);self.layout.addWidget(self.table,1)
+        self.table=QTableView();configure_table(self.table);self.eventModel.setParent(self.table);self.table.setModel(self.eventModel);self.layout.addWidget(self.table,1)
 
     def on_busy(self,busy):
         self.startButton.setEnabled(not busy);self.cancelButton.setEnabled(busy)

@@ -15,13 +15,13 @@ class EvidencePage(Page):
         super().__init__(window,'evidence');self.presenter=None;self.current_candidate=None;self.chart_rows=[];self.sensitivity_confirmed=False
         self.sensitive=QCheckBox(self.prefs.text('show_sensitive'));self.bindings.append((self.sensitive,'show_sensitive','setText'));self.sensitive.toggled.connect(self.sensitive_changed);self.layout.addWidget(self.sensitive)
         self.notice=self.label('local_private');self.layout.addWidget(self.notice)
-        top=QSplitter();self.findingTable=QTableView();configure_table(self.findingTable);self.findingModel=ReadOnlyTableModel();self.findingTable.setModel(self.findingModel)
+        top=QSplitter();self.findingTable=QTableView();configure_table(self.findingTable);self.findingModel=ReadOnlyTableModel();self.findingModel.setParent(self.findingTable);self.findingTable.setModel(self.findingModel)
         top.addWidget(self.findingTable);self.linkTree=QTreeWidget();self.linkTree.setHeaderLabels(['ID','type / relation']);top.addWidget(self.linkTree);top.setSizes([700,450]);self.layout.addWidget(top,1)
         self.findingTable.selectionModel().currentRowChanged.connect(lambda current,previous:self.select_finding(current.row()))
         self.candidateChoice=QComboBox();self.candidateChoice.currentIndexChanged.connect(lambda _:self.render_candidate());self.layout.addWidget(self.candidateChoice)
         self.tabs=QTabWidget();self.tables={};self.models={}
         for key in ('subgroups','contributions','frames'):
-            widget=QWidget();layout=QVBoxLayout(widget);table=QTableView();configure_table(table);model=ReadOnlyTableModel();table.setModel(model);layout.addWidget(table)
+            widget=QWidget();layout=QVBoxLayout(widget);table=QTableView();configure_table(table);model=ReadOnlyTableModel();model.setParent(table);table.setModel(model);layout.addWidget(table)
             self.tables[key]=table;self.models[key]=model
             if key in ('subgroups','contributions'):
                 chart=pg.PlotWidget();chart.setBackground('w');chart.setMinimumHeight(170);layout.addWidget(chart)

@@ -57,5 +57,30 @@ def setup(data: str, out: str = typer.Option(...), metric: str | None = None,
     typer.echo(json.dumps({"status": "confirmed" if hasattr(result,"metric_id") else "needs_confirmation", "output":out}))
 
 
+@app.command(name="audit")
+def audit_command(data: str, metric: str = typer.Option(...), claim: str = typer.Option(...),
+                  output: str = typer.Option(...), policy: str | None = None):
+    """Audit a confirmed claim using only its authorized transformations."""
+    import json
+    from .configuration import load_config
+    from .contracts import ScanPolicy
+    from .engine import audit
+    from .report import export_artifact,summary_view
+    result=audit(data,load_config(metric),load_config(claim),ScanPolicy.model_validate(load_config(policy)) if policy else None)
+    export_artifact(result,output)
+    typer.echo(json.dumps(summary_view(result),ensure_ascii=False))
+
+
+@app.command(name="reproduce")
+def reproduce_command(artifact: str, data: str | None = None):
+    """Validate and actually recalculate a saved canonical artifact."""
+    import json
+    from pathlib import Path
+    from .reproduction import reproduce
+    result=reproduce(json.loads(Path(artifact).read_text()),data,base_dir=Path(artifact).parent)
+    typer.echo(json.dumps(result,ensure_ascii=False))
+    if result['reproduction_status']!='matched':raise typer.Exit(code=2)
+
+
 if __name__ == "__main__":
     app()

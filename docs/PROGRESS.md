@@ -54,3 +54,8 @@ C14: 기존 평가 대비값에서 계열별 최소/차순위 Witness·Near-Miss
 
 C15: core schema·후보 인덱스·ID 유일성·양방향 참조·회계·정확 수학/엄격 Claim·프레임·최소성·생산 지문을 독립 교차 검증.
 검증: 두 정적 Golden/생산 결과 통과, 중복/유령 참조/거짓 Witness·프레임·카운터·XOR·D01·지문 변조 거부.
+
+C16: audit/reproduce CLI·JSON 정본·오프라인 HTML Summary·동일 입력 실제 재계산 구현.
+검증: 문서 CSV를 실제 CLI로 audit 후 replay matched, 원본 부재/변경 blocked, 환경 차이 differed, Summary/JSON 상태 일치·희소 라벨 기본 비노출.
+단계3 승인: m0/.05/.10·세 프레임 진리표·4개 회계식·Golden/스키마/참조·실제 엔진 재실행을 누적 테스트로 확인.
+공유 내보내기·정식 번들·통계 확인은 아직 후속 단계이며 확인 완료로 표시하지 않는다.

@@ -72,8 +72,8 @@ class MainWindow(QMainWindow):
         self.replace_page('history',HistoryPage(self));self.jobs=JobManager(self)
         self.jobs.progress.connect(self.pages['run'].on_progress);self.jobs.busyChanged.connect(self.pages['run'].on_busy)
         self.jobs.completed.connect(self._job_completed);self.jobs.failed.connect(self._job_failed)
-        self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N')))
-        self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('open_project'),self.pages['home'].open_dialog,QKeySequence('Ctrl+O')))
+        self.newAction=self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N'));self.fileMenu.insertAction(self.exitAction,self.newAction)
+        self.openAction=self.fileMenu.addAction(self.prefs.text('open_project'),self.pages['home'].open_dialog,QKeySequence('Ctrl+O'));self.fileMenu.insertAction(self.exitAction,self.openAction)
 
 
 
@@ -291,6 +291,7 @@ class MainWindow(QMainWindow):
             note=self.pages[key].findChild(QLabel,'emptyState')
             if note:note.setText(self.prefs.text('empty'))
         if not self.project:self.context.setText(self.prefs.text('tagline'))
+        if hasattr(self,'newAction'):self.newAction.setText(self.prefs.text('new_project'));self.openAction.setText(self.prefs.text('open_project'))
         self.fileMenu.setTitle(self.prefs.text('file'));self.helpMenu.setTitle(self.prefs.text('help'))
         self.exitAction.setText(self.prefs.text('exit'));self.aboutAction.setText(self.prefs.text('about'))
         self.statusBar().showMessage(self.prefs.text('ready'))

@@ -196,3 +196,28 @@ STRINGS.update({
 'open_before_export':('Open the selected canonical result before exporting.','내보내기 전에 선택한 정본 결과를 여세요.'),'disclosure_review':('I reviewed the disclosure context','노출 맥락 검토 완료'),'derived_review':('I approve disclosure of derived statuses','파생 상태 공개 승인'),'unknown':('Unknown','미확인'),'synthetic':('Synthetic data','합성 데이터'),'reviewed_aggregate':('Reviewed aggregates','검토된 집계'),'external_index':('External candidate index in private ZIP','비공개 ZIP에 외부 후보 인덱스 사용'),'bundle_replay':('Recalculate private bundle','비공개 번들 재계산')})
 
 STRINGS['preflight_notice']=('The declared space depends on the confirmed metric, claim, filters and category limits. Exact counts are unknown until core planning. Large budgets can increase runtime and memory; the worker remains cancellable.','선언 공간은 확정한 지표·주장·필터·범주 제한에 따라 달라집니다. 정확한 후보 수는 엔진 계획 단계 전까지 미상입니다. 큰 예산은 실행 시간·메모리를 늘릴 수 있으며 작업은 취소할 수 있습니다.')
+
+STRINGS.update({
+ 'input_timezone':('Input time zone','입력 시간대'),'baseline_end_exclusive':('Baseline end (exclusive)','기준 끝 (배타)'),
+ 'minimum_window_days':('Minimum window length in days','최소 기간창 길이 (일)'),
+ 'minimum_observations':('Minimum observations','최소 관측 수'),'require_regular_time':('Require regular time intervals','정규 시간 간격 요구'),
+ 'correlation_reduction_threshold':('Correlation reduction threshold','상관 감소 임계값'),'missing_time_policy':('Missing timestamp policy','결측 시간 정책'),
+ 'split_column':('Split column','분할 열'),'warning_below':('Warn below support','지원량 경고 기준'),
+ 'event_a_column':('Event A column','사건 A 열'),'event_b_column':('Event B column','사건 B 열'),
+ 'event_a_positive_label':('Event A positive label','사건 A 양성 라벨'),'event_a_negative_label':('Event A negative label','사건 A 음성 라벨'),
+ 'event_b_positive_label':('Event B positive label','사건 B 양성 라벨'),'event_b_negative_label':('Event B negative label','사건 B 음성 라벨'),
+ 'event_a_definition':('Event A definition','사건 A 정의'),'event_b_definition':('Event B definition','사건 B 정의'),
+ 'observation_unit':('Observation unit','관측 단위'),'semantics_confirmed':('Event meanings explicitly confirmed','사건 의미 명시 확인'),
+ 'post_hoc':('Scenarios selected after viewing results','결과 관측 후 선택한 시나리오'),'method':('Correction method','보정 방법'),
+ 'predeclared':('Test family was declared before inspection','검토 전 검정 계열을 선언함'),
+ 'numeric_absolute_tolerance':('Absolute numeric tolerance','수치 절대 허용오차'),'numeric_relative_tolerance':('Relative numeric tolerance','수치 상대 허용오차'),
+ 'defer_missing':('Defer ambiguous missingness','모호한 결측은 보류'),'exclude_accounted':('Exclude with explicit accounting','회계를 보존하며 제외'),
+ 'reference_pending':('Source referenced; verification on open','원본 참조 · 열 때 지문 재검증'),
+ 'finding_candidate_count':('Candidates with findings','발견 있는 후보 수'),
+})
+for code,pair in {
+ 'created':('Starting worker','작업 프로세스 시작'),'loading':('Loading source','원본 읽기'),'profiling':('Profiling data','데이터 프로파일링'),
+ 'planning':('Planning candidate space','후보 공간 계획'),'baseline':('Evaluating baseline','기준 결론 평가'),'evaluating':('Evaluating candidates','후보 평가'),
+ 'validating':('Validating canonical result','정본 검증'),'exporting':('Exporting report','보고서 출력'),'reproducing':('Recalculating result','결과 재계산'),
+ 'project':('Opening project metadata','프로젝트 열기'),'done':('Task ended','작업 종료'),'cancelling':('Cancelling task','작업 취소 중'),
+}.items():STRINGS['phase.'+code]=pair

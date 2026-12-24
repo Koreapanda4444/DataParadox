@@ -23,8 +23,10 @@ class HomePage(Page):
         self.recentList.clear()
         for path in self.window.settings.recent():
             try:
-                with ProjectStore(path,migrate=False) as project:name=project.get('name')
-                text=name+'\n'+path
+                with ProjectStore(path,migrate=False,check_integrity=False) as project:
+                    name=project.get('name');updated=project.get('updated_at');source=project.source();last=project.history(1)
+                state=self.prefs.state(last[0]['status']) if last else self.prefs.state('not_run')
+                text=name+' · '+state+'\n'+str(updated)+' · '+self.prefs.text('reference_pending')+'\n'+path
             except (ValueError,OSError,Exception) as exc:text=self.prefs.text('missing')+' · '+Path(path).name
             item=QListWidgetItem(text);item.setData(Qt.ItemDataRole.UserRole,path);self.recentList.addItem(item)
 

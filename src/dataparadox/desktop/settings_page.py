@@ -28,8 +28,20 @@ class SettingsPage(Page):
         for package in ('PySide6','pyqtgraph','polars','pydantic','scipy'):
             dist=metadata.distribution(package);license=dist.metadata.get('License-Expression') or dist.metadata.get('License') or 'See bundled third-party notices'
             lines.append(f'{package} {dist.version}: {license[:160]}')
+        from importlib.resources import files
+        info=files('dataparadox.desktop').joinpath('assets','build-info.json')
+        if info.is_file():lines.append(info.read_text(encoding='utf-8'))
         self.about.setPlainText('\n'.join(lines));self.layout.addWidget(self.about)
-        self.layout.addWidget(self.button('export_log',self.export_log))
+        self.layout.addWidget(self.button('export_log',self.export_log));self.load_guide()
+        self.layout.addWidget(self.button('licenses',self.show_notices))
+
+    def load_guide(self):
+        from importlib.resources import files
+        self.guide.setMarkdown(files('dataparadox.desktop').joinpath('assets','guide.'+self.prefs.language+'.md').read_text(encoding='utf-8'))
+
+    def show_notices(self):
+        from importlib.resources import files
+        self.guide.setMarkdown(files('dataparadox.desktop').joinpath('assets','notices.md').read_text(encoding='utf-8'))
 
     def browse(self):
         folder=QFileDialog.getExistingDirectory(self,self.prefs.text('output_directory'),self.output.text())
@@ -43,7 +55,7 @@ class SettingsPage(Page):
     def retranslate(self):
         super().retranslate()
         if hasattr(self,'language'):
-            self.language.setItemText(0,'한국어');self.language.setItemText(1,'English')
+            self.language.setItemText(0,'한국어');self.language.setItemText(1,'English');self.load_guide()
 
     def export_log(self):
         path,_=QFileDialog.getSaveFileName(self,self.prefs.text('export_log'),str(Path(self.window.settings.output_directory())/'diagnostics.json'),'JSON (*.json)')

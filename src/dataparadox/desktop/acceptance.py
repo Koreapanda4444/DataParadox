@@ -49,6 +49,9 @@ def run_acceptance(output,*,resume=False):
             window.pages['setup'].claimEditor.threshold.setText('0.10');window.navigate('run');click(window.pages['run'].startButton);idle()
             assert window.artifact['manifest']['witness_item_count']==0 and len(window.artifact['near_miss']['items'])==2
             assert window.artifact['candidates'][0]['math_reversal_status']=='strict_simpson_reversal';step('m010_strict_witness0_nearmiss2')
+            for key in ('evidence','alternatives'):
+                window.navigate(key);window.pages[key].sensitive.setChecked(True)
+            assert len(window.pages['evidence'].chart_rows)==2;step('charts_match_two_core_strata')
             for key in ('evidence','alternatives','coverage'):
                 window.navigate(key);QTest.qWait(100);window.grab().save(str(output/(key+'.png')))
             step('evidence_frontier_coverage_views')

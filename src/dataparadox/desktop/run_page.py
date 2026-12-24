@@ -32,13 +32,13 @@ class RunPage(Page):
         if busy:self.state.setText(self.prefs.state('running'));self.bar.setRange(0,0)
 
     def on_progress(self,event):
-        self.state.setText(self.prefs.state(event.status)+' · '+event.phase)
+        self.state.setText(self.prefs.state(event.status)+' · '+self.prefs.text('phase.'+event.phase))
         if event.total_count is not None and event.total_count>0:
             self.bar.setRange(0,event.total_count);self.bar.setValue(event.processed_count or 0)
         elif event.event in ('started','progress'):self.bar.setRange(0,0)
         if event.event in ('result','failed','cancelled'):
             self.bar.setRange(0,1);self.bar.setValue(1 if event.status=='completed' else 0)
-        self.events.append([event.sequence,event.phase,event.processed_count,event.total_count,self.prefs.state(event.status)])
+        self.events.append([event.sequence,self.prefs.text('phase.'+event.phase),event.processed_count,event.total_count,self.prefs.state(event.status)])
         self.events=self.events[-500:];self.eventModel.replace(self.eventModel.headers,self.events)
 
     def mode_changed(self):

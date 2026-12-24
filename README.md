@@ -1,5 +1,15 @@
 # DataParadox
 
+## DataParadox Desktop 1.0.0
+
+Native PySide6 local desktop product: projects, CSV/Parquet, explicit metric/Claim setup, isolated analysis, evidence/charts, alternatives/coverage, history, reports and actual replay. The engine/CLI/Python API and artifact schema 1.7 remain preserved.
+
+- [한국어 사용자 가이드](docs/desktop/USER_GUIDE.ko.md) · [English guide](docs/desktop/USER_GUIDE.en.md)
+- [Windows packages and native validation](https://github.com/Koreapanda4444/DataParadox/actions/workflows/desktop-windows.yml) — choose a successful run and its package/evidence artifacts.
+- [Support / actual validation scope](docs/desktop/SUPPORT_MATRIX.md) · [Release notes](docs/desktop/RELEASE_NOTES.md) · [Dependency notices](docs/desktop/THIRD_PARTY_NOTICES.md)
+- Run from source: `python -m pip install -e '.[desktop]'` then `dataparadox-desktop`.
+
+
 **표 데이터의 통계적 결론이 어떤 분석 조건에서 유지되거나 뒤집히는지 설명하는 로컬 분석 엔진입니다.**
 
 CSV/Parquet와 확인된 지표·주장을 입력하면 기준 결론부터 검사하고, 허용된 분할·단일 범주 제외의 역전 사례,

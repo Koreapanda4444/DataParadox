@@ -8,6 +8,7 @@ def apply_theme(app,mode='system',scale=1.0):
        if dark else {'bg':'#f3f5fa','panel':'#ffffff','input':'#f7f8fc','fg':'#172238','muted':'#52617a','line':'#ced6e5','accent':'#6443a7','selected':'#e7def8'})
     app.setStyleSheet(f'''
       QWidget {{ color:{c['fg']}; background:{c['bg']}; font-size:{10.5*scale}pt; }}
+      QLabel, QCheckBox {{ background:transparent; }}
       QMainWindow, QStackedWidget {{ background:{c['bg']}; }}
       QFrame#header {{ background:{c['panel']}; border-bottom:1px solid {c['line']}; padding:10px; }}
       QLabel#brand {{ font-size:23px; font-weight:700; color:{c['accent']}; }}

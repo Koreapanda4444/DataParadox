@@ -180,6 +180,9 @@ class DesktopService:
                     else:payload=confirm_baseline_on_holdout(artifact,p['data'],ledger,protocol)
                     payload['records']=ledger.read()[0]['records']
                 else:raise ValueError('unsupported_holdout_operation')
+            if 'reason_code' in payload:
+                import re
+                if not re.fullmatch(r'[a-z][a-z0-9_]{0,100}',payload['reason_code']):payload['reason_code']='holdout_validation_blocked'
             kind='holdout'
         else:raise ValueError('action_not_yet_connected')
         return JobResult(job_id=request.job_id,action=action,result_type=kind,payload=payload,engine_validation='validated' if kind=='artifact' else 'not_applicable')

@@ -49,8 +49,8 @@ class OverviewPage(Page):
         manifest=summary['manifest'];self.cards['coverage'].set_content(p.text('coverage'),p.state(manifest.get('search_status','not_applicable')),
             'exhaustive_within_declared_space='+str(manifest.get('exhaustive_within_declared_space','—')))
         self.cards['causality'].set_content(p.text('causality'),p.state(summary['causal_status']))
-        labels={'finding_object_count':'finding_count','finding_count':'finding_count','candidate_count':'candidate_count','executed_count':'executed_count','witness_item_count':'witness_count'}
-        self.countModel.replace([p.text('definition'),p.text('value'),'field'],[[p.text(labels[key])+(' (candidate)' if key=='finding_count' else ''),value,key] for key,value in summary['counters'].items()])
+        labels={'finding_object_count':'finding_count','finding_count':'finding_candidate_count','candidate_count':'candidate_count','executed_count':'executed_count','witness_item_count':'witness_count'}
+        self.countModel.replace([p.text('definition'),p.text('value'),'field'],[[p.text(labels[key]),value,key] for key,value in summary['counters'].items()])
         self.cards['baseline'].value.setToolTip(summary['claim_status']);self.cards['claim_flip'].value.setToolTip(summary['claim_flip_search_status'])
 
     def retranslate(self):super().retranslate();self.render()

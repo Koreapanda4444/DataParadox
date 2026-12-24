@@ -1,0 +1,16 @@
+claim_id: admission_claim_001
+metric_id: admission_rate
+baseline_population_filters: []
+comparison_levels:
+- A
+- B
+relation: A_gt_B
+minimum_effect: '0'
+allowed_transformations:
+- stratify
+allowed_split_columns:
+- difficulty
+missing_split_policy: defer
+support_policy: default
+search_profile: exhaustive_small
+holdout_validation: exploratory_only

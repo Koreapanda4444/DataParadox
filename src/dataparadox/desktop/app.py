@@ -23,7 +23,9 @@ class MainWindow(QMainWindow):
         self.setObjectName('desktopWindow')
         self.setWindowTitle(f'DataParadox Desktop {DESKTOP_VERSION}')
         self.resize(1360,900);self.setMinimumSize(960,640)
-        self.project=None;self.dataset=None;self.artifact=None
+        from .settings import DesktopSettings,DiagnosticLog
+        self.settings=DesktopSettings(self.prefs.settings);self.diagnostic_log=DiagnosticLog();self.diagnostic_log.record('application_started')
+        self.project=None;self.dataset=None;self.artifact=None;self.pending_source_path=None
         root=QWidget();outer=QVBoxLayout(root);outer.setContentsMargins(0,0,0,0);outer.setSpacing(0)
         header=QFrame();header.setObjectName('header');top=QHBoxLayout(header)
         self.brand=QLabel('DataParadox');self.brand.setObjectName('brand');top.addWidget(self.brand)
@@ -47,7 +49,52 @@ class MainWindow(QMainWindow):
         self.fileMenu=self.menuBar().addMenu('File');self.exitAction=self.fileMenu.addAction('Exit',self.close,QKeySequence('Ctrl+Q'))
         self.helpMenu=self.menuBar().addMenu('Help');self.aboutAction=self.helpMenu.addAction('About',self.show_about)
         self.prefs.changed.connect(self.retranslate);self.retranslate()
+        from .home import HomePage
+        from .settings_page import SettingsPage
+        self.replace_page('home',HomePage(self));self.replace_page('settings',SettingsPage(self))
+        self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N')))
+        self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('open_project'),self.pages['home'].open_dialog,QKeySequence('Ctrl+O')))
 
+
+
+    def show_error(self,code):
+        QMessageBox.warning(self,self.prefs.text('error'),self.prefs.text('error')+'\n'+str(code))
+
+    def create_project(self,path,name):
+        from .projects import ProjectStore
+        try:
+            project=ProjectStore.create(path,name);self._set_project(project);self.diagnostic_log.record('project_created')
+        except (ValueError,OSError,Exception) as exc:self.show_error(type(exc).__name__);return False
+        return True
+
+    def open_project(self,path):
+        from .projects import ProjectStore
+        try:
+            project=ProjectStore(path);project.recover_interrupted();self._set_project(project);self.diagnostic_log.record('project_opened')
+        except (ValueError,OSError,Exception) as exc:self.show_error(type(exc).__name__);return False
+        return True
+
+    def _set_project(self,project):
+        if self.project:self.project.close()
+        self.project=project;self.dataset=None;self.artifact=None
+        self.settings.remember(project.path);self.context.setText(project.get('name'))
+        self.pages['home'].refresh();self.navigate('data')
+        if hasattr(self,'project_changed'):self.project_changed()
+
+    def load_sample_project(self,path):
+        from importlib.resources import files
+        from dataparadox.configuration import load_config
+        if not self.create_project(path,'Simpson sample'):return False
+        assets=files('dataparadox.desktop').joinpath('assets')
+        self.project.save_configuration('metric',load_config(str(assets.joinpath('metric.yaml'))),confirmed=False)
+        self.project.save_configuration('claim',load_config(str(assets.joinpath('claim.yaml'))),confirmed=True)
+        self.pending_source_path=str(assets.joinpath('sample.csv'))
+        if hasattr(self,'request_import'):self.request_import(self.pending_source_path)
+        return True
+
+    def closeEvent(self,event):
+        if self.project:self.project.close();self.project=None
+        self.diagnostic_log.record('application_closed');event.accept()
 
     def retranslate(self):
         for i,(key,_) in enumerate(PAGES):

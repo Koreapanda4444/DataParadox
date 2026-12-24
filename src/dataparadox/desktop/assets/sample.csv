@@ -1,0 +1,5 @@
+method,difficulty,admitted_count,applicants_count
+A,easy,45,50
+A,hard,12,30
+B,easy,19,20
+B,hard,45,100

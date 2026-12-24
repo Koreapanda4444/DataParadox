@@ -12,3 +12,12 @@ def test_import_csv_parquet_copy_and_changed_reference(tmp_path):
     p.write_bytes(raw+b'A,0,1\n')
     assert verify_reference(p,metadata['input_fingerprint'])['status']=='stale'
     with pytest.raises(InputError):inspect_input(p,expected_fingerprint=metadata['input_fingerprint'])
+
+
+def test_profile_and_distribution_are_structural_and_bounded(tmp_path):
+    p=tmp_path/'input.csv';p.write_text('g,x,n\n'+''.join(f'A,{i%2},1\n' for i in range(1200)))
+    m=inspect_input(p)
+    assert m['distributions']['x']['sampled'] and m['distributions']['x']['sample_size']==1000
+    assert sum(r['count'] for r in m['distributions']['x']['items'])==1000
+    assert all(c['semantics_status']=='structural' for c in m['profile']['columns'])
+    assert all(c['inference_support']!='confirmed_on_holdout' for c in m['metric_capabilities'])

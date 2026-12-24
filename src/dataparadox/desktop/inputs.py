@@ -25,9 +25,15 @@ def inspect_input(path,parse_options=None,*,expected_fingerprint=None,copy_direc
     dataset=load_dataset(path,options)
     if expected_fingerprint and dataset.input_fingerprint!=expected_fingerprint:raise InputError('source_fingerprint_changed')
     profile=profile_dataset(dataset)
-    choices={}
+    choices={};distributions={}
     for column in dataset.frame.columns:
-        if column!=ROW_ID:choices[column]=sorted(str(v) for v in dataset.frame[column].drop_nulls().unique().head(64).to_list())
+        if column!=ROW_ID:
+            series=dataset.frame[column].drop_nulls();choices[column]=sorted(str(v) for v in series.unique().head(64).to_list())
+            sample=series.head(1000);counts=sample.cast(__import__('polars').String).value_counts(sort=True).head(20)
+            distributions[column]={'sampled':len(series)>len(sample),'sample_size':len(sample),'kind':'category_counts',
+                                   'items':[{'label':str(label),'count':int(n)} for label,n in counts.iter_rows()]}
+    from dataparadox.eligibility import capability_matrix
+    from dataparadox.interpretation import detector_capabilities
     source=dataset.source_path;copied=False
     if copy_directory:
         raw=source.read_bytes()
@@ -37,4 +43,4 @@ def inspect_input(path,parse_options=None,*,expected_fingerprint=None,copy_direc
     dataset.verify_source()
     return {'source_path':str(source),'input_fingerprint':dataset.input_fingerprint,'schema_fingerprint':dataset.schema_fingerprint,
             'source_size_bytes':dataset.source_size_bytes,'source_format':dataset.source_format,'parse_options':options.model_dump(),
-            'profile':profile,'columns':list(choices),'column_choices':choices,'copied':copied,'source_status':'connected'}
+            'profile':profile,'distributions':distributions,'metric_capabilities':capability_matrix(),'detector_capabilities':detector_capabilities(),'columns':list(choices),'column_choices':choices,'copied':copied,'source_status':'connected'}

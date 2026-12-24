@@ -34,7 +34,8 @@ class DataPage(Page):
         self.previewLayout.addWidget(self.previewTable,1);self.pageLabel=QLabel('—');self.previewLayout.addWidget(self.pageLabel)
         self.tabs.addTab(self.previewContainer,self.prefs.text('source'))
         self.profileText=QPlainTextEdit();self.profileText.setReadOnly(True);self.profileText.setMaximumBlockCount(10000)
-        self.tabs.addTab(self.profileText,self.prefs.text('profile'));self.layout.addWidget(self.tabs,1)
+        from .profile_view import ProfileView
+        self.profileView=ProfileView(self.prefs);self.tabs.addTab(self.profileView,self.prefs.text('profile'));self.tabs.addTab(self.profileText,'JSON');self.layout.addWidget(self.tabs,1)
         self.nextButton=self.button('nav.setup',lambda:window.navigate('setup'));self.layout.addWidget(self.nextButton)
 
 
@@ -77,7 +78,7 @@ class DataPage(Page):
 
     def show_input(self,metadata):
         self.sourceLabel.setText(metadata['source_path']);self.connectionLabel.setText(self.prefs.text('connected'))
-        self.profileText.setPlainText(json.dumps(metadata['profile'],ensure_ascii=False,indent=2))
+        self.profileText.setPlainText(json.dumps(metadata['profile'],ensure_ascii=False,indent=2));self.profileView.apply_metadata(metadata)
         self.sortColumn.clear();self.sortColumn.addItem('—',None);self.filterColumn.clear();self.filterColumn.addItem('—',None)
         for column in metadata['columns']:self.sortColumn.addItem(column,column);self.filterColumn.addItem(column,column)
         self.previewColumnOffset=0;self.load_page(0)

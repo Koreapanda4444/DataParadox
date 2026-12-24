@@ -28,10 +28,10 @@ class CoveragePage(Page):
         from .evidence_page import EvidencePage
         p=self.presenter;selected=p.selected;manifest=selected.get('manifest',{})
         self.status.setText(self.prefs.state(manifest.get('claim_flip_search_status','not_applicable'))+' · '+self.prefs.state('not_established'))
-        values={'coverage':manifest or {'status':'not_applicable','profile':p.artifact.get('artifact_profile')},
+        values={'coverage':(manifest|{'declared_space_definition':selected.get('candidate_universe_definition',p.artifact.get('candidate_universe_definition')),'scan_coverage_limits':p.artifact.get('coverage_limits')}) if manifest else {'status':'not_applicable','profile':p.artifact.get('artifact_profile')},
                 'validation':{'causal_status':p.artifact.get('causal_status','not_established'),'validation_status':p.summary()['validation_statuses'],
                               'inference':selected.get('baseline_metrics',{}).get('uncertainty',{}),'findings':[{'phenomenon_id':f['phenomenon_id'],'validation_status':f.get('validation_status','not_validated')} for f in p.findings()],
-                              'policy':p.artifact.get('scan_policy',p.artifact.get('policy',{}))},
+                              'policy':p.artifact.get('resolved_config',{}).get('policy',p.artifact.get('scan_config',{}).get('policy',{}))},
                 'frames':[{'candidate_id':c['candidate_id'],**{k:v for k,v in c.items() if k.endswith(('claim_status','population_fingerprint')) or k in ('transform_family','baseline_frame_comparability','terminal_status','reason_codes')}} for c in p.candidates()]}
         for key,value in values.items():
             tree=self.trees[key];tree.clear();EvidencePage.fill_tree(self,tree.invisibleRootItem(),value)

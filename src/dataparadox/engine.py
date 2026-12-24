@@ -242,5 +242,9 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
     artifact['multiple_testing_context']={'detector_id':'D08','status':'descriptive_no_pvalues','family_defined':False,
                                           'tested_candidate_count':manifest['executed_count'],
                                           'selection_warning':'Exploratory search is not independent confirmation.'}
+    from .validation import comparison_uncertainty
+    if baseline_metrics is not None:
+        try:artifact['baseline_uncertainty']=comparison_uncertainty(registered.frame,metric)
+        except ValueError as exc:artifact['baseline_uncertainty']={'validation_status':'not_validated','reason_code':str(exc)}
     dataset.verify_source()
     return artifact

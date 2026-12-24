@@ -77,3 +77,6 @@ C20: 사전 고정 3축(계열 비용·잔여 지원·반대 효과)으로 Paret
 
 C21: 개별/집계 평균(sum/count)·수치 허용오차·평균 역전 하위 유형·D04 median 및 entity/cluster 단위 LOO 영향 진단 구현.
 검증: 이상값 때문에 평균/중앙값 방향 변화·엔터티 제외 영향·원본 불변·가중 집계 평균·집계 median/분산 정보 부재 보류·근소 실수 경계 보류 통과.
+
+C22: 설계/독립성 확인에 따른 Wilson·Newcombe 차이 구간·Welch 평균 구간 및 사전 test family의 BH/Holm 보정 구현.
+검증: 구간 기준 수치·Holm/BH 정답·미정 family 거부·군집/시간/가중 설계 보류·산술/추론/holdout 지위 분리 통과.

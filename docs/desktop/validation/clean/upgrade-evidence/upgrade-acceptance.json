@@ -1,0 +1,20 @@
+{
+  "desktop_version": "1.0.0",
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "frozen": true,
+  "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\DataParadox-Test\\DataParadox.exe",
+  "qt_platform": "windows",
+  "steps": [
+    "upgraded_project_preserved",
+    "canonical_artifact_preserved",
+    "actual_recalculation_matched"
+  ],
+  "dependencies": {
+    "PySide6": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\DataParadox-Test\\_internal\\PySide6\\__init__.py",
+    "polars": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\DataParadox-Test\\_internal\\polars\\__init__.py",
+    "scipy": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\DataParadox-Test\\_internal\\scipy\\__init__.py",
+    "pyqtgraph": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\DataParadox-Test\\_internal\\pyqtgraph\\__init__.py"
+  },
+  "success": true
+}

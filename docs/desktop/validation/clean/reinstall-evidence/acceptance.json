@@ -1,0 +1,41 @@
+{
+  "desktop_version": "1.0.0",
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "frozen": true,
+  "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\DataParadox-Test\\DataParadox.exe",
+  "qt_platform": "windows",
+  "steps": [
+    "project_and_csv_preview",
+    "m0_strict_witness2",
+    "m005_strict_boundary_not_flipped",
+    "m010_strict_witness0_nearmiss2",
+    "charts_match_two_core_strata",
+    "evidence_frontier_coverage_views",
+    "export_json",
+    "export_html",
+    "export_md",
+    "export_zip",
+    "project_reopened",
+    "canonical_artifact_preserved",
+    "actual_recalculation_matched",
+    "parquet_gui_import_config_and_audit",
+    "gui_mode_time_windows",
+    "gui_mode_aggregation",
+    "gui_mode_missingness",
+    "gui_mode_small_sample",
+    "gui_mode_scan",
+    "gui_mode_trend",
+    "gui_mode_conditional",
+    "gui_mode_influence",
+    "gui_mode_ranking",
+    "gui_mode_multiple_testing"
+  ],
+  "dependencies": {
+    "PySide6": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\DataParadox-Test\\_internal\\PySide6\\__init__.py",
+    "polars": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\DataParadox-Test\\_internal\\polars\\__init__.py",
+    "scipy": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\DataParadox-Test\\_internal\\scipy\\__init__.py",
+    "pyqtgraph": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\DataParadox-Test\\_internal\\pyqtgraph\\__init__.py"
+  },
+  "success": true
+}

@@ -1,0 +1,482 @@
+{
+  "repository": "Koreapanda4444/DataParadox",
+  "source_commit": "717dc94f7beb14b16fc2e0833e5210d065ee82d5",
+  "desktop_version": "1.0.0",
+  "engine_version": "0.1.0",
+  "artifact_schema_version": "1.7",
+  "project_schema_version": 1,
+  "desktop_protocol_version": 1,
+  "tests_passed": 164,
+  "desktop_commits_before_final_document": 33,
+  "specifications": [
+    {
+      "file": "docs/desktop/SPECIFICATION_v1.0.md",
+      "sha256": "80d15213c2a72678dbcee5128b144f42f60677c424a7b31d46374a077a89f706",
+      "original_preserved": true
+    },
+    {
+      "file": "docs/SPECIFICATION_v1.8.md",
+      "sha256": "25ed209c0ddb894d5d80e4c4aa87e8b0af9b06265d559dc422480eaaa04b892e",
+      "original_preserved": true
+    }
+  ],
+  "ci": {
+    "python": {
+      "id": 51624966564,
+      "url": "https://github.com/Koreapanda4444/DataParadox/actions/runs/51624966564",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "717dc94f7beb14b16fc2e0833e5210d065ee82d5",
+      "jobs": [
+        {
+          "id": 159569875172,
+          "name": "test (3.13)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 51624966564,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install Qt runtime system libraries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Run python -m pip install -e '.[dev,desktop]'",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run python -m pytest -q",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Run python -m dataparadox.cli --help",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run python -m build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 159569875671,
+          "name": "test (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 51624966564,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install Qt runtime system libraries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Run python -m pip install -e '.[dev,desktop]'",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run python -m pytest -q",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Run python -m dataparadox.cli --help",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run python -m build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        }
+      ]
+    },
+    "windows": {
+      "id": 51624966507,
+      "url": "https://github.com/Koreapanda4444/DataParadox/actions/runs/51624966507",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "717dc94f7beb14b16fc2e0833e5210d065ee82d5",
+      "jobs": [
+        {
+          "id": 159569875184,
+          "name": "build",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 51624966507,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build standalone GUI and worker",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Build installer and archive",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Install and exercise native GUI",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            }
+          ]
+        },
+        {
+          "id": 159569875385,
+          "name": "baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 51624966507,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run python -m pip install \".[desktop]\" \"pyinstaller>=6.12,<7\"",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Run python -m PyInstaller --noconfirm --clean packaging/windows/DataParadox.spec",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run & \"${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe\" \"/DAppVersion=0.9.0\" packaging/windows/installer.iss",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            }
+          ]
+        },
+        {
+          "id": 159572510461,
+          "name": "clean-smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 51624966507,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Clean-machine install, upgrade, remove and reinstall",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "id": 17785131062,
+      "name": "Windows-clean-upgrade-reinstall-evidence",
+      "digest": "sha256:295aba1e7b710cec6ac1925d9f0ec404ceb7409dbeb0e18dd604a98741f0e835",
+      "size_in_bytes": 492757,
+      "expires_at": "2027-03-24T16:28:57Z",
+      "url": "https://github.com/Koreapanda4444/DataParadox/actions/runs/51624966507/artifacts/17785131062"
+    },
+    {
+      "id": 17784696930,
+      "name": "Windows-native-acceptance",
+      "digest": "sha256:cdfb32d6c34aeb783c5a8331f3a97d7cd7520a8338cbd2cdbc8a7abce76ae57b",
+      "size_in_bytes": 243487,
+      "expires_at": "2027-03-24T16:28:57Z",
+      "url": "https://github.com/Koreapanda4444/DataParadox/actions/runs/51624966507/artifacts/17784696930"
+    },
+    {
+      "id": 17784601296,
+      "name": "DataParadox-Windows-package",
+      "digest": "sha256:7f6273453ab607984dd8a266efb03acfe561b736ef67812a0c1dae94e71aebf6",
+      "size_in_bytes": 339543447,
+      "expires_at": "2027-03-24T16:28:57Z",
+      "url": "https://github.com/Koreapanda4444/DataParadox/actions/runs/51624966507/artifacts/17784601296"
+    },
+    {
+      "id": 17782634925,
+      "name": "DataParadox-upgrade-baseline",
+      "digest": "sha256:592a6944522b9acae63c18eb7702c77c43925a081d084be75ad26324ec82d6f6",
+      "size_in_bytes": 140266163,
+      "expires_at": "2027-03-24T16:28:57Z",
+      "url": "https://github.com/Koreapanda4444/DataParadox/actions/runs/51624966507/artifacts/17782634925"
+    }
+  ],
+  "binaries": [
+    {
+      "name": "DataParadox-Desktop-1.0.0-windows-x64-portable.zip",
+      "bytes": 199633269,
+      "sha256": "e5d2ab125295cdb2a11fa096838dcc500fa90ceefc9c4a310ee7851479012f6b"
+    },
+    {
+      "name": "DataParadox-Desktop-1.0.0-windows-x64-setup.exe",
+      "bytes": 140978956,
+      "sha256": "580b5155352c40ee1525a8b081168779007356d9cca13b42b2f5f868bb597a71"
+    }
+  ],
+  "native_acceptance_steps": [
+    "project_and_csv_preview",
+    "m0_strict_witness2",
+    "m005_strict_boundary_not_flipped",
+    "m010_strict_witness0_nearmiss2",
+    "charts_match_two_core_strata",
+    "evidence_frontier_coverage_views",
+    "export_json",
+    "export_html",
+    "export_md",
+    "export_zip",
+    "project_reopened",
+    "canonical_artifact_preserved",
+    "actual_recalculation_matched",
+    "parquet_gui_import_config_and_audit",
+    "gui_mode_time_windows",
+    "gui_mode_aggregation",
+    "gui_mode_missingness",
+    "gui_mode_small_sample",
+    "gui_mode_scan",
+    "gui_mode_trend",
+    "gui_mode_conditional",
+    "gui_mode_influence",
+    "gui_mode_ranking",
+    "gui_mode_multiple_testing"
+  ],
+  "actual_windows": {
+    "Caption": "Microsoft Windows Server 2025 Datacenter",
+    "Version": "10.0.26100",
+    "OSArchitecture": "64-bit"
+  }
+}

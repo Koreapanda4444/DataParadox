@@ -10,3 +10,5 @@
 The clean Windows job installs no Python dependencies and removes host Python paths before executing bundled EXEs. GUI dependency paths must resolve inside the frozen bundle. It remains a hosted runner, rather than a physical Windows 10/11 user-machine survey.
 
 Installers are unsigned. Automatic updates and platform signing/notarization are outside this release. Preserve `.dpx` with `.dpx.data` and the referenced original bytes. Installation/removal never makes private files safe for sharing.
+
+Verified release source: `717dc94f7beb14b16fc2e0833e5210d065ee82d5`. Native build, separate-runner upgrade and reinstall passed on Microsoft Windows Server 2025 Datacenter 10.0.26100 x64: https://github.com/Koreapanda4444/DataParadox/actions/runs/51624966507 . See [FINAL_REPORT.md](FINAL_REPORT.md) and [release.json](validation/release.json).

@@ -2,6 +2,8 @@
 
 ## DataParadox Desktop 1.0.0
 
+[Verified release and complete acceptance report](docs/desktop/FINAL_REPORT.md) · 164 tests passed; native Windows installation, all analysis modes, upgrade and reinstall verified.
+
 Native PySide6 local desktop product: projects, CSV/Parquet, explicit metric/Claim setup, isolated analysis, evidence/charts, alternatives/coverage, history, reports and actual replay. The engine/CLI/Python API and artifact schema 1.7 remain preserved.
 
 - [한국어 사용자 가이드](docs/desktop/USER_GUIDE.ko.md) · [English guide](docs/desktop/USER_GUIDE.en.md)

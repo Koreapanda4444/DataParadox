@@ -1,11 +1,13 @@
 # Desktop 실행 기록
 
+최종 상태: D0–D6 및 C01–C26과 정합성 보완을 완료했다. 164개 검사와 Windows 네이티브 전체 모드·업그레이드·재설치가 통과했다. 검증 소스 `717dc94f7beb14b16fc2e0833e5210d065ee82d5` 및 배포 증거는 [FINAL_REPORT.md](FINAL_REPORT.md)에 확정한다.
+
 | 작업 | 상태·실제 증거 |
 | --- | --- |
 | C01 | 엔진 감사: 기존 HEAD/원격 일치·clean, 회귀133 통과, Python3.12/3.13 CI 성공. 원문 보존 |
 | C02 | Desktop D0~D6/C01~C26·전 화면·단일 서비스·작업/DB/저장/보안·Windows 승인 계약 확정 |
 
-다음 작업은 C03이며 아직 GUI·Windows 설치 완료를 주장하지 않는다.
+착수 당시 다음 작업은 C03이었다. 아래 기록은 이후 구현·검증 결과다.
 
 C03: Qt Widgets 실제 MainWindow·10개 화면 탐색·전용 Desktop 진입점·종료·버전 및 CLI 공존 구현.
 pytest-qt에서 창 생성/페이지 전환/종료와 기존 엔진 누적 회귀 검증. CI에 desktop 의존성과 offscreen 환경을 추가.

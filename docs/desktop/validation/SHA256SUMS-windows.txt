@@ -1,0 +1,9 @@
+
+Algorithm : SHA256
+Hash      : E5D2AB125295CDB2A11FA096838DCC500FA90CEEFC9C4A310EE7851479012F6B
+Path      : D:\a\DataParadox\DataParadox\dist\installer\DataParadox-Desktop-1.0.0-windows-x64-portable.zip
+
+Algorithm : SHA256
+Hash      : 580B5155352C40EE1525A8B081168779007356D9CCA13B42B2F5F868BB597A71
+Path      : D:\a\DataParadox\DataParadox\dist\installer\DataParadox-Desktop-1.0.0-windows-x64-setup.exe
+

@@ -10,27 +10,35 @@
       "rows": 100000,
       "columns": 4,
       "input_bytes": 1089026,
-      "import_profile_preview_seconds": 1.797,
-      "last_page_seconds": 0.876,
+      "import_profile_preview_seconds": 2.288,
+      "last_page_seconds": 0.747,
       "visible_rows": 100,
       "visible_cells": 400,
-      "gui_peak_rss_kib": 203332,
-      "children_peak_rss_kib": 203332,
-      "heartbeat_ticks": 236,
-      "maximum_heartbeat_gap_seconds": 0.0619
+      "gui_peak_rss_kib": 203696,
+      "children_peak_rss_kib": 203696,
+      "heartbeat_ticks": 264,
+      "maximum_heartbeat_gap_seconds": 0.1093
     },
     {
       "rows": 1000000,
       "columns": 4,
       "input_bytes": 10890026,
-      "import_profile_preview_seconds": 2.368,
-      "last_page_seconds": 1.11,
+      "import_profile_preview_seconds": 3.22,
+      "last_page_seconds": 0.813,
       "visible_rows": 100,
       "visible_cells": 400,
-      "gui_peak_rss_kib": 203332,
-      "children_peak_rss_kib": 237328,
-      "heartbeat_ticks": 333,
-      "maximum_heartbeat_gap_seconds": 0.0369
+      "gui_peak_rss_kib": 203696,
+      "children_peak_rss_kib": 237020,
+      "heartbeat_ticks": 378,
+      "maximum_heartbeat_gap_seconds": 0.0239
     }
-  ]
+  ],
+  "source_commit": "717dc94f7beb14b16fc2e0833e5210d065ee82d5",
+  "versions": {
+    "PySide6": "6.12.1",
+    "pyqtgraph": "0.14.0",
+    "polars": "2.2.0",
+    "scipy": "1.17.0",
+    "pydantic": "2.13.4"
+  }
 }

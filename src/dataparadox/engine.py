@@ -8,7 +8,7 @@ from uuid import uuid4
 
 import polars as pl
 from . import ARTIFACT_VERSION, __version__
-from .aggregate import aggregate, comparison, metric_population, baseline_claim_status
+from .aggregate import aggregate, comparison, metric_population, baseline_claim_status, numerically_indeterminate
 from .contracts import MetricSpec, ClaimSpec, ScanPolicy, ClaimRegistration
 from .data import DatasetHandle, load_dataset, ROW_ID
 from .detectors import evaluate_d01, analysis_anchor, d01_evidence, d02_evidence, d03_evidence
@@ -53,7 +53,7 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
     if reference is None: raise NumericError('missing_split_deferred_after_gate')
     ra,rb,rd=_effect_output(reference,metric)
     comparability=compare_frames(registered,reference)
-    reference_status=baseline_claim_status(rd,claim)
+    reference_status=baseline_claim_status(rd,claim,numerically_indeterminate=numerically_indeterminate(rd,metric,claim.minimum_effect,max(abs(ra.value),abs(rb.value))))
     valid=comparability=='same' and reference_status=='baseline_supported_descriptively' and metric.kind!='count_rate'
     if metric.kind=='count_rate':candidate['reason_codes'].append('blocked_missing_exposure_witness_cost_contract')
     transformed=reference
@@ -106,6 +106,11 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
         if heterogeneity:evidence.append(heterogeneity)
         denominator=d03_evidence(candidate['candidate_id'],anchor,result,policy.standardization_reference_weights)
         if denominator:evidence.append(denominator)
+        if metric.kind=='arithmetic_mean':
+            from .influence import influence_diagnostic,d04_evidence
+            result['influence']=influence_diagnostic(reference.frame,metric)
+            influence=d04_evidence(candidate['candidate_id'],anchor,result['influence'])
+            if influence:evidence.append(influence)
     if valid:
         for contrast in contrasts:
             w=_witness(candidate,claim,contrast['delta'],contrast['a'],contrast['b'],rd,contrast['cost'],contrast['category'],population_change=population_change)
@@ -135,7 +140,7 @@ def _findings(evidence,candidates,run_id):
     for e in evidence:
         p=e['phenomenon_id']
         f=by_anchor.setdefault(p,{'finding_id':fingerprint({'run':run_id,'anchor':p}),'phenomenon_id':p,
-                                 'candidate_ids':[],'finding_class':('heterogeneity' if e['detector_id']=='D02' else 'sensitive_conclusion' if e['detector_id'] in ('D03','D07') else 'observed_reversal'),'subtype':e['subtype'],
+                                 'candidate_ids':[],'finding_class':('heterogeneity' if e['detector_id']=='D02' else 'sensitive_conclusion' if e['detector_id'] in ('D03','D04','D07') else 'observed_reversal'),'subtype':e['subtype'],
                                  'math_reversal_status':records[e['candidate_id']]['math_reversal_status'],
                                  'claim_flip_observed':False,'observation_status':'observed_exact','validation_status':'not_validated',
                                  'inference_scope':'descriptive_only','causal_status':'not_established',
@@ -172,7 +177,7 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
             registered,missing=metric_population(dataset,registered,metric)
             ba,bb,bd=_effect_output(registered,metric)
             baseline_metrics={'A':ba.output(),'B':bb.output(),'effect_delta':float(bd),'effect_exact':exact(bd)}
-            status=baseline_claim_status(bd,claim)
+            status=baseline_claim_status(bd,claim,numerically_indeterminate=numerically_indeterminate(bd,metric,claim.minimum_effect,max(abs(ba.value),abs(bb.value))))
         except NumericError as exc:
             reason_codes.append(str(exc))
     planner=Planner(dataset,registered,metric,claim,policy)

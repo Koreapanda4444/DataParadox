@@ -16,10 +16,11 @@ class GateResult(Contract):
 
 
 def required_columns(metric):
-    names = ["comparison_column", "target", "numerator", "denominator", "value_column", "value_sum",
-             "observation_count", "sum_of_squares", "count_column", "exposure", "event_count", "exposure_sum",
-             "entity_id", "cluster_id", "time_column", "frequency_weight", "sample_weight"]
-    return [getattr(metric, n) for n in names if getattr(metric, n)]
+    specific={('binomial_rate',True):['numerator','denominator'],('binomial_rate',False):['target'],
+              ('arithmetic_mean',True):['value_sum','observation_count','sum_of_squares'],('arithmetic_mean',False):['value_column'],
+              ('count_rate',True):['event_count','exposure_sum'],('count_rate',False):['count_column','exposure']}[(metric.kind,metric.grain=='aggregated')]
+    names=['comparison_column','entity_id','cluster_id','time_column','frequency_weight','sample_weight']+specific
+    return [getattr(metric,n) for n in names if getattr(metric,n)]
 
 
 def metric_gate(dataset, metric):

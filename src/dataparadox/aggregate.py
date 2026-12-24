@@ -34,7 +34,16 @@ class MetricValue(Contract):
 
 
 def _pair(row, metric):
-    if metric.kind == "count_rate":
+    if metric.kind == "arithmetic_mean":
+        if metric.grain == "aggregated":
+            if row[metric.value_sum] is None or row[metric.observation_count] is None:return None,"missing_metric_pair"
+            x,n = rational(row[metric.value_sum]),integer(row[metric.observation_count])
+            if n < 0 or (n == 0 and x != 0):raise NumericError("invalid_aggregate_mean_support")
+            if n == 0:return None,"zero_zero_uninformative_row"
+        else:
+            if row[metric.value_column] is None:return None,"missing_value"
+            x,n = rational(row[metric.value_column]),1
+    elif metric.kind == "count_rate":
         count_name = metric.event_count if metric.grain == "aggregated" else metric.count_column
         exposure_name = metric.exposure_sum if metric.grain == "aggregated" else metric.exposure
         if row[count_name] is None or row[exposure_name] is None:
@@ -139,3 +148,10 @@ def baseline_claim_status(delta: Fraction | None, claim, *, numerically_indeterm
     if oriented < -threshold:
         return "contradicted_at_baseline"
     return "not_satisfied_at_baseline"
+
+
+def numerically_indeterminate(delta,metric,threshold="0",scale=1):
+    if metric.kind=='binomial_rate':return False
+    tolerance=Fraction(metric.numeric_absolute_tolerance)+Fraction(metric.numeric_relative_tolerance)*max(Fraction(1),abs(scale))
+    boundaries={Fraction(0),Fraction(threshold),-Fraction(threshold)}
+    return any(0<abs(delta-boundary)<=tolerance for boundary in boundaries)

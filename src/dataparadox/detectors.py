@@ -1,7 +1,7 @@
 """Descriptive detector mathematics; inference never alters these observations."""
 
 from fractions import Fraction
-from .aggregate import aggregate, comparison
+from .aggregate import aggregate, comparison, numerically_indeterminate
 from .contracts import ScanPolicy
 from .identity import fingerprint
 from .numeric import NumericError, exact, sign
@@ -27,6 +27,7 @@ def evaluate_d01(reference, metric, split, policy=None):
         sa,sb,subdelta = comparison(by_split,metric.comparison_levels,key)
         if min(sa.denominator,sb.denominator)<policy.min_denominator_for_computation:
             raise NumericError("partition_support_below_computation_minimum")
+        if numerically_indeterminate(subdelta,metric,scale=max(abs(sa.value),abs(sb.value))):raise NumericError('numerically_indeterminate_subgroup')
         wa,wb = sa.denominator/a.denominator,sb.denominator/b.denominator
         w = (wa+wb)/2 * subdelta
         c = (wa-wb) * (sa.value+sb.value)/2
@@ -43,7 +44,9 @@ def evaluate_d01(reference, metric, split, policy=None):
     reversed_groups = sum(sign(Fraction(g["effect_exact"]["numerator"],g["effect_exact"]["denominator"])) == -sign(delta)
                           and sign(delta)!=0 for g in subgroups)
     subtype = "strict_simpson_reversal" if reversed_groups==len(subgroups) else ("partial_reversal" if reversed_groups else "no_reversal")
-    if metric.kind != "binomial_rate":subtype="not_applicable_metric_kind"
+    if metric.kind == 'arithmetic_mean':
+        subtype={'strict_simpson_reversal':'mean_difference_reversal','partial_reversal':'partial_mean_difference_reversal'}.get(subtype,subtype)
+    elif metric.kind != 'binomial_rate':subtype='not_applicable_metric_kind'
     return {"math_reversal_status":subtype,"baseline_effect":float(delta),"baseline_effect_exact":exact(delta),
             "baseline_metrics":{"A":a.output(),"B":b.output()},"subgroup_effects":subgroups,
             "contribution":{"within":float(within),"composition":float(composition),
@@ -57,7 +60,7 @@ def evaluate_d01(reference, metric, split, policy=None):
 
 def d01_evidence(candidate_id,phenomenon_id,result):
     subtype=result["math_reversal_status"]
-    if subtype not in ("strict_simpson_reversal","partial_reversal"): return None
+    if subtype not in ("strict_simpson_reversal","partial_reversal","mean_difference_reversal","partial_mean_difference_reversal"): return None
     return {"evidence_id":fingerprint({"anchor":phenomenon_id,"detector":"D01","version":"1.7","subtype":subtype,"candidate":candidate_id}),
             "phenomenon_id":phenomenon_id,"candidate_id":candidate_id,"detector_id":"D01", "detector_version":"1.7",
             "subtype":subtype,"witness_ids":[],"observation_status":"observed_exact", "validation_status":"not_validated",

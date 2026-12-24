@@ -2,7 +2,7 @@
 
 import argparse
 import sys
-from PySide6.QtCore import Qt,Signal
+from PySide6.QtCore import Qt,Signal,QLockFile,QFileSystemWatcher,QTimer
 from PySide6.QtGui import QAction,QKeySequence
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,
     QLabel,QListWidget,QListWidgetItem,QStackedWidget,QFrame,QStatusBar,QMessageBox)
@@ -25,7 +25,8 @@ class MainWindow(QMainWindow):
         self.resize(1360,900);self.setMinimumSize(960,640)
         from .settings import DesktopSettings,DiagnosticLog
         self.settings=DesktopSettings(self.prefs.settings);self.diagnostic_log=DiagnosticLog();self.diagnostic_log.record('application_started')
-        self.project=None;self.dataset=None;self.artifact=None;self.pending_source_path=None
+        self.project=None;self.dataset=None;self.artifact=None;self.pending_source_path=None;self.project_lock=None;self.pending_project_lock=None;self._close_after_job=False
+        self.sourceWatcher=QFileSystemWatcher(self);self.sourceWatcher.fileChanged.connect(self._source_changed)
         root=QWidget();outer=QVBoxLayout(root);outer.setContentsMargins(0,0,0,0);outer.setSpacing(0)
         header=QFrame();header.setObjectName('header');top=QHBoxLayout(header)
         self.brand=QLabel('DataParadox');self.brand.setObjectName('brand');top.addWidget(self.brand)
@@ -79,21 +80,34 @@ class MainWindow(QMainWindow):
         self.jobs.start('inspect',payload)
 
     def _job_completed(self,request,result):
-        if request.action=='inspect':self.accept_input(result.payload)
+        if request.action=='project_open':
+            from .projects import ProjectStore
+            project=ProjectStore(result.payload['path'],migrate=False,check_integrity=False);project.recover_interrupted()
+            self._set_project(project,self.pending_project_lock);self.pending_project_lock=None
+            source=project.source()
+            if source:self.request_import(source['source_path'],source['parse_options'],expected_fingerprint=source['input_fingerprint'])
+        elif request.action=='inspect':self.accept_input(result.payload)
         elif request.action=='preview':self.pages['data'].apply_page(result.payload)
         elif hasattr(self,'consume_job_result'):self.consume_job_result(request,result)
         self.diagnostic_log.record('job_completed')
+        if self._close_after_job:QTimer.singleShot(0,self.close)
 
     def _job_failed(self,request,code):
+        if request.action=='project_open' and self.pending_project_lock:self.pending_project_lock.unlock();self.pending_project_lock=None
         self.pages['run'].state.setText(self.prefs.state('cancelled' if code=='cancelled' else 'failed')+' · '+code)
         self.pages['run'].bar.setRange(0,1);self.pages['run'].bar.setValue(0)
         if hasattr(self,'consume_job_failure'):self.consume_job_failure(request,code)
         self.diagnostic_log.record('job_cancelled' if code=='cancelled' else 'job_failed')
         if code!='cancelled':self.statusBar().showMessage(self.prefs.text('error')+' · '+code)
+        if self._close_after_job:QTimer.singleShot(0,self.close)
 
     def accept_input(self,metadata):
         self.project.attach_source(metadata['source_path'],metadata['input_fingerprint'],metadata['schema_fingerprint'],metadata['parse_options'],copied=metadata['copied'])
-        self.dataset=metadata;self.pages['data'].show_input(metadata);self.diagnostic_log.record('source_verified')
+        self.dataset=metadata
+        paths=self.sourceWatcher.files()
+        if paths:self.sourceWatcher.removePaths(paths)
+        self.sourceWatcher.addPath(metadata['source_path'])
+        self.pages['data'].show_input(metadata);self.diagnostic_log.record('source_verified')
         if hasattr(self.pages['setup'],'set_dataset'):self.pages['setup'].set_dataset(metadata)
         self.navigate('data')
 
@@ -108,24 +122,39 @@ class MainWindow(QMainWindow):
 
     def create_project(self,path,name):
         from .projects import ProjectStore
+        if self.jobs.busy:return False
+        lock=QLockFile(str(path)+'.session.lock');lock.setStaleLockTime(0)
+        if not lock.tryLock(0):return False
         try:
-            project=ProjectStore.create(path,name);self._set_project(project);self.diagnostic_log.record('project_created')
+            project=ProjectStore.create(path,name);self._set_project(project,lock);self.diagnostic_log.record('project_created')
         except (ValueError,OSError,Exception) as exc:self.show_error(type(exc).__name__);return False
         return True
 
     def open_project(self,path):
-        from .projects import ProjectStore
-        try:
-            project=ProjectStore(path);project.recover_interrupted();self._set_project(project);self.diagnostic_log.record('project_opened')
-        except (ValueError,OSError,Exception) as exc:self.show_error(type(exc).__name__);return False
+        from pathlib import Path
+        if self.jobs.busy:return False
+        if self.project and Path(path).absolute()==self.project.path:return True
+        lock=QLockFile(str(Path(path).absolute())+'.session.lock');lock.setStaleLockTime(0)
+        if not lock.tryLock(0):self.statusBar().showMessage(self.prefs.text('error')+' · project_in_use');return False
+        self.pending_project_lock=lock;self.jobs.start('project_open',{'path':str(path)})
         return True
 
-    def _set_project(self,project):
+    def _set_project(self,project,lock=None):
         if self.project:self.project.close()
-        self.project=project;self.dataset=None;self.artifact=None
+        if self.project_lock:self.project_lock.unlock()
+        self.project_lock=lock;self.project=project;self.dataset=None;self.artifact=None
         self.settings.remember(project.path);self.context.setText(project.get('name'))
         self.pages['home'].refresh();self.navigate('data')
         if hasattr(self,'project_changed'):self.project_changed()
+
+    def _source_changed(self,path):
+        if self.dataset:
+            from pathlib import Path
+            self.dataset['source_status']='stale' if Path(path).is_file() else 'missing'
+            self.pages['data'].connectionLabel.setText(self.prefs.text(self.dataset['source_status']))
+            self.pages['data'].previewModel.replace([],[])
+            self.diagnostic_log.record('source_changed')
+            if self.jobs.busy:self.jobs.abort('input_changed')
 
     def load_sample_project(self,path):
         from importlib.resources import files
@@ -139,8 +168,15 @@ class MainWindow(QMainWindow):
         return True
 
     def closeEvent(self,event):
-        if hasattr(self,'jobs'):self.jobs.shutdown()
+        if hasattr(self,'jobs') and self.jobs.busy:
+            if not self._close_after_job:
+                answer=QMessageBox.question(self,self.prefs.text('exit'),self.prefs.text('confirm_exit'))
+                if answer!=QMessageBox.StandardButton.Yes:event.ignore();return
+                self._close_after_job=True;self.jobs.cancel()
+            event.ignore();return
         if self.project:self.project.close();self.project=None
+        if self.project_lock:self.project_lock.unlock();self.project_lock=None
+        if self.pending_project_lock:self.pending_project_lock.unlock();self.pending_project_lock=None
         self.diagnostic_log.record('application_closed');event.accept()
 
     def retranslate(self):

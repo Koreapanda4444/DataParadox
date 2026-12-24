@@ -20,7 +20,7 @@ class JobManager(QObject):
 
     def __init__(self,parent=None):
         super().__init__(parent);self.process=None;self.request=None;self.folder=None;self.buffer=b'';self.sequence=0;self.result_event=None
-        self._active=False;self.cancel_requested=False;self.last_pid=None;self.last_folder=None
+        self._active=False;self.cancel_requested=False;self.last_pid=None;self.last_folder=None;self.abort_reason=None
     @property
     def busy(self):return self._active
 
@@ -28,7 +28,7 @@ class JobManager(QObject):
         if self.busy:raise ValueError('job_already_running')
         request=JobRequest(action=action,payload=payload);folder=Path(tempfile.mkdtemp(prefix='dataparadox-job-'))
         atomic_write(folder/'request.json',request.model_dump_json()+'\n')
-        self.request=request;self.folder=folder;self.last_folder=folder;self.buffer=b'';self.sequence=0;self.result_event=None;self.cancel_requested=False
+        self.request=request;self.folder=folder;self.last_folder=folder;self.buffer=b'';self.sequence=0;self.result_event=None;self.cancel_requested=False;self.abort_reason=None
         process=QProcess(self);self.process=process;self._active=True
         process.setProcessChannelMode(QProcess.ProcessChannelMode.SeparateChannels)
         process.readyReadStandardOutput.connect(lambda:self._read(request.job_id))
@@ -79,6 +79,7 @@ class JobManager(QObject):
                 if result.result_type=='artifact':validate_result_artifact(result.payload)
             elif self.cancel_requested:error='cancelled'
         except Exception:result=None;error='result_integrity_failed'
+        if self.abort_reason:result=None;error=self.abort_reason
         process=self.process;self._active=False;self.process=None;self.folder=None;self.request=None
         if process:process.deleteLater()
         shutil.rmtree(folder,ignore_errors=True)
@@ -87,8 +88,15 @@ class JobManager(QObject):
         else:self.failed.emit(request,error)
 
     def cancel(self):
-        if self.busy:
+        if self.busy and not self.cancel_requested:
             self.cancel_requested=True;atomic_write(self.folder/'cancel.flag','cancel\n')
+            job_id=self.request.job_id
+            def force_if_still_running():
+                if self.busy and self.request.job_id==job_id:self.process.kill()
+            QTimer.singleShot(2000,self,force_if_still_running)
+
+    def abort(self,reason='worker_crashed'):
+        if self.busy:self.abort_reason=reason;self.cancel()
 
     def shutdown(self):
         if self.busy:

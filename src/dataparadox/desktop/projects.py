@@ -23,7 +23,7 @@ def _json(value):return json.dumps(value,ensure_ascii=False,allow_nan=False)
 
 
 class ProjectStore:
-    def __init__(self,path,*,migrate=True):
+    def __init__(self,path,*,migrate=True,check_integrity=True):
         self.path=Path(path).absolute()
         if not self.path.is_file() or self.path.is_symlink():raise ProjectError('project_missing_or_symlink')
         if self.path.stat().st_size>MAX_METADATA_BYTES:raise ProjectError('project_metadata_size_limit')
@@ -36,7 +36,7 @@ class ProjectStore:
         if version<SCHEMA_VERSION:
             if not migrate:self.close();raise ProjectError('project_migration_required')
             self._migrate(version)
-        if self.connection.execute('PRAGMA quick_check').fetchone()[0]!='ok':self.close();raise ProjectError('project_integrity_error')
+        if check_integrity and self.connection.execute('PRAGMA quick_check').fetchone()[0]!='ok':self.close();raise ProjectError('project_integrity_error')
         if not self.get('project_id'):self.close();raise ProjectError('not_a_dataparadox_project')
 
     @classmethod

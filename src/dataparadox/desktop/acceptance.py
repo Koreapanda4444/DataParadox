@@ -61,6 +61,8 @@ def run_acceptance(output,*,resume=False):
             wait_for(lambda:window.dataset is not None and not window.jobs.busy);step('project_reopened')
         history=window.pages['history'];window.navigate('history');history.refresh();click(history.openButton);idle()
         assert window.artifact and window.artifact['manifest']['witness_item_count']==0
+        expected=json.loads((output/'report.json').read_text(encoding='utf-8'))
+        assert window.artifact==expected;step('canonical_artifact_preserved')
         window.navigate('history');click(history.reproduceButton);idle()
         assert window.project.run(history.selected_id())['reproduction_status']=='matched';step('actual_recalculation_matched')
         window.grab().save(str(output/('upgrade-history.png' if resume else 'history.png')))

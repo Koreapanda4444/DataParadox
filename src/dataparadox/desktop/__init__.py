@@ -1,2 +1,2 @@
 """Desktop presentation and local application services; core math stays in dataparadox."""
-DESKTOP_VERSION = '0.9.0'
+DESKTOP_VERSION = '1.0.0'

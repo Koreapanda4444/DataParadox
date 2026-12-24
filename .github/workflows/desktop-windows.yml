@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   build:
     runs-on: windows-2025
@@ -44,4 +45,58 @@ jobs:
         with:
           name: Windows-native-acceptance
           path: native-evidence/*
+          if-no-files-found: warn
+
+  baseline:
+    # Rebuild the actual 0.9.0 source so upgrade checks do not depend on expiring artifacts.
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 16c60bb5a78b65096848f5db6716537f39ff6c86
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install ".[desktop]" "pyinstaller>=6.12,<7"
+      - run: python -m PyInstaller --noconfirm --clean packaging/windows/DataParadox.spec
+      - shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=0.9.0" packaging/windows/installer.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline compilation failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DataParadox-upgrade-baseline
+          path: dist/installer/*setup.exe
+
+  clean-smoke:
+    needs: [build, baseline]
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: DataParadox-Windows-package
+          path: current-package
+      - uses: actions/download-artifact@v4
+        with:
+          name: DataParadox-upgrade-baseline
+          path: baseline-package
+      - name: Clean-machine install, upgrade, remove and reinstall
+        shell: pwsh
+        run: |
+          $baseline = (Get-ChildItem baseline-package/*setup.exe).FullName
+          $current = (Get-ChildItem current-package/*setup.exe).FullName
+          ./packaging/windows/smoke.ps1 -Installer $baseline -EvidenceDirectory "$PWD/upgrade-evidence" -KeepInstalled
+          ./packaging/windows/smoke.ps1 -Installer $current -EvidenceDirectory "$PWD/upgrade-evidence" -Resume
+          ./packaging/windows/smoke.ps1 -Installer $current -EvidenceDirectory "$PWD/reinstall-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-clean-upgrade-reinstall-evidence
+          path: |
+            upgrade-evidence/*
+            reinstall-evidence/*
           if-no-files-found: warn

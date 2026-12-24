@@ -3,6 +3,9 @@ $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $EvidenceDirectory | Out-Null
 $installation = Start-Process -FilePath $Installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',"/DIR=`"$InstallDirectory`"","/LOG=`"$EvidenceDirectory\install.log`"") -Wait -PassThru
 if ($installation.ExitCode -ne 0) { throw "Installer failed: $($installation.ExitCode)" }
+$env:PYTHONHOME = ''
+$env:PYTHONPATH = ''
+$env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$InstallDirectory"
 & "$InstallDirectory\DataParadoxCLI.exe" --help | Out-File "$EvidenceDirectory\cli-help.txt"
 if ($LASTEXITCODE -ne 0) { throw 'Bundled CLI failed' }
 $arguments = @('--acceptance',"`"$EvidenceDirectory`"")

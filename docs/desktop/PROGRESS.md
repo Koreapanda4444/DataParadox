@@ -27,3 +27,8 @@ C08: read-only QAbstractTableModel·원본 동일 바이트 기반 lazy 페이�
 
 C09: 프로파일 표·결측/고유값/자료형·bounded 분포 미리보기·계산/방향/추론 지원 매트릭스 UI 연결.
 검증: 1,200행에서 분포는 명시한 첫1,000개 값만 사용·의미 structural 유지·추론 자동 승격 없음·차트는 서비스 count만 표시.
+
+C10: 모든 Metric kind/grain·A/B/양성음성/분모·노출 단위/기간·빈도/설계 가중·개체/군집/시간·정밀도·결측·의미/독립성 확인 폼 구현.
+설정 import/export 및 프로젝트 저장 연결. 검증: 확인 전 실행 금지·sample 정확 매핑·kind 변경 시 재확인·평균 계약 분리 통과.
+
+C10 검증 중 Qt QPaintDevice.metric 가상 메서드와 설정 accessor 이름 충돌을 발견하여 metric_spec으로 수정. 테마는 Qt 지침에 따라 QSS 폰트만 적용하고 setFont와 혼용하지 않는다. 실패한 변경은 게시하지 않았다.

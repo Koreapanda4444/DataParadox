@@ -4,10 +4,11 @@ from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QComboBox,Q
 
 
 class Page(QWidget):
-    def __init__(self,window,key):
+    def __init__(self,window,key=None):
         super().__init__();self.window=window;self.prefs=window.prefs;self.bindings=[];self.combo_bindings=[]
         self.layout=QVBoxLayout(self);self.layout.setContentsMargins(26,22,26,22);self.layout.setSpacing(12)
-        self.title=self.label('nav.'+key);self.title.setObjectName('pageTitle');self.layout.addWidget(self.title)
+        self.title=self.label('nav.'+key) if key else QLabel();self.title.setObjectName('pageTitle')
+        if key:self.layout.addWidget(self.title)
         self.prefs.changed.connect(self.retranslate)
 
     def label(self,key):

@@ -6,9 +6,8 @@ def apply_theme(app,mode='system',scale=1.0):
     dark=mode=='dark' or (mode=='system' and app.styleHints().colorScheme()==Qt.ColorScheme.Dark)
     c=({'bg':'#151821','panel':'#1e2330','input':'#252c3b','fg':'#eef1f8','muted':'#b6bfd2','line':'#394256','accent':'#b9a1ff','selected':'#44395f'}
        if dark else {'bg':'#f3f5fa','panel':'#ffffff','input':'#f7f8fc','fg':'#172238','muted':'#52617a','line':'#ced6e5','accent':'#6443a7','selected':'#e7def8'})
-    font=app.font();font.setPointSizeF(10.5*scale);app.setFont(font)
     app.setStyleSheet(f'''
-      QWidget {{ color:{c['fg']}; background:{c['bg']}; }}
+      QWidget {{ color:{c['fg']}; background:{c['bg']}; font-size:{10.5*scale}pt; }}
       QMainWindow, QStackedWidget {{ background:{c['bg']}; }}
       QFrame#header {{ background:{c['panel']}; border-bottom:1px solid {c['line']}; padding:10px; }}
       QLabel#brand {{ font-size:23px; font-weight:700; color:{c['accent']}; }}

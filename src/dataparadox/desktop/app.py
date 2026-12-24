@@ -19,7 +19,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self,prefs=None):
         super().__init__()
-        self.prefs=prefs or Preferences();self.prefs.apply()
+        self.prefs=prefs or Preferences()
         self.setObjectName('desktopWindow')
         self.setWindowTitle(f'DataParadox Desktop {DESKTOP_VERSION}')
         self.resize(1360,900);self.setMinimumSize(960,640)
@@ -54,6 +54,8 @@ class MainWindow(QMainWindow):
         self.replace_page('home',HomePage(self));self.replace_page('settings',SettingsPage(self))
         from .data_page import DataPage
         self.replace_page('data',DataPage(self))
+        from .setup_page import SetupPage
+        self.replace_page('setup',SetupPage(self))
         self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N')))
         self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('open_project'),self.pages['home'].open_dialog,QKeySequence('Ctrl+O')))
 
@@ -161,5 +163,6 @@ def main(argv=None):
     app=QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName('DataParadox Desktop');app.setOrganizationName('DataParadox')
     app.setApplicationVersion(DESKTOP_VERSION)
-    window=MainWindow();window.show()
+    prefs=Preferences();prefs.apply()
+    window=MainWindow(prefs);window.show()
     return app.exec()

@@ -31,6 +31,8 @@ STRINGS={
  'column':('Column','열'),'operator':('Operator','연산자'),'value':('Value','값'),'add_filter':('Add filter','조건 추가'),
  'remove':('Remove','제거'),'mode':('Analysis mode','분석 모드'),'metric':('Metric','지표'),'claim':('Claim','주장'),
  'kind':('Metric kind','지표 종류'),'grain':('Observation grain','관측 단위'),'unit':('Unit','단위'),
+ 'kind.binomial_rate':('Binomial rate','이항 비율'),'kind.arithmetic_mean':('Arithmetic mean','산술평균'),'kind.count_rate':('Count per exposure','사건/노출률'),
+ 'grain.individual':('Individual observation','개별 관측'),'grain.event':('Event row','사건 행'),'grain.aggregated':('Aggregated counts or sums','집계 count/합계'),'grain.longitudinal':('Repeated / longitudinal','반복·종단 관측'),
  'metric_id':('Metric ID','지표 ID'),'comparison_column':('Comparison column','비교 열'),
  'level_a':('Comparison level A','비교 수준 A'),'level_b':('Comparison level B','비교 수준 B'),
  'numerator':('Numerator','분자'),'denominator':('Denominator','분모'),'target':('Outcome column','결과 열'),

@@ -82,5 +82,24 @@ def reproduce_command(artifact: str, data: str | None = None):
     if result['reproduction_status']!='matched':raise typer.Exit(code=2)
 
 
+@app.command(name="bundle")
+def bundle_command(artifact:str,output:str=typer.Option(...),external_index:bool=False):
+    """Package a private local canonical artifact, excluding raw data."""
+    import json
+    from pathlib import Path
+    from .bundle import export_bundle
+    typer.echo(json.dumps(export_bundle(json.loads(Path(artifact).read_text()),output,external_index=external_index)))
+
+
+@app.command(name="bundle-reproduce")
+def bundle_reproduce_command(bundle:str,data:str|None=None):
+    """Verify bundle integrity and recalculate using original data."""
+    import json
+    from .bundle import reproduce_bundle
+    result=reproduce_bundle(bundle,data)
+    typer.echo(json.dumps(result))
+    if result['reproduction_status']!='matched':raise typer.Exit(code=2)
+
+
 if __name__ == "__main__":
     app()

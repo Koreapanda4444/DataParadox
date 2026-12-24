@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-from .artifact import validate_artifact
+from .artifact import validate_artifact,load_candidates
 from .contracts import MetricSpec,ClaimSpec,ScanPolicy
 from .data import load_dataset,ParseOptions
 from .engine import audit,execution_environment
@@ -29,7 +29,8 @@ def reproduce(artifact,data=None,*,base_dir=None):
             return {'reproduction_status':'blocked','reason_code':'engine_version_mismatch'}
         replay=audit(dataset,MetricSpec.model_validate(config['metric_spec']),ClaimSpec.model_validate(config['claim_spec']),
                      ScanPolicy.model_validate(config['policy']))
-        left=comparable_result(artifact);right=comparable_result(replay)
+        materialized=dict(artifact,candidates=load_candidates(artifact,base_dir))
+        left=comparable_result(materialized);right=comparable_result(replay)
         differences=[key for key in left if left[key]!=right[key]]
         environment_changed=artifact['run']['execution_environment']!=execution_environment()
         return {'reproduction_status':'differed' if differences or environment_changed else 'matched',

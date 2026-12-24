@@ -88,3 +88,6 @@ C23: 버전드 지속 holdout 원장·정체성/해시사슬·단일 작성자 �
 C24: 정적 HTML/Markdown 상세 보고·7개 정보 구역·텍스트/표 접근성·범주별 share/within/composition drilldown 구현.
 기본 보고에서는 라벨을 일반화하고 희소 셀이 있으면 관련 수치 테이블 전체를 보완 억제. JSON 로컬 정본은 계산/재현을 보존.
 검증: 희소+합계 차분 노출 방지·원본/라벨 비노출·HTML escaping·동일 정본 상태/수치·Markdown 내보내기 통과.
+
+C25: 정식 ZIP 번들·내장/외부 후보 JSONL 배타 저장·구성 checksum·중복 계약 검산·안전 해제·원자 제작 구현.
+검증: 두 저장 방식 실제 replay matched, 원본 부재 blocked, 데이터 기본 비포함·파일 변조/경로탈출 차단·인덱스 참조/회계 통과.

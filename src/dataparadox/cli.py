@@ -21,5 +21,41 @@ def profile(data: str):
     typer.echo(json.dumps(profile_dataset(load_dataset(data)), ensure_ascii=False, indent=2))
 
 
+@app.command()
+def setup(data: str, out: str = typer.Option(...), metric: str | None = None,
+          confirm_semantics: bool = False, interactive: bool = False):
+    """Propose roles, or explicitly confirm a complete metric configuration."""
+    import json
+    import sys
+    from .configuration import load_config, save_config
+    from .data import load_dataset
+    from .setup import confirm_metric, propose_metrics
+    dataset = load_dataset(data)
+    definition = load_config(metric) if metric else None
+    if interactive:
+        if not sys.stdin.isatty():
+            raise typer.BadParameter("interactive setup requires a TTY; supply --metric and --confirm-semantics")
+        if definition is None:
+            grain = typer.prompt("grain (individual/event/aggregated/longitudinal)")
+            kind = typer.prompt("kind (binomial_rate/arithmetic_mean/count_rate)")
+            definition = {"metric_id":typer.prompt("metric ID"), "grain":grain, "kind":kind,
+                          "comparison_column":typer.prompt("comparison column"),
+                          "comparison_levels":[typer.prompt("level A"),typer.prompt("level B")],
+                          "unit":typer.prompt("unit")}
+            fields = {("binomial_rate", True):["numerator","denominator"],
+                      ("binomial_rate", False):["target","positive_label"],
+                      ("arithmetic_mean", True):["value_sum","observation_count"],
+                      ("arithmetic_mean", False):["value_column"],
+                      ("count_rate", True):["event_count","exposure_sum","exposure_unit","observation_period"],
+                      ("count_rate", False):["count_column","exposure","exposure_unit","observation_period"]}.get((kind,grain=="aggregated"))
+            if fields is None: raise typer.BadParameter("unsupported kind")
+            for field in fields:
+                definition[field] = typer.prompt(field)
+        confirm_semantics = typer.confirm("Confirm grain, labels, units, missingness and weight meanings?", default=False)
+    result = confirm_metric(dataset, definition, confirmed=confirm_semantics) if definition else propose_metrics(dataset)
+    save_config(out, result)
+    typer.echo(json.dumps({"status": "confirmed" if hasattr(result,"metric_id") else "needs_confirmation", "output":out}))
+
+
 if __name__ == "__main__":
     app()

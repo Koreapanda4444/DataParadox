@@ -28,3 +28,6 @@ C07: Metric Capability Matrix·의미/가중/종속성 게이트·분할 범주/
 C07 최초 누적 검증: 32 통과/1 실패. 비교열과 분할열이 같을 때 중복 projection 오류. 이 실패 후 원격 반영된 절차 오류가 있어 아래 C07-fix로 즉시 보정. 실제 정수 시행 지원량·분모 안전성은 C08 계산 커널에서 추가 검증한다.
 
 C07-fix: 비교열 자체를 분할로 쓰는 경우 집계 전에 부적격 종료. 전체 회귀 33 통과. 이후 커밋 게시 함수가 pytest exit code와 diff 검사를 강제 확인하도록 보강.
+
+C08: binomial 행별 검증·유효 모집단/결측 회계·Python 임의정밀도 누적·정확 Fraction 비교·기준 ClaimStatus 구현.
+검증: 10^40 count, 무효/전결측/0/0/실제0 구분·Hypothesis 교차곱 oracle·엄격 임계 경계 통과.

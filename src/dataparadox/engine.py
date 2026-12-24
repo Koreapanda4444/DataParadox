@@ -219,5 +219,7 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
               'near_miss':{'status':'not_evaluated','items':[]},'resolved_config':resolved,
               'reproduction':{'status':'recipe_available','bundle_schema_version':'1.7','included_raw_data':False,
                               'reproduction_status':'not_run','input_required_for_full_replay':True}}
+    from .alternatives import derive_alternatives
+    derive_alternatives(artifact,policy.top_k_per_family)
     dataset.verify_source()
     return artifact

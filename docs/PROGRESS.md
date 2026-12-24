@@ -48,3 +48,6 @@ C12: 고유 후보 상태 기계·시도/재시도·중단 종결·Manifest 네 
 C13: 실제 audit 엔진에 baseline 선행 게이트·후보별 세 프레임·수학/Claim 분리·정확 Witness·허용 제외 비용·예산 연결.
 실제 Polars 입력/엔진에서 m0/.05/.10 Finding1/Witness2/0/0, 단일 제외 35%/65%, 다른 모집단 별도 앵커,
 동일 방향이어도 changed 프레임 Witness 금지·미시작/빈공간/미실행 ID 및 JSON core schema 통과.
+
+C14: 기존 평가 대비값에서 계열별 최소/차순위 Witness·Near-Miss 파생. 후보/증거 계수 증가 없음.
+검증: m.05 거리0 경계·m.10 거리.05·진짜 flip Near-Miss 제외·35% 최소·서로 다른 비용 계열 분리·부분탐색 최소성 미보증 통과.

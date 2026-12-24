@@ -50,3 +50,16 @@ def test_fractional_exposure_has_no_implicit_integer_witness_cost(tmp_path):
     r=audit(p,m,claim())
     assert r['manifest']['claim_flip_search_status']=='indeterminate' and not r['witnesses']
     assert 'blocked_missing_exposure_witness_cost_contract' in r['candidates'][0]['reason_codes']
+
+
+def test_d07_family_envelopes_and_d08_context(tmp_path):
+    from dataparadox.robustness import ranking_stability
+    p=tmp_path/'s.csv';p.write_text('group,s,x,n\nA,e,45,50\nA,h,12,30\nB,e,19,20\nB,h,45,100\n')
+    r=audit(p,metric(),claim(allowed_transformations=['stratify','exclude_whole_stratum']))
+    envelope=r['robustness_envelope']['families']
+    assert envelope['stratify']['flipped']==2 and envelope['exclude_whole_stratum']['flipped']==2
+    assert r['multiple_testing_context']['status']=='descriptive_no_pvalues'
+    assert any(e['detector_id']=='D07' for e in r['evidence'])
+    validate_artifact(r)
+    ranks=ranking_stability({'A':3,'B':2},{'declared':{'A':1,'B':4},'different':{'A':2,'C':3}})
+    assert not ranks['scenarios'][0]['retained'] and ranks['scenarios'][1]['status']=='not_comparable'

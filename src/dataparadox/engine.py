@@ -110,6 +110,11 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
         for contrast in contrasts:
             w=_witness(candidate,claim,contrast['delta'],contrast['a'],contrast['b'],rd,contrast['cost'],contrast['category'],population_change=population_change)
             if w: items.append(w)
+    if population_change and delta*baseline_delta<0:
+        evidence.append({'evidence_id':fingerprint({'anchor':anchor,'candidate':candidate['candidate_id'],'detector':'D07','version':'1.7'}),
+                         'phenomenon_id':anchor,'candidate_id':candidate['candidate_id'],'detector_id':'D07',
+                         'subtype':'scenario_sign_instability','witness_ids':[],'validation_status':'not_validated','causal_status':'not_established',
+                         'reference_effect_exact':exact(baseline_delta),'contrasted_effect_exact':exact(delta)})
     if population_change and items:
         evidence.append({'evidence_id':fingerprint({'anchor':anchor,'candidate':candidate['candidate_id'],'detector':'CLAIM','version':'1.7'}),
                          'phenomenon_id':anchor,'candidate_id':candidate['candidate_id'],'detector_id':'CLAIM',
@@ -130,7 +135,7 @@ def _findings(evidence,candidates,run_id):
     for e in evidence:
         p=e['phenomenon_id']
         f=by_anchor.setdefault(p,{'finding_id':fingerprint({'run':run_id,'anchor':p}),'phenomenon_id':p,
-                                 'candidate_ids':[],'finding_class':('heterogeneity' if e['detector_id']=='D02' else 'sensitive_conclusion' if e['detector_id']=='D03' else 'observed_reversal'),'subtype':e['subtype'],
+                                 'candidate_ids':[],'finding_class':('heterogeneity' if e['detector_id']=='D02' else 'sensitive_conclusion' if e['detector_id'] in ('D03','D07') else 'observed_reversal'),'subtype':e['subtype'],
                                  'math_reversal_status':records[e['candidate_id']]['math_reversal_status'],
                                  'claim_flip_observed':False,'observation_status':'observed_exact','validation_status':'not_validated',
                                  'inference_scope':'descriptive_only','causal_status':'not_established',
@@ -226,5 +231,10 @@ def audit(data, metric, claim, policy=None, *, registration=None, cancelled=None
                               'reproduction_status':'not_run','input_required_for_full_replay':True}}
     from .alternatives import derive_alternatives
     derive_alternatives(artifact,policy.top_k_per_family)
+    from .robustness import derive_robustness
+    artifact['robustness_envelope']=derive_robustness(artifact)
+    artifact['multiple_testing_context']={'detector_id':'D08','status':'descriptive_no_pvalues','family_defined':False,
+                                          'tested_candidate_count':manifest['executed_count'],
+                                          'selection_warning':'Exploratory search is not independent confirmation.'}
     dataset.verify_source()
     return artifact

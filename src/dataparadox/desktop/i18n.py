@@ -1,0 +1,165 @@
+"""Small explicit bilingual catalog, including statistically distinct result states."""
+
+from PySide6.QtCore import QObject,Signal,QSettings
+from PySide6.QtWidgets import QApplication
+
+STRINGS={
+ 'nav.home':('Projects','프로젝트'),'nav.data':('Data workspace','데이터 작업공간'),
+ 'nav.setup':('Analysis setup','분석 설정'),'nav.run':('Run center','실행 센터'),
+ 'nav.overview':('Results overview','결과 요약'),'nav.evidence':('Evidence explorer','근거 탐색'),
+ 'nav.alternatives':('Alternatives','대안 비교'),'nav.coverage':('Coverage & validity','탐색 범위·타당성'),
+ 'nav.history':('History & reports','이력·보고서'),'nav.settings':('Settings & help','설정·도움말'),
+ 'ready':('Ready · Local processing','준비됨 · 로컬 처리'),'tagline':('Local statistical conclusion audit','로컬 통계적 결론 감사'),
+ 'empty':('Open a project to begin.','프로젝트를 열어 시작하세요.'),'file':('File','파일'),'help':('Help','도움말'),
+ 'exit':('Exit','종료'),'about':('About','프로그램 정보'),'new_project':('New project','새 프로젝트'),
+ 'open_project':('Open project','프로젝트 열기'),'sample':('Open sample project','샘플 프로젝트 열기'),
+ 'recent':('Recent projects','최근 프로젝트'),'project_name':('Project name','프로젝트 이름'),
+ 'project_location':('Project file','프로젝트 파일'),'source':('Source data','원본 데이터'),
+ 'connected':('Connected and verified','연결·지문 확인됨'),'stale':('Source changed; revalidation required','원본 변경됨 · 다시 확인 필요'),
+ 'missing':('Source unavailable','원본 연결 불가'),'reconnect':('Reconnect source','원본 다시 연결'),
+ 'open_data':('Load CSV / Parquet','CSV / Parquet 불러오기'),'copy_source':('Create an explicit source copy','원본 사본 만들기'),
+ 'reference_only':('Source is referenced, not copied.','원본은 복사하지 않고 참조합니다.'),
+ 'separator':('CSV separator','CSV 구분자'),'null_values':('Null markers (comma separated)','결측 표시값 (쉼표 구분)'),
+ 'apply':('Apply','적용'),'save':('Save','저장'),'cancel':('Cancel','취소'),'close':('Close','닫기'),
+ 'refresh':('Refresh','새로고침'),'previous':('Previous page','이전 페이지'),'next':('Next page','다음 페이지'),
+ 'profile':('Data profile','데이터 프로파일'),'capabilities':('Metric capabilities','지표 지원 범위'),
+ 'page_size':('Rows per page','페이지 행 수'),'sort':('Sort column','정렬 열'),'filter':('Filter','필터'),
+ 'ascending':('Ascending','오름차순'),'descending':('Descending','내림차순'),'none':('None','없음'),
+ 'column':('Column','열'),'operator':('Operator','연산자'),'value':('Value','값'),'add_filter':('Add filter','조건 추가'),
+ 'remove':('Remove','제거'),'mode':('Analysis mode','분석 모드'),'metric':('Metric','지표'),'claim':('Claim','주장'),
+ 'kind':('Metric kind','지표 종류'),'grain':('Observation grain','관측 단위'),'unit':('Unit','단위'),
+ 'metric_id':('Metric ID','지표 ID'),'comparison_column':('Comparison column','비교 열'),
+ 'level_a':('Comparison level A','비교 수준 A'),'level_b':('Comparison level B','비교 수준 B'),
+ 'numerator':('Numerator','분자'),'denominator':('Denominator','분모'),'target':('Outcome column','결과 열'),
+ 'positive_label':('Positive / value-1 label','양성 / 값 1 라벨'),'negative_label':('Negative / value-0 label','음성 / 값 0 라벨'),
+ 'value_column':('Numeric value column','수치값 열'),'value_sum':('Value sum','수치 합계'),
+ 'observation_count':('Observation count','유효 관측 개수'),'sum_of_squares':('Sum of squares (optional)','제곱합 (선택)'),
+ 'event_count':('Event count','사건 수'),'count_column':('Count column','건수 열'),'exposure':('Exposure','노출량'),
+ 'exposure_sum':('Exposure sum','노출량 합계'),'exposure_unit':('Exposure unit','노출 단위'),'observation_period':('Observation period','관측 기간'),
+ 'entity_id':('Entity ID column','개체 ID 열'),'cluster_id':('Cluster ID column','군집 ID 열'),'time_column':('Time column','시간 열'),
+ 'frequency_weight':('Frequency weight','빈도 가중치'),'sample_weight':('Design weight','설계 가중치'),
+ 'missing_policy':('Metric missingness policy','지표 결측 정책'),'missing_split_policy':('Split missingness policy','분할 결측 정책'),
+ 'confirm_semantics':('I confirm grain, labels, denominators, units and weight meanings.','관측 단위·라벨·분모·단위·가중치 의미를 확인했습니다.'),
+ 'confirm_independence':('Independence is externally confirmed (not inferred).','독립성이 외부에서 확인되었습니다 (자동 추론 아님).'),
+ 'import_config':('Import configuration','설정 가져오기'),'export_config':('Export configuration','설정 내보내기'),
+ 'validate':('Validate configuration','설정 검사'),'relation':('Claim relation','주장 관계'),'minimum_effect':('Strict minimum effect','엄격 효과 임계값'),
+ 'claim_id':('Claim ID','주장 ID'),'splits':('Authorized split columns','승인된 분할 열'),
+ 'transformations':('Authorized transformations','승인된 변환'),'search_profile':('Search profile','탐색 프로필'),
+ 'baseline_filters':('Registered baseline filters','등록 기준 필터'),'start':('Start analysis','분석 시작'),
+ 'run':('Run','실행'),'budget':('Search budget','탐색 예산'),'candidate_limit':('Candidate attempt limit','후보 평가 횟수 제한'),
+ 'time_budget':('Time budget (seconds)','시간 예산 (초)'),'category_limit':('Maximum categories per split','분할당 최대 범주'),
+ 'memory_budget':('Dataframe soft memory budget (MiB)','데이터프레임 소프트 메모리 예산 (MiB)'),
+ 'unlimited':('Unlimited','제한 없음'),'progress_unknown':('Total size unknown; percentage unavailable.','전체 크기 미상 · 백분율을 표시하지 않습니다.'),
+ 'jobs':('Task events','작업 이벤트'),'baseline':('Registered baseline','등록 기준'),
+ 'math_status':('Mathematical reversal','수학적 역전'),'claim_flip':('Claim-flip','주장 임계 역전'),
+ 'validation':('Statistical validation','통계적 검증'),'causality':('Causal status','인과 상태'),
+ 'finding_count':('Finding objects','발견 객체 수'),'candidate_count':('Generated candidates','생성 후보 수'),
+ 'executed_count':('Successfully evaluated candidates','평가 완료 후보 수'),'witness_count':('Witness items','Witness 사례 수'),
+ 'evidence':('Evidence','근거'),'candidates':('Candidates','후보'),'subgroups':('Conditional comparisons','조건부 비교'),
+ 'contributions':('Within / composition contributions','집단 내 / 구성비 기여'),'frames':('Population frames','모집단 프레임'),
+ 'exact':('Exact value','정확값'),'display':('Display value','표시값'),'support':('Valid support','유효 지원량'),
+ 'witnesses':('Minimal Witness','최소 Witness'),'near_miss':('Near-Miss','근접 사례'),'frontier':('Flip Frontier','역전 Frontier'),
+ 'family':('Transformation family','변환 계열'),'all_families':('All families (separate units)','전체 계열 (단위 구분)'),
+ 'show_sensitive':('Show private local details','로컬 민감 상세 표시'),'sensitive_notice':('Private labels and sparse cells may identify people. Do not share screenshots.','범주 라벨·희소 셀은 개인을 식별할 수 있습니다. 화면을 공유하지 마세요.'),
+ 'coverage':('Search coverage','탐색 범위'),'limits':('Validity and limitations','타당성·한계'),
+ 'reproduce':('Recalculate and compare','재계산·비교'),'open_run':('Open selected run','선택 실행 열기'),
+ 'export_json':('Export local JSON','로컬 JSON 내보내기'),'export_html':('Export local HTML','로컬 HTML 내보내기'),
+ 'export_markdown':('Export local Markdown','로컬 Markdown 내보내기'),'export_bundle':('Export private replay bundle','비공개 재현 번들 내보내기'),
+ 'external_index':('External candidate index','외부 후보 인덱스'),'share':('Create redacted shared summary','공유용 비식별 요약 생성'),
+ 'share_confirm':('I explicitly request sharing and have reviewed the disclosure context.','공유를 명시 요청하며 공개 문맥을 검토했습니다.'),
+ 'share_classification':('Disclosure classification','공개 분류'),'replay_bundle':('Reproduce bundle','번들 재현'),
+ 'language':('Language','언어'),'theme':('Theme','테마'),'system':('System','시스템'),'light':('Light','밝게'),'dark':('Dark','어둡게'),
+ 'font_scale':('Text scale','텍스트 크기'),'output_directory':('Default output folder','기본 출력 폴더'),
+ 'browse':('Browse…','찾아보기…'),'export_log':('Export sanitized diagnostic log','민감정보 제거 진단 로그 내보내기'),
+ 'guide':('User guide','사용자 가이드'),'licenses':('Third-party notices','외부 의존성 고지'),
+ 'error':('Action could not be completed','작업을 완료할 수 없습니다'),'confirm_required':('Explicit semantic confirmation is required.','분석 의미를 명시적으로 확인해야 합니다.'),
+ 'no_source':('Load and verify source data first.','원본 데이터를 먼저 불러오고 확인하세요.'),
+ 'no_project':('Create or open a project first.','프로젝트를 먼저 생성하거나 여세요.'),
+ 'no_result':('No validated result is open.','검증된 결과가 열려 있지 않습니다.'),
+ 'confirm_exit':('A task is running. Cancel it before closing?','작업이 실행 중입니다. 취소하고 종료할까요?'),
+ 'local_private':('PRIVATE LOCAL OUTPUT','비공개 로컬 결과'),'auto_safe':('Neutral auto-safe scan','중립 auto_safe 탐색'),
+ 'advanced':('Specialized diagnostics','전용 진단'),'windows':('Declared time windows','명시 기간창'),
+ 'time_zone':('Input time zone','입력 시간대'),'baseline_start':('Baseline start','기준 시작'),
+ 'baseline_end':('Baseline end (exclusive)','기준 끝 (배타)'),
+ 'minimum_days':('Minimum window days','최소 기간 일수'),'minimum_support':('Minimum support','최소 지원량'),
+ 'x_column':('X column','X 열'),'y_column':('Y column','Y 열'),'regular_time':('Require regular time grid','정규 시간 간격 요구'),
+ 'add_window':('Add window','기간창 추가'),'scenario':('Scenario','시나리오'),'complete_case':('Complete-case columns','완전 관측 열'),
+ 'event_a':('Event A','사건 A'),'event_b':('Event B','사건 B'),'definition':('Definition','의미 정의'),
+ 'count_optional':('Joint count column (optional)','공동 count 열 (선택)'),
+}
+
+STATES={
+ 'baseline_supported_descriptively':('Baseline supported descriptively','기준 주장 성립 (기술적)'),
+ 'contradicted_at_baseline':('Opposite claim supported at baseline','기준부터 반대 주장 성립'),
+ 'not_satisfied_at_baseline':('Baseline threshold not satisfied','기준 임계 미충족'),
+ 'numerically_indeterminate_at_baseline':('Baseline numerically indeterminate','기준 수치 판정 불확실'),
+ 'strict_simpson_reversal':('Strict mathematical Simpson reversal','엄격한 수학적 심슨 역전'),
+ 'partial_reversal':('Partial mathematical reversal','부분적 수학적 역전'),
+ 'no_reversal':('No mathematical reversal observed','수학적 역전 미관측'),
+ 'mean_difference_reversal':('Mean difference reversal','평균 차이 역전'),
+ 'not_computable':('Not computable','계산 불능'),'not_validated':('Statistical validation not performed','통계적 검증 미실시'),
+ 'blocked_missing_design':('Blocked: validation design missing','보류: 검증 설계 부족'),
+ 'confirmed_on_holdout':('Confirmed on eligible holdout','적격 holdout에서 확인'),
+ 'not_established':('Causality not established','인과 미확증'),'not_evaluated':('Not evaluated','미평가'),
+ 'no_flip_within_declared_space':('No valid Claim-flip in the fully evaluated declared space','선언 공간 전체에서 유효 주장 역전 없음'),
+ 'no_flip_in_evaluated_candidates':('No Claim-flip in evaluated candidates; search incomplete','평가한 후보에서 미발견 · 탐색 불완전'),
+ 'empty_declared_space':('Declared candidate space is empty','선언 후보 공간이 비어 있음'),
+ 'no_eligible_candidates':('No eligible candidates under the declared constraints','선언 제약 아래 적격 후보 없음'),
+ 'not_started':('Search not started','탐색 미시작'),'indeterminate':('Insufficient evaluation for a conclusion','평가 부족으로 판정 보류'),
+ 'observed_with_full_coverage':('Claim-flip observed with full declared coverage','선언 공간 전체 평가 · 주장 역전 관측'),
+ 'observed_in_evaluated_candidates':('Claim-flip observed; search incomplete','평가한 후보에서 주장 역전 관측 · 탐색 불완전'),
+ 'boundary_not_flipped':('At strict threshold; not flipped','엄격 임계 경계 · 역전 아님'),
+ 'proven_within_declared_space':('Minimum proven only within the declared family space','선언한 계열 공간 안에서만 최소성 입증'),
+ 'best_found_in_evaluated_candidates':('Best evaluated case; no global minimum proof','평가한 후보 내 최선 · 전공간 최소성 미보증'),
+ 'not_applicable_no_flip':('No valid flip; minimum not applicable','유효 역전 없음 · 최소성 해당 없음'),
+ 'completed':('Completed','완료'),'partial':('Partial completion','부분 완료'),'failed':('Failed','실패'),
+ 'running':('Running','실행 중'),'cancelled':('Cancelled','취소됨'),'interrupted':('Interrupted','중단됨'),
+ 'cancel_requested':('Cancellation requested','취소 요청됨'),'blocked':('Blocked','차단/보류'),
+ 'matched':('Actually recalculated and matched','실제 재계산 일치'),'differed':('Recalculated with differences','실제 재계산 불일치'),
+ 'not_run':('Recalculation not run','재계산 미실시'),'same':('Same verified population','동일한 검증 모집단'),
+ 'changed':('Population changed','모집단 변경'),'deferred':('Deferred','보류'),'ineligible':('Ineligible','부적격'),
+ 'budget_not_evaluated':('Not evaluated due to budget','예산으로 미평가'),'execution_error':('Evaluation error','평가 오류'),
+ 'finding':('Finding in candidate','발견 있는 후보'),'no_finding':('Evaluated with no finding','평가 완료 · 발견 없음'),
+ 'not_applicable_scan':('Exploratory scan; no registered claim','탐색적 scan · 사전 등록 주장 없음'),
+ 'needs_confirmation':('Meaning requires confirmation','의미 확인 필요'),'redacted_nonreplayable':('Redacted derived output; not replayable','비식별 파생 결과 · 재현 불가'),
+ 'not_applicable':('Not applicable','해당 없음'),'observed_exact':('Exact descriptive observation','정확한 기술적 관측'),
+ 'descriptive_only':('Descriptive only','기술적 분석만'),'sampling_inference':('Sampling inference','표본 추론'),
+ 'exploratory_adjusted':('Exploratory multiplicity-adjusted','탐색적 다중검정 보정'),
+ 'skipped_baseline_not_supported':('Skipped because baseline is unsupported','기준 미성립으로 탐색 생략'),
+ 'completed_empty_universe':('Completed: declared space empty','완료: 선언 공간이 비어 있음'),
+ 'complete_within_declared_space':('Complete only within declared space','선언 공간 안에서만 완전'),
+ 'evaluated_candidates_only':('Evaluated candidates only','평가한 후보에 한함'),
+}
+for code,pair in STATES.items():STRINGS['state.'+code]=pair
+
+
+class Preferences(QObject):
+    changed=Signal()
+    def __init__(self,settings=None):
+        super().__init__();self.settings=settings or QSettings('DataParadox','Desktop')
+        self.language=self.settings.value('language','ko');self.theme=self.settings.value('theme','system')
+        self.scale=float(self.settings.value('text_scale',1.0))
+
+    def text(self,key,**values):
+        pair=STRINGS.get(key,(key,key));return pair[0 if self.language=='en' else 1].format(**values)
+
+    def state(self,code):
+        if code is True:return 'Yes' if self.language=='en' else '예'
+        if code is False:return 'No' if self.language=='en' else '아니요'
+        if code is None:return '—'
+        return self.text('state.'+str(code)) if 'state.'+str(code) in STRINGS else str(code)
+
+    def update(self,*,language=None,theme=None,scale=None):
+        if language is not None:
+            if language not in ('ko','en'):raise ValueError('unsupported_language')
+            self.language=language;self.settings.setValue('language',language)
+        if theme is not None:
+            if theme not in ('system','light','dark'):raise ValueError('unsupported_theme')
+            self.theme=theme;self.settings.setValue('theme',theme)
+        if scale is not None:
+            self.scale=max(.85,min(1.5,float(scale)));self.settings.setValue('text_scale',self.scale)
+        self.settings.sync();self.apply();self.changed.emit()
+
+    def apply(self):
+        from .theme import apply_theme
+        if QApplication.instance():apply_theme(QApplication.instance(),self.theme,self.scale)

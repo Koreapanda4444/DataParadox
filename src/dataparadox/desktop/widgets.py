@@ -1,0 +1,41 @@
+"""Reusable presentation widgets; domain statistics are never computed here."""
+from PySide6.QtCore import QSignalBlocker
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QComboBox,QTableView,QHeaderView
+
+
+class Page(QWidget):
+    def __init__(self,window,key):
+        super().__init__();self.window=window;self.prefs=window.prefs;self.bindings=[];self.combo_bindings=[]
+        self.layout=QVBoxLayout(self);self.layout.setContentsMargins(26,22,26,22);self.layout.setSpacing(12)
+        self.title=self.label('nav.'+key);self.title.setObjectName('pageTitle');self.layout.addWidget(self.title)
+        self.prefs.changed.connect(self.retranslate)
+
+    def label(self,key):
+        widget=QLabel(self.prefs.text(key));widget.setWordWrap(True);self.bindings.append((widget,key,'setText'));return widget
+
+    def button(self,key,callback=None,primary=False):
+        widget=QPushButton(self.prefs.text(key));widget.setAccessibleName(self.prefs.text(key))
+        self.bindings.append((widget,key,'setText'))
+        if primary:widget.setObjectName('primary')
+        if callback:widget.clicked.connect(callback)
+        return widget
+
+    def combo(self,items):
+        widget=QComboBox()
+        for key,value in items:widget.addItem(self.prefs.text(key),value)
+        self.combo_bindings.append((widget,items));return widget
+
+    def retranslate(self):
+        for widget,key,method in self.bindings:
+            getattr(widget,method)(self.prefs.text(key));widget.setAccessibleName(self.prefs.text(key))
+        for widget,items in self.combo_bindings:
+            value=widget.currentData();block=QSignalBlocker(widget);widget.clear()
+            for key,data in items:widget.addItem(self.prefs.text(key),data)
+            index=widget.findData(value);widget.setCurrentIndex(max(0,index));del block
+
+
+def configure_table(table):
+    table.setAlternatingRowColors(True);table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
+    table.setEditTriggers(QTableView.EditTrigger.NoEditTriggers);table.setWordWrap(False)
+    table.horizontalHeader().setStretchLastSection(True);table.verticalHeader().setVisible(False)
+    table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)

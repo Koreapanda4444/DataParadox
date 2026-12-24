@@ -7,6 +7,7 @@ from PySide6.QtGui import QAction,QKeySequence
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,
     QLabel,QListWidget,QListWidgetItem,QStackedWidget,QFrame,QStatusBar,QMessageBox)
 from . import DESKTOP_VERSION
+from .i18n import Preferences
 
 PAGES=[('home','Projects'),('data','Data workspace'),('setup','Analysis setup'),('run','Run center'),
        ('overview','Results overview'),('evidence','Evidence explorer'),('alternatives','Alternatives'),
@@ -16,8 +17,9 @@ PAGES=[('home','Projects'),('data','Data workspace'),('setup','Analysis setup'),
 class MainWindow(QMainWindow):
     pageChanged=Signal(str)
 
-    def __init__(self):
+    def __init__(self,prefs=None):
         super().__init__()
+        self.prefs=prefs or Preferences();self.prefs.apply()
         self.setObjectName('desktopWindow')
         self.setWindowTitle(f'DataParadox Desktop {DESKTOP_VERSION}')
         self.resize(1360,900);self.setMinimumSize(960,640)
@@ -42,8 +44,22 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(root);self.setStatusBar(QStatusBar());self.statusBar().showMessage('Ready · No remote upload')
         self.navigation.currentRowChanged.connect(self._select)
         self.navigation.setCurrentRow(0)
-        self.menuBar().addMenu('File').addAction('Exit',self.close,QKeySequence('Ctrl+Q'))
-        help_menu=self.menuBar().addMenu('Help');help_menu.addAction('About',self.show_about)
+        self.fileMenu=self.menuBar().addMenu('File');self.exitAction=self.fileMenu.addAction('Exit',self.close,QKeySequence('Ctrl+Q'))
+        self.helpMenu=self.menuBar().addMenu('Help');self.aboutAction=self.helpMenu.addAction('About',self.show_about)
+        self.prefs.changed.connect(self.retranslate);self.retranslate()
+
+
+    def retranslate(self):
+        for i,(key,_) in enumerate(PAGES):
+            self.navigation.item(i).setText(self.prefs.text('nav.'+key))
+            title=self.pages[key].findChild(QLabel,'pageTitle')
+            if title:title.setText(self.prefs.text('nav.'+key))
+            note=self.pages[key].findChild(QLabel,'emptyState')
+            if note:note.setText(self.prefs.text('empty'))
+        if not self.project:self.context.setText(self.prefs.text('tagline'))
+        self.fileMenu.setTitle(self.prefs.text('file'));self.helpMenu.setTitle(self.prefs.text('help'))
+        self.exitAction.setText(self.prefs.text('exit'));self.aboutAction.setText(self.prefs.text('about'))
+        self.statusBar().showMessage(self.prefs.text('ready'))
 
     def _select(self,row):
         if row>=0:

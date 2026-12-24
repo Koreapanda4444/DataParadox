@@ -40,7 +40,7 @@ class OverviewPage(Page):
     def render(self):
         if not self.presenter:return
         summary=self.presenter.summary();p=self.prefs
-        self.banner.setText(p.text('local_private')+' · '+summary['profile']+' · '+summary['metric_id'])
+        self.banner.setText(p.text('local_private')+' · '+summary['profile']+' · '+summary['metric_id']+' · '+p.state(self.presenter.artifact.get('status','')))
         self.cards['baseline'].set_content(p.text('baseline'),p.state(summary['claim_status']),
             f"{display_number(summary['baseline_effect'])} {summary['unit']} · {exact_text(summary['baseline_effect_exact'])}"+ (f" · m={summary['threshold']} · {summary['relation']}" if summary['threshold'] is not None else ''))
         self.cards['math_status'].set_content(p.text('math_status'),'\n'.join(p.state(state) for state in summary['math_statuses']))

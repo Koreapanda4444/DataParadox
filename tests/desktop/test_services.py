@@ -17,3 +17,18 @@ def test_adapter_uses_core_exact_results_and_typed_events():
     assert [item[0] for item in events][0]=='loading' and events[-1][0]=='validating'
     assert all('source_path' not in counts for _,counts in events)
     with pytest.raises(ValueError):JobEvent(job_id='x',sequence=0,event='progress')
+
+
+def test_specialized_replay_uses_original_parsing_and_source_changes_block(tmp_path):
+    from dataparadox.desktop.exports import export_result
+    p=tmp_path/'semi.csv';p.write_text('entity;value\na;1\nb;2\n')
+    metadata=inspect_input(p,{'separator':';'});ref={k:metadata[k] for k in ('source_path','input_fingerprint','parse_options')}
+    service=DesktopService()
+    configs={'ranking':{'baseline':{'a':1,'b':2},'scenarios':{'review':{'a':2,'b':1}},'post_hoc':True},'multiple_testing':{'tests':[{'test_id':'one','pvalue':.01}],'declared_ids':['one'],'method':'holm','predeclared':True}}
+    for mode,config in configs.items():
+        artifact=service.analyze({'source':ref,'mode':mode,'config':config})
+        assert service.reproduce_result(artifact,ref)['reproduction_status']=='matched'
+        export_result(artifact,tmp_path/(mode+'.html'))
+        assert artifact['causal_status']=='not_established'
+    p.write_text('entity;value\na;99\n')
+    assert service.reproduce_result(artifact,ref)['reproduction_status']=='blocked'

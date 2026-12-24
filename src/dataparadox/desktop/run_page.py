@@ -18,7 +18,7 @@ class RunPage(Page):
         self.timeEnabled=QCheckBox();self.timeEnabled.setChecked(True);r=QHBoxLayout();r.addWidget(self.timeEnabled);r.addWidget(self.seconds);form.addRow(self.label('time_budget'),r)
         self.categories=QSpinBox();self.categories.setRange(2,10000);self.categories.setValue(8);form.addRow(self.label('category_limit'),self.categories)
         self.memory=QSpinBox();self.memory.setRange(1,1024*1024);self.memory.setValue(512);self.memoryEnabled=QCheckBox();r=QHBoxLayout();r.addWidget(self.memoryEnabled);r.addWidget(self.memory);form.addRow(self.label('memory_budget'),r)
-        self.layout.addWidget(budget);self.mode.currentIndexChanged.connect(self.mode_changed);self.mode_changed()
+        self.layout.addWidget(budget);self.layout.addWidget(self.label('preflight_notice'));self.mode.currentIndexChanged.connect(self.mode_changed);self.mode_changed()
         self.bar=QProgressBar();self.bar.setRange(0,1);self.bar.setValue(0);self.layout.addWidget(self.bar)
         self.notice=self.label('progress_unknown');self.layout.addWidget(self.notice)
         actions=QHBoxLayout();self.startButton=self.button('start',lambda:window.start_analysis(),True)

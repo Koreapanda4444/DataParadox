@@ -33,7 +33,7 @@ def main(argv=None):
         progress({'inspect':'loading','preview':'loading','analyze':'loading','reproduce':'reproducing','export':'exporting',
                   'project_open':'project','project_create':'project'}.get(request.action,'validating'))
         result=DesktopService().execute(request,cancelled=cancel_file.exists,progress=progress)
-        partial=result.result_type=='artifact' and bool(result.payload.get('manifest',{}).get('partial_search'))
+        partial=result.result_type=='artifact' and (bool(result.payload.get('manifest',{}).get('partial_search')) or any(a.get('manifest',{}).get('partial_search') for a in result.payload.get('analyses',[])))
         if cancel_file.exists() and not partial:
             emit('cancelled','cancelling',status='cancelled');return 2
         if partial:result=result.model_copy(update={'status':'partial'})

@@ -20,12 +20,14 @@ def test_gui_only_sample_audit_thresholds_and_scan_use_actual_worker(qtbot,tmp_p
     setup.claimEditor.threshold.setText('0.10');old=w.artifact['run']['run_id'];w.start_analysis()
     qtbot.waitUntil(lambda:not w.jobs.busy and w.artifact['run']['run_id']!=old,timeout=45000)
     assert w.artifact['manifest']['witness_item_count']==0 and len(w.artifact['near_miss']['items'])==2
-    w.pages['run'].mode.setCurrentIndex(w.pages['run'].mode.findData('scan'));w.artifact=None;w.start_analysis()
+    w.pages['run'].mode.setCurrentIndex(w.pages['run'].mode.findData('scan'));w.pages['run'].limit.setValue(0);w.artifact=None;w.start_analysis()
     qtbot.waitUntil(lambda:w.artifact is not None and not w.jobs.busy,timeout=45000)
     assert w.artifact['artifact_profile']=='scan' and w.artifact['claim_registration_status']=='not_registered_exploratory_scan'
+    assert w.project.run(w.displayed_run_id)['status']=='partial'
+    assert w.artifact['analyses'][0]['manifest']['budget_not_evaluated_count']>0
 
 
-def test_history_reopens_and_recalculates_without_changing_canonical_result(qtbot,tmp_path):
+def test_history_reopens_and_recalculates_without_changing_canonical_result(qtbot,tmp_path,monkeypatch):
     w=make_window(qtbot,tmp_path);w.pages['setup'].metricEditor.confirm.setChecked(True);w.start_analysis()
     qtbot.waitUntil(lambda:w.artifact is not None and not w.jobs.busy,timeout=45000)
     identifier=w.displayed_run_id;fingerprint=w.project.run(identifier)['artifact_fingerprint'];w.close()
@@ -40,3 +42,13 @@ def test_history_reopens_and_recalculates_without_changing_canonical_result(qtbo
     assert reopened.project.run(identifier)['reproduction_status']=='matched'
     assert reopened.project.run(identifier)['artifact_fingerprint']==fingerprint
     assert reopened.pages['setup'].metricEditor.confirm.isChecked()
+
+    from PySide6.QtWidgets import QFileDialog,QMessageBox
+    monkeypatch.setattr(QMessageBox,'warning',lambda *a,**kw:QMessageBox.StandardButton.Yes)
+    for suffix in ('html','json','md','zip'):
+        target=tmp_path/('한글 report.'+suffix)
+        monkeypatch.setattr(QFileDialog,'getSaveFileName',lambda *a,_path=target,**kw:(str(_path),''))
+        qtbot.mouseClick(history.exportButton,Qt.MouseButton.LeftButton)
+        qtbot.waitUntil(lambda:not reopened.jobs.busy,timeout=45000)
+        assert target.is_file()
+    assert len(reopened.project.exports(identifier))==4

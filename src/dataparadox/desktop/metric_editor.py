@@ -43,7 +43,13 @@ class MetricEditor(Page):
         actions.addWidget(self.button('import_config',self.import_dialog));actions.addWidget(self.button('export_config',self.export_dialog));self.layout.addLayout(actions)
         self.kind.currentIndexChanged.connect(self.update_fields);self.grain.currentIndexChanged.connect(self.update_fields)
         self.compare.currentTextChanged.connect(self.update_levels);self.fields['target'].currentTextChanged.connect(self.update_labels)
+        for widget in [self.metricId,self.unit,self.levelA,self.levelB,self.missing,self.independence,self.absolute,self.relative,*self.fields.values()]:
+            signal=widget.textChanged if isinstance(widget,QLineEdit) else widget.toggled if isinstance(widget,QCheckBox) else widget.currentTextChanged
+            signal.connect(self.meaning_changed)
         self.update_fields()
+
+    def meaning_changed(self,*_):
+        if not self.loading:self.confirm.setChecked(False)
 
     def update_fields(self):
         active=KIND_FIELDS[(self.kind.currentData(),self.grain.currentData()=='aggregated')]+OPTIONAL_FIELDS

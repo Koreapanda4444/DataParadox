@@ -61,7 +61,9 @@ class MainWindow(QMainWindow):
         from .jobs import JobManager
         self.replace_page('run',RunPage(self))
         from .overview import OverviewPage
-        self.replace_page('overview',OverviewPage(self));self.jobs=JobManager(self)
+        self.replace_page('overview',OverviewPage(self))
+        from .evidence_page import EvidencePage
+        self.replace_page('evidence',EvidencePage(self));self.jobs=JobManager(self)
         self.jobs.progress.connect(self.pages['run'].on_progress);self.jobs.busyChanged.connect(self.pages['run'].on_busy)
         self.jobs.completed.connect(self._job_completed);self.jobs.failed.connect(self._job_failed)
         self.fileMenu.insertAction(self.exitAction,self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N')))

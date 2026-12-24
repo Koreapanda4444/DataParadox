@@ -55,3 +55,7 @@ D05/06/09~12·D04 영향·D07 순위·D08 검정의 native 전용 폼/시나리�
 C16: 검증 정본의 baseline/수학 D01/Claim-flip/검증/Coverage/인과를 독립 카드와 단위별 카운터로 표시.
 scan은 지표별 선택·사전 Claim 해당 없음, 전용 분석은 초기 audit 판정을 상속하지 않는다. 정확 유리수와 표시값을 구분.
 검증: strict+Witness0+전공간 유효 Claim 미역전+not_validated의 동시 표시·정확43/240·m.1 보존 통과.
+
+C17: 가상화 Finding 목록·같은 현상의 Evidence 링크·다른 모집단 related link·후보 선택·조건부 수치/지원량/정확값·within/composition 차트·세 프레임 inspector 연결.
+전용 프로파일도 구조화 상세 트리로 접근 가능. 희소 상세/원래 라벨은 로컬 민감정보 표시 확인 후만 연다.
+검증: 차트의 -0.05·두 범주·3프레임·앵커/근거 참조와 기본 희소 비노출 통과.

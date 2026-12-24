@@ -11,7 +11,7 @@ from . import ARTIFACT_VERSION, __version__
 from .aggregate import aggregate, comparison, metric_population, baseline_claim_status
 from .contracts import MetricSpec, ClaimSpec, ScanPolicy, ClaimRegistration
 from .data import DatasetHandle, load_dataset, ROW_ID
-from .detectors import evaluate_d01, analysis_anchor, d01_evidence, d02_evidence
+from .detectors import evaluate_d01, analysis_anchor, d01_evidence, d02_evidence, d03_evidence
 from .eligibility import metric_gate
 from .identity import claim_fingerprint, fingerprint
 from .manifest import SearchLedger
@@ -103,6 +103,8 @@ def _evaluate_candidate(dataset, registered, metric, claim, policy, candidate, b
         if e: evidence.append(e)
         heterogeneity=d02_evidence(candidate['candidate_id'],anchor,result)
         if heterogeneity:evidence.append(heterogeneity)
+        denominator=d03_evidence(candidate['candidate_id'],anchor,result,policy.standardization_reference_weights)
+        if denominator:evidence.append(denominator)
     if valid:
         for contrast in contrasts:
             w=_witness(candidate,claim,contrast['delta'],contrast['a'],contrast['b'],rd,contrast['cost'],contrast['category'],population_change=population_change)
@@ -127,7 +129,7 @@ def _findings(evidence,candidates,run_id):
     for e in evidence:
         p=e['phenomenon_id']
         f=by_anchor.setdefault(p,{'finding_id':fingerprint({'run':run_id,'anchor':p}),'phenomenon_id':p,
-                                 'candidate_ids':[],'finding_class':'heterogeneity' if e['detector_id']=='D02' else 'observed_reversal','subtype':e['subtype'],
+                                 'candidate_ids':[],'finding_class':('heterogeneity' if e['detector_id']=='D02' else 'sensitive_conclusion' if e['detector_id']=='D03' else 'observed_reversal'),'subtype':e['subtype'],
                                  'math_reversal_status':records[e['candidate_id']]['math_reversal_status'],
                                  'claim_flip_observed':False,'observation_status':'observed_exact','validation_status':'not_validated',
                                  'inference_scope':'descriptive_only','causal_status':'not_established',

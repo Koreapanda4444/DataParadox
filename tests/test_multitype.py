@@ -21,3 +21,24 @@ def test_d02_effect_variation_without_simpson(tmp_path):
     assert r['candidates'][0]['math_reversal_status']=='no_reversal'
     assert len(r['findings'])==1 and r['findings'][0]['finding_class']=='heterogeneity'
     assert r['evidence'][0]['detector_id']=='D02' and not r['witnesses']
+
+
+def test_d03_pooled_vs_uniform_and_declared_standardization(tmp_path):
+    from test_d01 import simpson
+    from dataparadox.contracts import ScanPolicy
+    p=tmp_path/'rates.csv'
+    p.write_text('group,s,x,n\nA,e,45,50\nA,h,12,30\nB,e,19,20\nB,h,45,100\n')
+    r=audit(p,metric(),claim(),ScanPolicy(standardization_reference_weights={'e':'0.5','h':'0.5'}))
+    e=next(e for e in r['evidence'] if e['detector_id']=='D03')
+    assert e['estimand_comparison']['standardized']['effect_exact']=={'numerator':-1,'denominator':20}
+    assert len(r['findings'])==1
+    validate_artifact(r)
+
+
+def test_count_rate_uses_exposure_and_can_exceed_one(tmp_path):
+    p=tmp_path/'exposure.csv';p.write_text('group,s,x,n\nA,e,100,1.5\nA,h,20,1\nB,e,30,1\nB,h,10,2\n')
+    m=metric(kind='count_rate',event_count='x',exposure_sum='n',exposure_unit='person-hour',observation_period='same_shift')
+    r=audit(p,m,claim())
+    assert r['baseline_metrics']['A']['value']==48
+    assert r['candidates'][0]['math_reversal_status']=='not_applicable_metric_kind'
+    assert all(e['detector_id']!='D01' for e in r['evidence'])

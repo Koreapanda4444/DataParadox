@@ -81,7 +81,7 @@ def validate_artifact(artifact,*,base_dir=None):
         if c['resolution_status']=='not_resolved':_require(c['resolved_analysis_fingerprint'] is None,'fabricated_resolved_frame')
         if eids:_require(c['phenomenon_id'] in anchors,'missing_finding_anchor')
         result=c.get('result',{})
-        if c['transform_family']=='stratify' and result.get('subgroup_effects'):
+        if c['transform_family']=='stratify' and result.get('subgroup_effects') and artifact['metric_spec']['kind']=='binomial_rate':
             delta=fraction(result['baseline_effect_exact'])
             directions=[sign(fraction(g['effect_exact'])) for g in result['subgroup_effects']]
             count=sum(s==-sign(delta) and sign(delta)!=0 for s in directions)

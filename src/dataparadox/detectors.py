@@ -43,6 +43,7 @@ def evaluate_d01(reference, metric, split, policy=None):
     reversed_groups = sum(sign(Fraction(g["effect_exact"]["numerator"],g["effect_exact"]["denominator"])) == -sign(delta)
                           and sign(delta)!=0 for g in subgroups)
     subtype = "strict_simpson_reversal" if reversed_groups==len(subgroups) else ("partial_reversal" if reversed_groups else "no_reversal")
+    if metric.kind != "binomial_rate":subtype="not_applicable_metric_kind"
     return {"math_reversal_status":subtype,"baseline_effect":float(delta),"baseline_effect_exact":exact(delta),
             "baseline_metrics":{"A":a.output(),"B":b.output()},"subgroup_effects":subgroups,
             "contribution":{"within":float(within),"composition":float(composition),
@@ -56,7 +57,7 @@ def evaluate_d01(reference, metric, split, policy=None):
 
 def d01_evidence(candidate_id,phenomenon_id,result):
     subtype=result["math_reversal_status"]
-    if subtype=="no_reversal": return None
+    if subtype not in ("strict_simpson_reversal","partial_reversal"): return None
     return {"evidence_id":fingerprint({"anchor":phenomenon_id,"detector":"D01","version":"1.7","subtype":subtype,"candidate":candidate_id}),
             "phenomenon_id":phenomenon_id,"candidate_id":candidate_id,"detector_id":"D01", "detector_version":"1.7",
             "subtype":subtype,"witness_ids":[],"observation_status":"observed_exact", "validation_status":"not_validated",
@@ -77,3 +78,35 @@ def d02_evidence(candidate_id,phenomenon_id,result):
             'inference_scope':'descriptive_only','causal_status':'not_established',
             'effect_range':{'minimum':float(low),'maximum':float(high),'minimum_exact':exact(low),'maximum_exact':exact(high)},
             'interpretation_warnings':['Effect variation is not proof of statistically significant heterogeneity.']}
+
+
+def compare_d03_estimands(result, reference_weights=None):
+    groups=result['subgroup_effects']
+    if not groups:raise NumericError('standardization_requires_common_strata')
+    pooled={g:Fraction(result['baseline_metrics'][g]['value_exact']['numerator'],result['baseline_metrics'][g]['value_exact']['denominator']) for g in ('A','B')}
+    uniform={g:sum((Fraction(row[g]['value_exact']['numerator'],row[g]['value_exact']['denominator']) for row in groups),Fraction(0))/len(groups) for g in ('A','B')}
+    output={'pooled':{g:float(v) for g,v in pooled.items()},'unweighted_stratum_mean':{g:float(v) for g,v in uniform.items()},
+            'pooled_delta_exact':exact(pooled['A']-pooled['B']),'unweighted_delta_exact':exact(uniform['A']-uniform['B']),
+            'estimand_changed':True,'causal_status':'not_established','standardized':None}
+    if reference_weights is not None:
+        from .numeric import rational
+        weights={str(k):rational(v) for k,v in reference_weights.items()}
+        if set(weights)!={row['stratum_key'] for row in groups} or any(v<0 for v in weights.values()) or sum(weights.values())!=1:
+            raise NumericError('reference_weights_require_exact_nonnegative_common_distribution')
+        values={g:sum((weights[row['stratum_key']]*Fraction(row[g]['value_exact']['numerator'],row[g]['value_exact']['denominator']) for row in groups),Fraction(0)) for g in ('A','B')}
+        output['standardized']={'values':{g:float(v) for g,v in values.items()},'effect_exact':exact(values['A']-values['B']),
+                                'reference_weights':reference_weights,'interpretation':'Declared technical sensitivity distribution; not a unique true rate.'}
+    return output
+
+
+def d03_evidence(candidate_id,phenomenon_id,result,weights=None):
+    comparison=compare_d03_estimands(result,weights)
+    result['estimand_comparison']=comparison
+    pooled=Fraction(**comparison['pooled_delta_exact'])
+    alternatives=[Fraction(**comparison['unweighted_delta_exact'])]
+    if comparison['standardized']:alternatives.append(Fraction(**comparison['standardized']['effect_exact']))
+    if not any(sign(v)!=sign(pooled) for v in alternatives):return None
+    return {'evidence_id':fingerprint({'anchor':phenomenon_id,'detector':'D03','version':'1.7','candidate':candidate_id,'weights':weights}),
+            'phenomenon_id':phenomenon_id,'candidate_id':candidate_id,'detector_id':'D03','detector_version':'1.7',
+            'subtype':'estimand_changed','witness_ids':[],'validation_status':'not_validated','observation_status':'observed_exact',
+            'causal_status':'not_established','estimand_comparison':comparison}

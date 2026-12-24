@@ -155,6 +155,7 @@ class ScanPolicy(Contract):
     min_denominator_for_computation: int = Field(default=1, ge=1)
     subgroup_warning_denominator_below: int = Field(default=30, ge=1)
     top_k_per_family: int = Field(default=3, ge=1)
+    standardization_reference_weights: dict[str, str] | None = None
     random_seed: int = 0
     cache_max_bytes: int = Field(default=32 * 1024 * 1024, ge=0)
     policy_version: Literal["1.7"] = "1.7"

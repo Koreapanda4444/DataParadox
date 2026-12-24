@@ -34,9 +34,17 @@ class MetricValue(Contract):
 
 
 def _pair(row, metric):
-    if metric.kind != "binomial_rate":
+    if metric.kind == "count_rate":
+        count_name = metric.event_count if metric.grain == "aggregated" else metric.count_column
+        exposure_name = metric.exposure_sum if metric.grain == "aggregated" else metric.exposure
+        if row[count_name] is None or row[exposure_name] is None:
+            return None, "missing_metric_pair"
+        x,n = integer(row[count_name]),rational(row[exposure_name])
+        if x < 0 or n < 0 or (n == 0 and x > 0):raise NumericError("invalid_count_exposure")
+        if n == 0:return None,"zero_zero_uninformative_row"
+    elif metric.kind != "binomial_rate":
         raise NumericError("metric_kind_kernel_not_implemented")
-    if metric.grain == "aggregated":
+    elif metric.grain == "aggregated":
         raw_x, raw_n = row[metric.numerator], row[metric.denominator]
         if raw_x is None or raw_n is None:
             return None, "missing_metric_pair"

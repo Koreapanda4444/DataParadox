@@ -11,6 +11,9 @@ class SetupPage(Page):
         self.claimEditor=ClaimEditor(window,self.metricEditor);self.tabs.addTab(self.claimEditor,self.prefs.text('claim'))
         from .advanced_editor import AdvancedEditor
         self.advancedEditor=AdvancedEditor(window);self.tabs.addTab(self.advancedEditor,self.prefs.text('advanced'));self.layout.addWidget(self.tabs,1)
+    def clear_input(self):
+        self.metricEditor.clear_input();self.claimEditor.clear_input();self.advancedEditor.clear_input()
+
     def set_dataset(self,metadata):self.metricEditor.set_dataset(metadata);self.claimEditor.set_dataset(metadata);self.advancedEditor.set_dataset(metadata)
     def retranslate(self):
         super().retranslate()

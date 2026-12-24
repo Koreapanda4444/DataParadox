@@ -106,7 +106,7 @@ class MainWindow(QMainWindow):
             payload=AnalysisPayload(source=source,mode=mode,metric=metric,claim=claim,policy=run.policy(),config=config)
             if metric:self.project.save_configuration('metric',metric.model_dump(),confirmed=True)
             if claim:self.project.save_configuration('claim',claim.model_dump(),confirmed=True)
-            self.project.save_configuration('policy',payload.policy.model_dump(),confirmed=True);self.project.save_configuration('mode',mode,confirmed=True)
+            self.project.save_configuration('policy',payload.policy.model_dump(),confirmed=True);self.project.save_configuration('mode',mode,confirmed=True);self.project.set('scan_auto_safe',mode=='scan' and run.autoSafe.isChecked())
             if mode not in ('audit','scan'):self.project.save_configuration('advanced',{'mode':mode,'configuration':config},confirmed=True)
             self.active_run_id=self.project.begin_run(mode,self.dataset['input_fingerprint'],fingerprint(payload.model_dump()))
             self.jobs.start('analyze',payload.model_dump(),project_path=str(self.project.path),run_id=self.active_run_id)
@@ -196,6 +196,7 @@ class MainWindow(QMainWindow):
         policy,_=self.project.configuration('policy');mode,_=self.project.configuration('mode');advanced,_=self.project.configuration('advanced')
         run=self.pages['run']
         if policy:run.load_policy(policy)
+        run.autoSafe.setChecked(bool(self.project.get('scan_auto_safe',False)))
         if mode:run.mode.setCurrentIndex(run.mode.findData(mode))
         if advanced:self.pages['setup'].advancedEditor.load_definition(advanced['mode'],advanced['configuration'])
 
@@ -235,7 +236,10 @@ class MainWindow(QMainWindow):
         self.project_lock=lock;self.project=project;self.dataset=None;self.artifact=None;self.presenter=None;self.displayed_run_id=None
         if self.sourceWatcher.files():self.sourceWatcher.removePaths(self.sourceWatcher.files())
         self.clear_result_views()
-        self.pages['history'].refresh();self.pages['data'].previewModel.replace([],[])
+        self.pages['history'].refresh();self.pages['data'].clear_input()
+        from dataparadox.contracts import ScanPolicy
+        self.pages['setup'].clear_input();self.pages['run'].mode.setCurrentIndex(0);self.pages['run'].autoSafe.setChecked(False);self.pages['run'].load_policy(ScanPolicy.model_validate(self.settings.budget()).model_dump());self.pages['run'].mode_changed()
+        run=self.pages['run'];run.events=[];run.eventModel.replace(run.eventModel.headers,[]);run.bar.setRange(0,1);run.bar.setValue(0);run.state.setText(self.prefs.text('ready'));self.pages['history'].result.clear();self.last_error=None
         holdout=project.get('last_holdout_result')
         if holdout:self.pages['coverage'].accept_holdout(holdout|{'ledger_integrity_status':'not_rechecked_since_open'})
         self.settings.remember(project.path);self.context.setText(project.get('name'))
@@ -246,11 +250,11 @@ class MainWindow(QMainWindow):
         # Keep native Views/Scenes alive across project switches; clear only their data.
         overview=self.pages['overview'];overview.presenter=None;overview.analysisChoice.clear();overview.countModel.replace([],[]);overview.banner.setText(self.prefs.text('no_result'))
         for card in overview.cards.values():card.set_content('','—')
-        evidence=self.pages['evidence'];evidence.presenter=None;evidence.current_candidate=None;evidence.chart_rows=[];evidence.findingModel.replace([],[]);evidence.linkTree.clear();evidence.candidateChoice.clear();evidence.detailTree.clear();evidence.rateChart.clear();evidence.contributionChart.clear();evidence.sensitive.setChecked(False);evidence.sensitivity_confirmed=False
+        evidence=self.pages['evidence'];evidence.presenter=None;evidence.current_candidate=None;evidence.chart_rows=[];evidence.findingModel.replace([],[]);evidence.linkTree.clear();evidence.candidateChoice.clear();evidence.detailTree.clear();evidence.clear_charts();evidence.sensitive.setChecked(False);evidence.sensitivity_confirmed=False
         for model in evidence.models.values():model.replace([],[])
         alternatives=self.pages['alternatives'];alternatives.presenter=None;alternatives.minimumModel.replace([],[]);alternatives.status.setText(self.prefs.state('not_evaluated'));alternatives.sensitive.setChecked(False);alternatives.sensitivity_confirmed=False
         for model in alternatives.models.values():model.replace([],[])
-        for plot in alternatives.plots.values():plot.clear()
+        alternatives.render()
         coverage=self.pages['coverage'];coverage.presenter=None;coverage.status.setText(self.prefs.text('no_result'))
         for tree in coverage.trees.values():tree.clear()
         coverage.holdoutDetail.clear();coverage.ledgerModel.replace([],[]);coverage.ledgerPath.clear();coverage.ledgerId.clear();coverage.holdoutStatus.setText(self.prefs.state('not_validated'))

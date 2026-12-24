@@ -63,3 +63,32 @@ def test_coverage_inspector_preserves_incomplete_accounting_and_no_inference_pro
     assert int(values['budget_not_evaluated_count'])>0
     assert values['claim_flip_search_status']=='no_flip_in_evaluated_candidates'
     assert page.holdoutStatus.text()==w.prefs.state('not_validated')
+
+
+def test_sensitive_chart_ticks_and_project_input_state_are_cleared(qtbot,tmp_path):
+    from PySide6.QtCore import QSettings
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    from dataparadox.desktop.inputs import inspect_input
+    from dataparadox.desktop.preview import query_page
+    w=MainWindow(Preferences(QSettings(str(tmp_path/'privacy.ini'),QSettings.Format.IniFormat)));qtbot.addWidget(w)
+    w.request_import=lambda path,options=None,**kw:w.accept_input(inspect_input(path,options))
+    w.request_preview=lambda p:w.pages['data'].apply_page(query_page(p))
+    w.load_sample_project(tmp_path/'old.dpx')
+    result=audit(ROOT/'examples/simpson.csv',load_config(ROOT/'examples/metric.yaml'),load_config(ROOT/'examples/claim_m010.yaml'))
+    w.display_artifact(result);page=w.pages['evidence'];page.sensitivity_confirmed=True;page.sensitive.setChecked(True)
+    assert page.chart_rows and page.rateChart.getAxis('bottom')._tickLevels
+    page.sensitive.setChecked(False)
+    assert not page.chart_rows and page.rateChart.getAxis('bottom')._tickLevels==[]
+    w.settings.set_budget({'max_candidates_executed':17,'time_budget_seconds':2.5})
+    assert w.create_project(tmp_path/'new.dpx','New')
+    assert w.pages['run'].policy().max_candidates_executed==17 and w.pages['run'].policy().time_budget_seconds==2.5
+    assert not w.pages['data'].profileText.toPlainText() and w.pages['data'].profileView.metadata is None
+    assert w.pages['data'].sourceLabel.text()=='—' and not w.pages['setup'].metricEditor.confirm.isChecked()
+    assert w.pages['setup'].claimEditor.filters.filters()==[] and w.pages['evidence'].rateChart.getAxis('bottom')._tickLevels==[]
+
+    for i in range(4):
+        assert w.create_project(tmp_path/f'isolated-{i}.dpx',f'Isolated {i}')
+        qtbot.wait(1)
+        assert w.pages['setup'].metricEditor.definition()['positive_label'] is None
+        assert w.pages['data'].profileView.model.rowCount()==0

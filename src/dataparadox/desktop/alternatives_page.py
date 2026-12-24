@@ -37,7 +37,7 @@ class AlternativesPage(Page):
 
     def render(self):
         for model in self.models.values():model.replace([],[])
-        for plot in self.plots.values():plot.clear()
+        for plot in self.plots.values():plot.clear();plot.setRange(xRange=(0,1),yRange=(0,1),padding=0);plot.enableAutoRange()
         if not self.presenter:return
         artifact=self.presenter.artifact
         if not self.presenter.is_audit:

@@ -17,6 +17,9 @@ class ProfileView(QWidget):
         self.capabilities=QTableView();configure_table(self.capabilities);self.capabilityModel=ReadOnlyTableModel();self.capabilityModel.setParent(self.capabilities);self.capabilities.setModel(self.capabilityModel);layout.addWidget(self.capabilities,1)
         self.column.currentTextChanged.connect(self.show_distribution);prefs.changed.connect(self.retranslate)
 
+    def clear_input(self):
+        self.metadata=None;self.summary.setText('—');self.model.replace([],[]);self.capabilityModel.replace([],[]);self.column.clear();self.show_distribution('')
+
     def apply_metadata(self,metadata):
         self.metadata=metadata;self.retranslate()
         self.column.clear();self.column.addItems(metadata['columns'])
@@ -31,7 +34,7 @@ class ProfileView(QWidget):
                 [[c[k] for k in ('column','physical_type','technical_type','null_count','unique_nonnull')] for c in profile['columns']])
 
     def show_distribution(self,column):
-        self.chart.clear()
+        self.chart.clear();self.chart.getAxis('bottom').setTicks([]);self.chart.setRange(xRange=(0,1),yRange=(0,1),padding=0);self.chart.enableAutoRange()
         if not self.metadata:return
         data=self.metadata['distributions'].get(column,{}).get('items',[])
         if data:

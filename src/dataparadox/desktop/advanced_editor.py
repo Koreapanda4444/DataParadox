@@ -12,7 +12,7 @@ MODES=['audit','scan','time_windows','aggregation','trend','missingness','small_
 
 class AdvancedEditor(Page):
     def __init__(self,window):
-        super().__init__(window);self.metadata=None;self.mode='time_windows';self.controls={};self.panels={};self.scenario_filters={}
+        super().__init__(window);self.metadata=None;self.mode='time_windows';self.controls={};self.controlDefaults={};self.panels={};self.scenario_filters={}
         scroll=QScrollArea();scroll.setWidgetResizable(True);body=QWidget();self.body=QVBoxLayout(body)
         self.timePanel,self.timeForm=self.panel('time_windows','windows')
         for key,kind,default in [('time_column','column',''),('input_timezone','text','Asia/Seoul'),('baseline_start','text','2026-01-01'),('baseline_end_exclusive','text','2027-01-01'),('minimum_window_days','number',1),('minimum_support','text','1')]:self.add(self.timeForm,'time',key,kind,default)
@@ -54,12 +54,12 @@ class AdvancedEditor(Page):
         elif kind=='integer':widget=QSpinBox();widget.setRange(1,1_000_000);widget.setValue(int(default))
         elif kind=='number':widget=QDoubleSpinBox();widget.setRange(0,1_000_000);widget.setDecimals(6);widget.setValue(float(default))
         else:widget=QLineEdit(str(default))
-        widget.setAccessibleName(self.prefs.text(key));self.controls[(group,key)]=(widget,kind);form.addRow(self.label(key),widget)
+        widget.setAccessibleName(self.prefs.text(key));self.controls[(group,key)]=(widget,kind);self.controlDefaults[(group,key)]=default;form.addRow(self.label(key),widget)
         return widget
 
     @staticmethod
     def grid(headers,rows):
-        table=QTableWidget(0,len(headers));table.setHorizontalHeaderLabels(headers);table.setMinimumHeight(120);table.setMaximumHeight(210)
+        table=QTableWidget(0,len(headers));table.setProperty('initial_headers',headers);table.setProperty('initial_rows',rows);table.setHorizontalHeaderLabels(headers);table.setMinimumHeight(120);table.setMaximumHeight(210)
         for values in rows:
             row=table.rowCount();table.insertRow(row)
             for column,value in enumerate(values):table.setItem(row,column,QTableWidgetItem(str(value)))
@@ -77,6 +77,23 @@ class AdvancedEditor(Page):
         for key,panel in self.panels.items():panel.setVisible(key==mode or (key=='time_windows' and mode=='aggregation'))
         self.windows.setVisible(mode=='time_windows');self.windowActions.setVisible(mode=='time_windows');self.frequency.setVisible(mode=='aggregation')
         self.note.setText(self.prefs.state('not_validated')+' · '+self.prefs.state('not_established'))
+
+    def clear_input(self):
+        self.metadata=None;self.scenario_filters={};self.frequency.setText('day,week,month')
+        for field,(widget,kind) in self.controls.items():
+            default=self.controlDefaults[field]
+            if kind=='column':widget.clear();widget.addItem('—',None)
+            elif kind=='choice':widget.setCurrentIndex(0)
+            elif kind=='boolean':widget.setChecked(default)
+            elif kind in ('integer','number'):widget.setValue(default)
+            else:widget.setText(str(default))
+        for table in (self.windows,self.missingGrid,self.rankGrid,self.testGrid):
+            headers=table.property('initial_headers');rows=table.property('initial_rows');table.setRowCount(0);table.setColumnCount(len(headers));table.setHorizontalHeaderLabels(headers)
+            for values in rows:
+                row=table.rowCount();table.insertRow(row)
+                for column,value in enumerate(values):table.setItem(row,column,QTableWidgetItem(str(value)))
+        for editor in (self.baselineFilters,self.temporalFilters):editor.set_columns([]);editor.load_filters([])
+        self.set_mode('audit')
 
     def set_dataset(self,metadata):
         self.metadata=metadata

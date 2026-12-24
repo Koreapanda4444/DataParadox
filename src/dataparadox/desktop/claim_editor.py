@@ -24,8 +24,12 @@ class ClaimEditor(Page):
         self.bindings.extend([(self.stratify,'stratify','setText'),(self.exclude,'exclude_whole_stratum','setText')]);controls.addWidget(self.stratify);controls.addWidget(self.exclude);self.layout.addLayout(controls)
         self.layout.addWidget(self.label('splits'));self.splits=QListWidget();self.splits.setMaximumHeight(140);self.layout.addWidget(self.splits)
         self.layout.addWidget(self.label('baseline_filters'));self.filters=FilterEditor(self.prefs);self.layout.addWidget(self.filters,1)
-        self.note=QLabel(self.prefs.text('configuration_valid'));self.note.setWordWrap(True);self.layout.addWidget(self.note)
+        self.note=QLabel(self.prefs.state('needs_confirmation'));self.note.setWordWrap(True);self.layout.addWidget(self.note)
         actions=QHBoxLayout();actions.addWidget(self.button('validate',self.validate_and_save,True));actions.addWidget(self.button('import_config',self.import_dialog));actions.addWidget(self.button('export_config',self.export_dialog));self.layout.addLayout(actions)
+
+    def clear_input(self):
+        self.metadata=None;self.claimId.setText('claim_1');self.threshold.setText('0');self.relation.setCurrentIndex(0);self.profile.setCurrentIndex(1);self.missing.setCurrentIndex(0);self.holdout.setCurrentIndex(0)
+        self.stratify.setChecked(True);self.exclude.setChecked(False);self.splits.clear();self.filters.set_columns([]);self.filters.load_filters([]);self.note.setText(self.prefs.state('needs_confirmation'))
 
     def set_dataset(self,metadata):
         self.metadata=metadata;selected={self.splits.item(i).text() for i in range(self.splits.count()) if self.splits.item(i).checkState()==Qt.CheckState.Checked}

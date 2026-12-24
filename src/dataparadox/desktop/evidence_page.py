@@ -60,8 +60,13 @@ class EvidencePage(Page):
         for related in finding.get('related_phenomenon_ids',[]):QTreeWidgetItem(root,[related['phenomenon_id'],related['reason']])
         self.fill_candidates([c for c in self.presenter.candidates() if c['candidate_id'] in finding['candidate_ids']])
 
+    def clear_charts(self):
+        self.chart_rows=[]
+        for chart in (self.rateChart,self.contributionChart):
+            chart.clear();chart.setLabel('left','');chart.getAxis('bottom').setTicks([]);chart.setRange(xRange=(0,1),yRange=(0,1),padding=0);chart.enableAutoRange()
+
     def render_candidate(self):
-        self.rateChart.clear();self.contributionChart.clear();self.chart_rows=[]
+        self.clear_charts()
         for model in self.models.values():model.replace([],[])
         if not self.presenter:return
         identifier=self.candidateChoice.currentData();candidate=next((c for c in self.presenter.candidates() if c['candidate_id']==identifier),None)

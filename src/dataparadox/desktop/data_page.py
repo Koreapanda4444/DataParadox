@@ -39,6 +39,11 @@ class DataPage(Page):
         self.nextButton=self.button('nav.setup',lambda:window.navigate('setup'));self.layout.addWidget(self.nextButton)
 
 
+    def clear_input(self):
+        self.sourceLabel.setText('—');self.connectionLabel.setText(self.prefs.text('missing'));self.profileText.clear();self.profileView.clear_input();self.previewModel.replace([],[])
+        self.lastPage=None;self.previewOffset=0;self.previewColumnOffset=0;self.pageLabel.setText('—');self.filterValue.clear();self.sortColumn.clear();self.filterColumn.clear()
+        self.copyCheck.setChecked(False);self.separator.setText(',');self.nulls.setText('NA,NULL,null');self.nextButton.setEnabled(False)
+
     def load_page(self,offset=None):
         if not self.window.dataset:return
         metadata=self.window.dataset
@@ -77,7 +82,7 @@ class DataPage(Page):
         if path:self.window.request_import(path,source['parse_options'],expected_fingerprint=source['input_fingerprint'])
 
     def show_input(self,metadata):
-        self.sourceLabel.setText(metadata['source_path']);self.connectionLabel.setText(self.prefs.text('connected'))
+        self.nextButton.setEnabled(True);self.sourceLabel.setText(metadata['source_path']);self.connectionLabel.setText(self.prefs.text('connected'))
         self.profileText.setPlainText(json.dumps(metadata['profile'],ensure_ascii=False,indent=2));self.profileView.apply_metadata(metadata)
         self.sortColumn.clear();self.sortColumn.addItem('—',None);self.filterColumn.clear();self.filterColumn.addItem('—',None)
         for column in metadata['columns']:self.sortColumn.addItem(column,column);self.filterColumn.addItem(column,column)

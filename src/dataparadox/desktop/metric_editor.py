@@ -56,6 +56,16 @@ class MetricEditor(Page):
         for name,widget in self.fields.items():widget.setVisible(name in active);self.fieldLabels[name].setVisible(name in active)
         if not self.loading:self.confirm.setChecked(False)
 
+    def clear_input(self):
+        self.metadata=None;self.loading=True;self.metricId.setText('metric_1');self.kind.setCurrentIndex(0);self.grain.setCurrentIndex(0)
+        self.compare.clear();self.compare.addItem('—',None);self.levelA.clear();self.levelB.clear();self.unit.setText('proportion')
+        for name,widget in self.fields.items():
+            if isinstance(widget,QLineEdit):widget.clear()
+            elif name in ('positive_label','negative_label'):widget.clear();widget.setEditText('')
+            else:widget.clear();widget.addItem('—',None)
+        self.missing.setCurrentIndex(1);self.absolute.setText('0.000000000001');self.relative.setText('0.000000000001');self.independence.setChecked(False)
+        self.loading=False;self.update_fields();self.confirm.setChecked(False);self.note.setText(self.prefs.state('needs_confirmation'))
+
     def set_dataset(self,metadata):
         self.metadata=metadata;self.loading=True
         for combo in [self.compare,*[w for name,w in self.fields.items() if isinstance(w,QComboBox) and name not in ('positive_label','negative_label')]]:

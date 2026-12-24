@@ -61,3 +61,19 @@ def d01_evidence(candidate_id,phenomenon_id,result):
             "phenomenon_id":phenomenon_id,"candidate_id":candidate_id,"detector_id":"D01", "detector_version":"1.7",
             "subtype":subtype,"witness_ids":[],"observation_status":"observed_exact", "validation_status":"not_validated",
             "causal_status":"not_established","result":result}
+
+
+def d02_evidence(candidate_id,phenomenon_id,result):
+    """Effect variation is descriptive; it is not a heterogeneity significance test."""
+    groups=result.get('subgroup_effects',[])
+    if not groups:return None
+    effects=[Fraction(g['effect_exact']['numerator'],g['effect_exact']['denominator']) for g in groups]
+    low,high=min(effects),max(effects)
+    if low==high:return None
+    subtype='directional_heterogeneity' if low<0<high else 'effect_variation'
+    return {'evidence_id':fingerprint({'anchor':phenomenon_id,'detector':'D02','version':'1.7','subtype':subtype,'candidate':candidate_id}),
+            'phenomenon_id':phenomenon_id,'candidate_id':candidate_id,'detector_id':'D02','detector_version':'1.7',
+            'subtype':subtype,'witness_ids':[],'observation_status':'observed_exact','validation_status':'not_validated',
+            'inference_scope':'descriptive_only','causal_status':'not_established',
+            'effect_range':{'minimum':float(low),'maximum':float(high),'minimum_exact':exact(low),'maximum_exact':exact(high)},
+            'interpretation_warnings':['Effect variation is not proof of statistically significant heterogeneity.']}

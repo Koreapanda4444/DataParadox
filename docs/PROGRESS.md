@@ -14,3 +14,6 @@ C03: Pydantic kind별 계약·십진 임계값·Claim 등록 분리·버전드 �
 검증: `pytest tests/test_contracts.py -q` 및 기존 CLI 회귀 통과. 아직 물리 프레임을 해석하지 않는다.
 
 C03-fix: 정적 검토에서 지수 표기 임계값의 정규화 누락을 수정. `1e3/0e5/1e-5`를 평문 십진수로 직렬화하며 계약 회귀 15건 통과.
+
+C04: 同一 메모리 바이트 스냅샷을 지문·Polars lazy 파싱에 사용. CSV는 문자열로 손실 없이 읽고 Parquet 실제 타입 보존.
+구조 프로파일/중복/결측/ID 후보와 CLI profile 구현. 큰 정수·무효 CSV·Parquet·읽기 후 변경 감지·원본 불변 테스트 통과.

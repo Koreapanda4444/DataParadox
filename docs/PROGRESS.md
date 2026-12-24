@@ -31,3 +31,6 @@ C07-fix: 비교열 자체를 분할로 쓰는 경우 집계 전에 부적격 종
 
 C08: binomial 행별 검증·유효 모집단/결측 회계·Python 임의정밀도 누적·정확 Fraction 비교·기준 ClaimStatus 구현.
 검증: 10^40 count, 무효/전결측/0/0/실제0 구분·Hypothesis 교차곱 oracle·엄격 임계 경계 통과.
+
+C09: 同一 후보 프레임의 D01 strict/partial/no_reversal·정확 대칭 분해·범주별 기여·현상/근거 ID 구현.
+검증: §8의 43/240=-1/20+11/48·각 범주 -1/20, partial/tie/무역전 및 split 결측 반례 통과. Claim 임계값은 D01 수학 함수에 입력되지 않는다.

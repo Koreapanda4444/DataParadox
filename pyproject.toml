@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dataparadox"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Local statistical conclusion audit and sensitivity engine"
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = ["polars>=1.30,<3", "pydantic>=2.10,<3", "typer>=0.15,<1", "rich>=13,<16", "PyYAML>=6,<7", "jsonschema>=4.23,<5", "scipy>=1.14,<2"]
 

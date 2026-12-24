@@ -1,0 +1,12 @@
+metric_id: admission_rate
+grain: aggregated
+kind: binomial_rate
+numerator: admitted_count
+denominator: applicants_count
+comparison_column: method
+comparison_levels:
+- A
+- B
+unit: proportion
+missing_policy: exclude_with_accounting
+semantics_status: confirmed

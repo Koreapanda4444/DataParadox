@@ -1,0 +1,1146 @@
+{
+  "artifact_schema_version": "1.7",
+  "export_profile": "local_full",
+  "run": {
+    "run_id": "393d0f72-0904-439b-b71b-b79ae47ad844",
+    "engine_version": "0.1.0",
+    "input_fingerprint": "sha256:23557ad4e3e66370408e7f43102404723be708f8020ad1d8c1e1fc7d3269b18c",
+    "schema_fingerprint": "sha256:d52d053cfe36d7f835bfd0ea393fd671853488b4b060b2553dd28a4e2c6afb0c",
+    "config_fingerprint": "sha256:f4bec9500c609deb6fc51d1257c23a7318ad3e04abc1eec2e13066b156521f72",
+    "claim_fingerprint": "sha256:bc8159aa1cff6fc08a4c4583050205646dded8aace94ed62c2261445c7fc3f16",
+    "claim_registration_id": "dc57ebe8-16d2-4ea9-afa0-2bbaab54cc47",
+    "claim_registered_at": "2026-12-24T12:22:49.224045+00:00",
+    "id_canonicalization_version": "1.7",
+    "candidate_canonicalization_version": "1.7",
+    "holdout_usage_ledger_status": "not_used",
+    "execution_environment": {
+      "python": "3.12.16",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "dependencies": {
+        "polars": "2.2.0",
+        "pydantic": "2.13.4",
+        "scipy": "1.17.0",
+        "jsonschema": "4.26.0"
+      }
+    },
+    "random_seed": 0
+  },
+  "metric_spec": {
+    "metric_id": "admission_rate",
+    "grain": "aggregated",
+    "kind": "binomial_rate",
+    "comparison_column": "method",
+    "comparison_levels": [
+      "A",
+      "B"
+    ],
+    "unit": "proportion",
+    "semantics_status": "confirmed",
+    "missing_policy": "exclude_with_accounting",
+    "target": null,
+    "positive_label": null,
+    "negative_label": null,
+    "numerator": "admitted_count",
+    "denominator": "applicants_count",
+    "value_column": null,
+    "value_sum": null,
+    "observation_count": null,
+    "sum_of_squares": null,
+    "count_column": null,
+    "exposure": null,
+    "event_count": null,
+    "exposure_sum": null,
+    "exposure_unit": null,
+    "observation_period": null,
+    "entity_id": null,
+    "cluster_id": null,
+    "time_column": null,
+    "frequency_weight": null,
+    "sample_weight": null,
+    "independence_confirmed": false,
+    "numeric_absolute_tolerance": "0.000000000001",
+    "numeric_relative_tolerance": "0.000000000001"
+  },
+  "claim_spec": {
+    "claim_id": "admission_claim_001",
+    "metric_id": "admission_rate",
+    "comparison_levels": [
+      "A",
+      "B"
+    ],
+    "baseline_population_filters": [],
+    "relation": "A_gt_B",
+    "minimum_effect": "0.1",
+    "allowed_transformations": [
+      "stratify"
+    ],
+    "allowed_split_columns": [
+      "difficulty"
+    ],
+    "missing_split_policy": "defer",
+    "support_policy": "default",
+    "search_profile": "exhaustive_small",
+    "holdout_validation": "exploratory_only"
+  },
+  "claim_status": "baseline_supported_descriptively",
+  "baseline_metrics": {
+    "A": {
+      "value": 0.7125,
+      "value_exact": {
+        "numerator": 57,
+        "denominator": 80
+      },
+      "numerator_exact": {
+        "numerator": 57,
+        "denominator": 1
+      },
+      "denominator_exact": {
+        "numerator": 80,
+        "denominator": 1
+      },
+      "support": 80,
+      "valid_row_count": 2,
+      "valid_numerator_count": 2,
+      "valid_denominator_count": 2
+    },
+    "B": {
+      "value": 0.5333333333333333,
+      "value_exact": {
+        "numerator": 8,
+        "denominator": 15
+      },
+      "numerator_exact": {
+        "numerator": 64,
+        "denominator": 1
+      },
+      "denominator_exact": {
+        "numerator": 120,
+        "denominator": 1
+      },
+      "support": 120,
+      "valid_row_count": 2,
+      "valid_numerator_count": 2,
+      "valid_denominator_count": 2
+    },
+    "effect_delta": 0.17916666666666667,
+    "effect_exact": {
+      "numerator": 43,
+      "denominator": 240
+    }
+  },
+  "registered_baseline_population_fingerprint": "sha256:052a4e703fdeb04c79a433bb542a9397c9144da1e47a2277089aa6eab3614407",
+  "missingness_accounting": {
+    "total_row_count": 4,
+    "valid_row_count": 4,
+    "excluded_row_count": 0,
+    "excluded_reasons": {},
+    "excluded_rows_by_group": {},
+    "excluded_known_support_by_group_exact": {},
+    "excluded_unknown_support_row_count_by_group": {},
+    "null_count": 0
+  },
+  "eligibility": {
+    "status": "eligible",
+    "reason_codes": [],
+    "required_fields": [],
+    "warnings": [
+      "causal_status_not_established",
+      "survivor_population_not_observed",
+      "independence_not_confirmed"
+    ],
+    "calculation_support": "supported",
+    "direction_support": "supported",
+    "inference_support": "not_validated"
+  },
+  "reason_codes": [],
+  "candidate_universe_definition": {
+    "version": "1.7",
+    "input_fingerprint": "sha256:23557ad4e3e66370408e7f43102404723be708f8020ad1d8c1e1fc7d3269b18c",
+    "metric_fingerprint": "sha256:0ffd1a46dc930644ebe7301fa64740f61cc731400c612a290ccaedb81b9b7045",
+    "claim_fingerprint": "sha256:bc8159aa1cff6fc08a4c4583050205646dded8aace94ed62c2261445c7fc3f16",
+    "comparison_levels": [
+      "A",
+      "B"
+    ],
+    "split_columns": [
+      "difficulty"
+    ],
+    "allowed_transformations": {
+      "stratify": {
+        "max_added_split_columns": 1,
+        "require_complete_partition": true
+      }
+    },
+    "registered_baseline_rule_fingerprint": "sha256:2954908c37c551109781d1560ab127f74de7d73eb049995346f6b2419ef37f91",
+    "candidate_reference_rule": "apply_confirmed_split_missing_policy",
+    "transformed_frame_rule": "apply_authorized_transformation_only",
+    "missing_split_policy": "defer",
+    "support_policy": "default",
+    "category_limit_per_split": 8,
+    "candidate_order": "canonical_lexicographic",
+    "candidate_canonicalization_version": "1.7",
+    "eligibility_policy_version": "1.7",
+    "cost_contract_version": "1.7"
+  },
+  "manifest": {
+    "finding_count": 1,
+    "no_finding_count": 0,
+    "ineligible_count": 0,
+    "deferred_count": 0,
+    "budget_not_evaluated_count": 0,
+    "execution_error_count": 0,
+    "candidate_count": 1,
+    "eligible_count": 1,
+    "executed_count": 1,
+    "execution_attempted_count": 1,
+    "evaluation_attempt_total": 1,
+    "finding_object_count": 1,
+    "evidence_count": 2,
+    "witness_item_count": 0,
+    "duplicate_suppressed_count": 0,
+    "candidate_universe_defined": true,
+    "enumeration_complete": true,
+    "universe_size": 1,
+    "candidate_order_fingerprint": "sha256:18a63547c9761568b9895bddf86854669f14208f8d09b5099bad88d8a7bfb284",
+    "search_policy_version": "1.7",
+    "exhaustive_within_declared_space": true,
+    "partial_search": false,
+    "search_status": "completed",
+    "coverage_attestation_status": "complete",
+    "unexplored_frontier": "none",
+    "claim_flip_search_status": "no_flip_within_declared_space"
+  },
+  "candidate_index": {
+    "storage": "embedded",
+    "schema_version": "1.7",
+    "count": 1,
+    "uri": null,
+    "sha256": null
+  },
+  "candidates": [
+    {
+      "candidate_id": "sha256:ac42189ccc7d23e80c0ff9d3066f65ed3dfb5073f0062e13a46b0f95ef653164",
+      "terminal_status": "finding",
+      "transform_family": "stratify",
+      "split_columns": [
+        "difficulty"
+      ],
+      "transform_parameters": {},
+      "planned_frame_rules": {
+        "registered_baseline_rule_fingerprint": "sha256:2954908c37c551109781d1560ab127f74de7d73eb049995346f6b2419ef37f91",
+        "candidate_reference_rule": "apply_confirmed_split_missing_policy",
+        "transformed_frame_rule": "identity_for_stratify",
+        "missing_split_policy": "defer"
+      },
+      "resolution_status": "resolved",
+      "resolved_analysis_fingerprint": "sha256:58dee8cf6b8cc2c8e57f79ca4e48f8fd04ef29795e691a39d1dc719be7f113b5",
+      "candidate_reference_claim_status": "baseline_supported_descriptively",
+      "math_reversal_status": "strict_simpson_reversal",
+      "claim_flip_observed": false,
+      "phenomenon_id": "sha256:00cffaa6261ddc180465f33133a7f5dc37b18d2e87a60b50714ae3bda79a6316",
+      "evidence_ids": [
+        "sha256:faac37eec9608b9f7a2dc15d55a8e9463358bf03b05f3b568e69d5324ddf83a4",
+        "sha256:3cbbe9cc15f73b5fae157c6f6db2dcae04ca63a729c330937208806d07cb7282"
+      ],
+      "witness_ids": [],
+      "reason_codes": [],
+      "gate_status": "eligible",
+      "partition_diagnostics": {
+        "status": "eligible",
+        "eligibility_reason_codes": [],
+        "partition_semantics_status": "explicitly_requested_requires_domain_review",
+        "overlap_status": "single_column_partition",
+        "missing_split_accounting": {
+          "missing_rows": 0
+        },
+        "per_level_support": [
+          {
+            "stratum_key": "easy",
+            "rows_by_group": {
+              "A": 1,
+              "B": 1
+            }
+          },
+          {
+            "stratum_key": "hard",
+            "rows_by_group": {
+              "A": 1,
+              "B": 1
+            }
+          }
+        ],
+        "support_warning": [],
+        "interpretation_note": "Partition structure does not establish scientific appropriateness."
+      },
+      "state_events": [
+        "generated",
+        "eligible",
+        "scheduled",
+        "attempted",
+        "finding"
+      ],
+      "registered_baseline_population_fingerprint": "sha256:052a4e703fdeb04c79a433bb542a9397c9144da1e47a2277089aa6eab3614407",
+      "candidate_reference_population_fingerprint": "sha256:052a4e703fdeb04c79a433bb542a9397c9144da1e47a2277089aa6eab3614407",
+      "transformed_population_fingerprint": "sha256:052a4e703fdeb04c79a433bb542a9397c9144da1e47a2277089aa6eab3614407",
+      "registered_baseline_claim_status": "baseline_supported_descriptively",
+      "baseline_frame_comparability": "same",
+      "claim_comparison_valid": true,
+      "registered_to_reference_changed": false,
+      "reference_to_transformed_changed": false,
+      "population_change_steps": [],
+      "missingness_accounting": {
+        "missing_row_count": 0,
+        "removed_row_count": 0,
+        "removed_rows_by_group": {}
+      },
+      "result": {
+        "math_reversal_status": "strict_simpson_reversal",
+        "baseline_effect": 0.17916666666666667,
+        "baseline_effect_exact": {
+          "numerator": 43,
+          "denominator": 240
+        },
+        "baseline_metrics": {
+          "A": {
+            "value": 0.7125,
+            "value_exact": {
+              "numerator": 57,
+              "denominator": 80
+            },
+            "numerator_exact": {
+              "numerator": 57,
+              "denominator": 1
+            },
+            "denominator_exact": {
+              "numerator": 80,
+              "denominator": 1
+            },
+            "support": 80,
+            "valid_row_count": 2,
+            "valid_numerator_count": 2,
+            "valid_denominator_count": 2
+          },
+          "B": {
+            "value": 0.5333333333333333,
+            "value_exact": {
+              "numerator": 8,
+              "denominator": 15
+            },
+            "numerator_exact": {
+              "numerator": 64,
+              "denominator": 1
+            },
+            "denominator_exact": {
+              "numerator": 120,
+              "denominator": 1
+            },
+            "support": 120,
+            "valid_row_count": 2,
+            "valid_numerator_count": 2,
+            "valid_denominator_count": 2
+          }
+        },
+        "subgroup_effects": [
+          {
+            "stratum_key": "easy",
+            "effect_delta": -0.05,
+            "effect_exact": {
+              "numerator": -1,
+              "denominator": 20
+            },
+            "A": {
+              "value": 0.9,
+              "value_exact": {
+                "numerator": 9,
+                "denominator": 10
+              },
+              "numerator_exact": {
+                "numerator": 45,
+                "denominator": 1
+              },
+              "denominator_exact": {
+                "numerator": 50,
+                "denominator": 1
+              },
+              "support": 50,
+              "valid_row_count": 1,
+              "valid_numerator_count": 1,
+              "valid_denominator_count": 1
+            },
+            "B": {
+              "value": 0.95,
+              "value_exact": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "numerator_exact": {
+                "numerator": 19,
+                "denominator": 1
+              },
+              "denominator_exact": {
+                "numerator": 20,
+                "denominator": 1
+              },
+              "support": 20,
+              "valid_row_count": 1,
+              "valid_numerator_count": 1,
+              "valid_denominator_count": 1
+            },
+            "share_A": 0.625,
+            "share_B": 0.16666666666666666,
+            "share_A_exact": {
+              "numerator": 5,
+              "denominator": 8
+            },
+            "share_B_exact": {
+              "numerator": 1,
+              "denominator": 6
+            },
+            "within_contribution": -0.019791666666666666,
+            "within_contribution_exact": {
+              "numerator": -19,
+              "denominator": 960
+            },
+            "composition_contribution": 0.4239583333333333,
+            "composition_contribution_exact": {
+              "numerator": 407,
+              "denominator": 960
+            },
+            "support_warning": true
+          },
+          {
+            "stratum_key": "hard",
+            "effect_delta": -0.05,
+            "effect_exact": {
+              "numerator": -1,
+              "denominator": 20
+            },
+            "A": {
+              "value": 0.4,
+              "value_exact": {
+                "numerator": 2,
+                "denominator": 5
+              },
+              "numerator_exact": {
+                "numerator": 12,
+                "denominator": 1
+              },
+              "denominator_exact": {
+                "numerator": 30,
+                "denominator": 1
+              },
+              "support": 30,
+              "valid_row_count": 1,
+              "valid_numerator_count": 1,
+              "valid_denominator_count": 1
+            },
+            "B": {
+              "value": 0.45,
+              "value_exact": {
+                "numerator": 9,
+                "denominator": 20
+              },
+              "numerator_exact": {
+                "numerator": 45,
+                "denominator": 1
+              },
+              "denominator_exact": {
+                "numerator": 100,
+                "denominator": 1
+              },
+              "support": 100,
+              "valid_row_count": 1,
+              "valid_numerator_count": 1,
+              "valid_denominator_count": 1
+            },
+            "share_A": 0.375,
+            "share_B": 0.8333333333333334,
+            "share_A_exact": {
+              "numerator": 3,
+              "denominator": 8
+            },
+            "share_B_exact": {
+              "numerator": 5,
+              "denominator": 6
+            },
+            "within_contribution": -0.030208333333333334,
+            "within_contribution_exact": {
+              "numerator": -29,
+              "denominator": 960
+            },
+            "composition_contribution": -0.19479166666666667,
+            "composition_contribution_exact": {
+              "numerator": -187,
+              "denominator": 960
+            },
+            "support_warning": false
+          }
+        ],
+        "contribution": {
+          "within": -0.05,
+          "composition": 0.22916666666666666,
+          "within_exact": {
+            "numerator": -1,
+            "denominator": 20
+          },
+          "composition_exact": {
+            "numerator": 11,
+            "denominator": 48
+          },
+          "observed_gap_exact": {
+            "numerator": 43,
+            "denominator": 240
+          },
+          "identity_verified": true
+        },
+        "observation_status": "observed_exact",
+        "validation_status": "not_validated",
+        "inference_scope": "descriptive_only",
+        "causal_status": "not_established",
+        "comparison_scope_changed": true,
+        "population_changed": false,
+        "estimand_changed": true,
+        "interpretation_warnings": [
+          "Symmetric arithmetic decomposition is not a causal explanation."
+        ],
+        "estimand_comparison": {
+          "pooled": {
+            "A": 0.7125,
+            "B": 0.5333333333333333
+          },
+          "unweighted_stratum_mean": {
+            "A": 0.65,
+            "B": 0.7
+          },
+          "pooled_delta_exact": {
+            "numerator": 43,
+            "denominator": 240
+          },
+          "unweighted_delta_exact": {
+            "numerator": -1,
+            "denominator": 20
+          },
+          "estimand_changed": true,
+          "causal_status": "not_established",
+          "standardized": null
+        }
+      },
+      "evaluated_contrasts": [
+        {
+          "stratum_key": "easy",
+          "effect_exact": {
+            "numerator": -1,
+            "denominator": 20
+          },
+          "support_A": 50,
+          "support_B": 20,
+          "witness_cost": {
+            "unit": "additional_split_column_count",
+            "value": 1,
+            "value_exact": {
+              "numerator": 1,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "stratum_key": "hard",
+          "effect_exact": {
+            "numerator": -1,
+            "denominator": 20
+          },
+          "support_A": 30,
+          "support_B": 100,
+          "witness_cost": {
+            "unit": "additional_split_column_count",
+            "value": 1,
+            "value_exact": {
+              "numerator": 1,
+              "denominator": 1
+            }
+          }
+        }
+      ],
+      "analysis_correspondence_key": "sha256:1d4dcee891e5942532cd7b2dd07c64b176f1ba9da8da581aa04c9b67a698cfe3"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "sha256:58677cd4dec822fa293be6944d625601bc1d8b7f45482bff43f2c56102abab5e",
+      "phenomenon_id": "sha256:00cffaa6261ddc180465f33133a7f5dc37b18d2e87a60b50714ae3bda79a6316",
+      "candidate_ids": [
+        "sha256:ac42189ccc7d23e80c0ff9d3066f65ed3dfb5073f0062e13a46b0f95ef653164"
+      ],
+      "finding_class": "observed_reversal",
+      "subtype": "strict_simpson_reversal",
+      "math_reversal_status": "strict_simpson_reversal",
+      "claim_flip_observed": false,
+      "observation_status": "observed_exact",
+      "validation_status": "not_validated",
+      "inference_scope": "descriptive_only",
+      "causal_status": "not_established",
+      "evidence_ids": [
+        "sha256:faac37eec9608b9f7a2dc15d55a8e9463358bf03b05f3b568e69d5324ddf83a4",
+        "sha256:3cbbe9cc15f73b5fae157c6f6db2dcae04ca63a729c330937208806d07cb7282"
+      ],
+      "witness_ids": [],
+      "related_phenomenon_ids": [],
+      "baseline_effect": 0.17916666666666667,
+      "baseline_effect_exact": {
+        "numerator": 43,
+        "denominator": 240
+      },
+      "contribution": {
+        "within": -0.05,
+        "composition": 0.22916666666666666,
+        "within_exact": {
+          "numerator": -1,
+          "denominator": 20
+        },
+        "composition_exact": {
+          "numerator": 11,
+          "denominator": 48
+        },
+        "observed_gap_exact": {
+          "numerator": 43,
+          "denominator": 240
+        },
+        "identity_verified": true
+      },
+      "population_changed": false,
+      "estimand_changed": true,
+      "comparison_scope_changed": true
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "sha256:faac37eec9608b9f7a2dc15d55a8e9463358bf03b05f3b568e69d5324ddf83a4",
+      "phenomenon_id": "sha256:00cffaa6261ddc180465f33133a7f5dc37b18d2e87a60b50714ae3bda79a6316",
+      "candidate_id": "sha256:ac42189ccc7d23e80c0ff9d3066f65ed3dfb5073f0062e13a46b0f95ef653164",
+      "detector_id": "D01",
+      "detector_version": "1.7",
+      "subtype": "strict_simpson_reversal",
+      "witness_ids": [],
+      "observation_status": "observed_exact",
+      "validation_status": "not_validated",
+      "causal_status": "not_established",
+      "result": {
+        "math_reversal_status": "strict_simpson_reversal",
+        "baseline_effect": 0.17916666666666667,
+        "baseline_effect_exact": {
+          "numerator": 43,
+          "denominator": 240
+        },
+        "baseline_metrics": {
+          "A": {
+            "value": 0.7125,
+            "value_exact": {
+              "numerator": 57,
+              "denominator": 80
+            },
+            "numerator_exact": {
+              "numerator": 57,
+              "denominator": 1
+            },
+            "denominator_exact": {
+              "numerator": 80,
+              "denominator": 1
+            },
+            "support": 80,
+            "valid_row_count": 2,
+            "valid_numerator_count": 2,
+            "valid_denominator_count": 2
+          },
+          "B": {
+            "value": 0.5333333333333333,
+            "value_exact": {
+              "numerator": 8,
+              "denominator": 15
+            },
+            "numerator_exact": {
+              "numerator": 64,
+              "denominator": 1
+            },
+            "denominator_exact": {
+              "numerator": 120,
+              "denominator": 1
+            },
+            "support": 120,
+            "valid_row_count": 2,
+            "valid_numerator_count": 2,
+            "valid_denominator_count": 2
+          }
+        },
+        "subgroup_effects": [
+          {
+            "stratum_key": "easy",
+            "effect_delta": -0.05,
+            "effect_exact": {
+              "numerator": -1,
+              "denominator": 20
+            },
+            "A": {
+              "value": 0.9,
+              "value_exact": {
+                "numerator": 9,
+                "denominator": 10
+              },
+              "numerator_exact": {
+                "numerator": 45,
+                "denominator": 1
+              },
+              "denominator_exact": {
+                "numerator": 50,
+                "denominator": 1
+              },
+              "support": 50,
+              "valid_row_count": 1,
+              "valid_numerator_count": 1,
+              "valid_denominator_count": 1
+            },
+            "B": {
+              "value": 0.95,
+              "value_exact": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "numerator_exact": {
+                "numerator": 19,
+                "denominator": 1
+              },
+              "denominator_exact": {
+                "numerator": 20,
+                "denominator": 1
+              },
+              "support": 20,
+              "valid_row_count": 1,
+              "valid_numerator_count": 1,
+              "valid_denominator_count": 1
+            },
+            "share_A": 0.625,
+            "share_B": 0.16666666666666666,
+            "share_A_exact": {
+              "numerator": 5,
+              "denominator": 8
+            },
+            "share_B_exact": {
+              "numerator": 1,
+              "denominator": 6
+            },
+            "within_contribution": -0.019791666666666666,
+            "within_contribution_exact": {
+              "numerator": -19,
+              "denominator": 960
+            },
+            "composition_contribution": 0.4239583333333333,
+            "composition_contribution_exact": {
+              "numerator": 407,
+              "denominator": 960
+            },
+            "support_warning": true
+          },
+          {
+            "stratum_key": "hard",
+            "effect_delta": -0.05,
+            "effect_exact": {
+              "numerator": -1,
+              "denominator": 20
+            },
+            "A": {
+              "value": 0.4,
+              "value_exact": {
+                "numerator": 2,
+                "denominator": 5
+              },
+              "numerator_exact": {
+                "numerator": 12,
+                "denominator": 1
+              },
+              "denominator_exact": {
+                "numerator": 30,
+                "denominator": 1
+              },
+              "support": 30,
+              "valid_row_count": 1,
+              "valid_numerator_count": 1,
+              "valid_denominator_count": 1
+            },
+            "B": {
+              "value": 0.45,
+              "value_exact": {
+                "numerator": 9,
+                "denominator": 20
+              },
+              "numerator_exact": {
+                "numerator": 45,
+                "denominator": 1
+              },
+              "denominator_exact": {
+                "numerator": 100,
+                "denominator": 1
+              },
+              "support": 100,
+              "valid_row_count": 1,
+              "valid_numerator_count": 1,
+              "valid_denominator_count": 1
+            },
+            "share_A": 0.375,
+            "share_B": 0.8333333333333334,
+            "share_A_exact": {
+              "numerator": 3,
+              "denominator": 8
+            },
+            "share_B_exact": {
+              "numerator": 5,
+              "denominator": 6
+            },
+            "within_contribution": -0.030208333333333334,
+            "within_contribution_exact": {
+              "numerator": -29,
+              "denominator": 960
+            },
+            "composition_contribution": -0.19479166666666667,
+            "composition_contribution_exact": {
+              "numerator": -187,
+              "denominator": 960
+            },
+            "support_warning": false
+          }
+        ],
+        "contribution": {
+          "within": -0.05,
+          "composition": 0.22916666666666666,
+          "within_exact": {
+            "numerator": -1,
+            "denominator": 20
+          },
+          "composition_exact": {
+            "numerator": 11,
+            "denominator": 48
+          },
+          "observed_gap_exact": {
+            "numerator": 43,
+            "denominator": 240
+          },
+          "identity_verified": true
+        },
+        "observation_status": "observed_exact",
+        "validation_status": "not_validated",
+        "inference_scope": "descriptive_only",
+        "causal_status": "not_established",
+        "comparison_scope_changed": true,
+        "population_changed": false,
+        "estimand_changed": true,
+        "interpretation_warnings": [
+          "Symmetric arithmetic decomposition is not a causal explanation."
+        ],
+        "estimand_comparison": {
+          "pooled": {
+            "A": 0.7125,
+            "B": 0.5333333333333333
+          },
+          "unweighted_stratum_mean": {
+            "A": 0.65,
+            "B": 0.7
+          },
+          "pooled_delta_exact": {
+            "numerator": 43,
+            "denominator": 240
+          },
+          "unweighted_delta_exact": {
+            "numerator": -1,
+            "denominator": 20
+          },
+          "estimand_changed": true,
+          "causal_status": "not_established",
+          "standardized": null
+        }
+      }
+    },
+    {
+      "evidence_id": "sha256:3cbbe9cc15f73b5fae157c6f6db2dcae04ca63a729c330937208806d07cb7282",
+      "phenomenon_id": "sha256:00cffaa6261ddc180465f33133a7f5dc37b18d2e87a60b50714ae3bda79a6316",
+      "candidate_id": "sha256:ac42189ccc7d23e80c0ff9d3066f65ed3dfb5073f0062e13a46b0f95ef653164",
+      "detector_id": "D03",
+      "detector_version": "1.7",
+      "subtype": "estimand_changed",
+      "witness_ids": [],
+      "validation_status": "not_validated",
+      "observation_status": "observed_exact",
+      "causal_status": "not_established",
+      "estimand_comparison": {
+        "pooled": {
+          "A": 0.7125,
+          "B": 0.5333333333333333
+        },
+        "unweighted_stratum_mean": {
+          "A": 0.65,
+          "B": 0.7
+        },
+        "pooled_delta_exact": {
+          "numerator": 43,
+          "denominator": 240
+        },
+        "unweighted_delta_exact": {
+          "numerator": -1,
+          "denominator": 20
+        },
+        "estimand_changed": true,
+        "causal_status": "not_established",
+        "standardized": null
+      }
+    }
+  ],
+  "witnesses": [],
+  "claim_flip_summary": {
+    "claim_flip_search_status": "no_flip_within_declared_space",
+    "witness_item_count": 0,
+    "minimality_status_by_family": {
+      "stratify": "not_applicable_no_flip"
+    }
+  },
+  "flip_frontier": {
+    "status": "completed_empty",
+    "frontier_completeness": "complete_within_declared_space",
+    "families": {
+      "stratify": {
+        "frontier_completeness": "complete_within_declared_space",
+        "evaluated_witness_item_count": 0,
+        "minimality_status": "not_applicable_no_flip",
+        "declared_space_name": "single_split_column"
+      }
+    },
+    "items": [],
+    "pareto_items": [],
+    "pareto_axes": [
+      "minimize_family_cost",
+      "maximize_remaining_support",
+      "maximize_opposite_effect"
+    ],
+    "validation_status_used_as_score": false
+  },
+  "near_miss": {
+    "status": "completed",
+    "near_miss_best_scope": "complete_within_declared_space",
+    "items": [
+      {
+        "near_miss_item_id": "sha256:15d55cfdb4db431309852eeea243ee24b4009c141e3843d215693a13b62bf88d",
+        "candidate_id": "sha256:ac42189ccc7d23e80c0ff9d3066f65ed3dfb5073f0062e13a46b0f95ef653164",
+        "stratum_key": "hard",
+        "transform_family": "stratify",
+        "effect_delta": -0.05,
+        "effect_exact": {
+          "numerator": -1,
+          "denominator": 20
+        },
+        "distance_to_opposite_threshold": 0.05,
+        "distance_exact": {
+          "numerator": 1,
+          "denominator": 20
+        },
+        "threshold_status": "not_flipped",
+        "support_A": 30,
+        "support_B": 100,
+        "witness_cost": {
+          "unit": "additional_split_column_count",
+          "value": 1,
+          "value_exact": {
+            "numerator": 1,
+            "denominator": 1
+          }
+        },
+        "near_miss_best_scope": "complete_within_declared_space"
+      },
+      {
+        "near_miss_item_id": "sha256:d69d0e2bb5b52350dff89056361a4bc9a5270f157a8d82628b0f5ad0ced91f4f",
+        "candidate_id": "sha256:ac42189ccc7d23e80c0ff9d3066f65ed3dfb5073f0062e13a46b0f95ef653164",
+        "stratum_key": "easy",
+        "transform_family": "stratify",
+        "effect_delta": -0.05,
+        "effect_exact": {
+          "numerator": -1,
+          "denominator": 20
+        },
+        "distance_to_opposite_threshold": 0.05,
+        "distance_exact": {
+          "numerator": 1,
+          "denominator": 20
+        },
+        "threshold_status": "not_flipped",
+        "support_A": 50,
+        "support_B": 20,
+        "witness_cost": {
+          "unit": "additional_split_column_count",
+          "value": 1,
+          "value_exact": {
+            "numerator": 1,
+            "denominator": 1
+          }
+        },
+        "near_miss_best_scope": "complete_within_declared_space"
+      }
+    ]
+  },
+  "resolved_config": {
+    "metric_spec": {
+      "metric_id": "admission_rate",
+      "grain": "aggregated",
+      "kind": "binomial_rate",
+      "comparison_column": "method",
+      "comparison_levels": [
+        "A",
+        "B"
+      ],
+      "unit": "proportion",
+      "semantics_status": "confirmed",
+      "missing_policy": "exclude_with_accounting",
+      "target": null,
+      "positive_label": null,
+      "negative_label": null,
+      "numerator": "admitted_count",
+      "denominator": "applicants_count",
+      "value_column": null,
+      "value_sum": null,
+      "observation_count": null,
+      "sum_of_squares": null,
+      "count_column": null,
+      "exposure": null,
+      "event_count": null,
+      "exposure_sum": null,
+      "exposure_unit": null,
+      "observation_period": null,
+      "entity_id": null,
+      "cluster_id": null,
+      "time_column": null,
+      "frequency_weight": null,
+      "sample_weight": null,
+      "independence_confirmed": false,
+      "numeric_absolute_tolerance": "0.000000000001",
+      "numeric_relative_tolerance": "0.000000000001"
+    },
+    "claim_spec": {
+      "claim_id": "admission_claim_001",
+      "metric_id": "admission_rate",
+      "comparison_levels": [
+        "A",
+        "B"
+      ],
+      "baseline_population_filters": [],
+      "relation": "A_gt_B",
+      "minimum_effect": "0.1",
+      "allowed_transformations": [
+        "stratify"
+      ],
+      "allowed_split_columns": [
+        "difficulty"
+      ],
+      "missing_split_policy": "defer",
+      "support_policy": "default",
+      "search_profile": "exhaustive_small",
+      "holdout_validation": "exploratory_only"
+    },
+    "policy": {
+      "max_split_depth": 1,
+      "max_categories_per_split": 8,
+      "max_candidates_executed": null,
+      "time_budget_seconds": 60.0,
+      "max_candidates_generated": null,
+      "min_denominator_for_computation": 1,
+      "subgroup_warning_denominator_below": 30,
+      "top_k_per_family": 3,
+      "standardization_reference_weights": null,
+      "random_seed": 0,
+      "memory_budget_bytes": null,
+      "cache_max_bytes": 33554432,
+      "policy_version": "1.7"
+    },
+    "parse_options": {
+      "separator": ",",
+      "null_values": [
+        "NA",
+        "NULL",
+        "null"
+      ],
+      "encoding": "utf8"
+    },
+    "numeric_policy": "exact_integer_binomial_and_decimal_threshold_1.7"
+  },
+  "reproduction": {
+    "status": "recipe_available",
+    "bundle_schema_version": "1.7",
+    "included_raw_data": false,
+    "reproduction_status": "not_run",
+    "input_required_for_full_replay": true
+  },
+  "robustness_envelope": {
+    "status": "evaluated",
+    "reference_effect": 0.17916666666666667,
+    "families": {
+      "stratify": {
+        "eligible_candidate_count": 1,
+        "evaluated_candidate_count": 1,
+        "evaluated_scenario_count": 2,
+        "retained": 0,
+        "flipped": 2,
+        "tied": 0,
+        "indeterminate": 0,
+        "effect_interval": [
+          -0.05,
+          -0.05
+        ],
+        "coverage_scope": "declared_space"
+      }
+    },
+    "post_hoc_scenarios": false,
+    "validation_status": "not_validated",
+    "causal_status": "not_established",
+    "uncertainty_note": "Counts summarize tested settings, not reversal probabilities or population confidence."
+  },
+  "multiple_testing_context": {
+    "detector_id": "D08",
+    "status": "descriptive_no_pvalues",
+    "family_defined": false,
+    "tested_candidate_count": 1,
+    "selection_warning": "Exploratory search is not independent confirmation."
+  },
+  "resource_usage": {
+    "aggregate_cache": {
+      "hits": 3,
+      "misses": 2,
+      "evictions": 0,
+      "estimated_cache_bytes": 3830,
+      "cache_budget_bytes": 33554432,
+      "scope": "python_cache_estimate_not_process_memory_guarantee"
+    },
+    "dataframe_estimated_bytes": 53,
+    "memory_budget_bytes": null,
+    "memory_limit_scope": "estimated_dataframe_soft_gate_not_process_rss"
+  },
+  "interpretation_risks": [
+    {
+      "detector_id": "D13",
+      "status": "not_confirmable_without_external_population",
+      "reason_code": "unobserved_selection_and_survivors_unknown",
+      "message": "Observed rows alone cannot establish or exclude survivor/selection bias. External population and selection information are required."
+    },
+    {
+      "detector_id": "D14",
+      "status": "interpretation_warning",
+      "reason_code": "aggregate_to_individual_inference_risk",
+      "message": "Aggregate relationships cannot establish individual effects. Statistical associations and conditional contrasts do not establish causality.",
+      "causal_status": "not_established"
+    }
+  ],
+  "analysis_correspondence": {
+    "metric_definition_key": "sha256:0ffd1a46dc930644ebe7301fa64740f61cc731400c612a290ccaedb81b9b7045",
+    "claim_semantic_key": "sha256:bc8159aa1cff6fc08a4c4583050205646dded8aace94ed62c2261445c7fc3f16",
+    "audit_diff_status": "not_implemented_followup",
+    "advanced_redundancy_status": "not_implemented_followup"
+  },
+  "baseline_uncertainty": {
+    "validation_status": "not_validated",
+    "inference_scope": "descriptive_only",
+    "causal_status": "not_established",
+    "reason_code": "independence_not_confirmed"
+  }
+}

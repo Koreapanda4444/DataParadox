@@ -1,0 +1,23 @@
+# Exact runtime dependency versions used in the recorded Linux/Python 3.12 validation.
+PyYAML==6.0.3
+Pygments==2.21.0
+annotated-doc==0.0.5
+annotated-types==0.8.0
+attrs==26.1.0
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+markdown-it-py==4.4.0
+mdurl==0.1.2
+numpy==2.3.5
+polars==2.2.0
+polars-runtime-32==2.2.0
+pydantic==2.13.4
+pydantic_core==2.46.4
+referencing==0.37.0
+rich==15.0.0
+rpds-py==2026.6.3
+scipy==1.17.0
+shellingham==1.5.4
+typer==0.29.5
+typing-inspection==0.4.3
+typing_extensions==4.16.0

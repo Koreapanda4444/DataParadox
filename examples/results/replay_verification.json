@@ -1,0 +1,45 @@
+{
+  "audit": {
+    "reproduction_status": "matched",
+    "differing_fields": [],
+    "environment_changed": false,
+    "reexecuted": true,
+    "input_fingerprint_verified": true,
+    "validation": {
+      "schema_status": "valid",
+      "reference_status": "valid",
+      "accounting_status": "valid",
+      "math_status": "checked_from_exact_artifact_values",
+      "raw_input_reexecution": "not_run"
+    }
+  },
+  "threshold_m010": {
+    "reproduction_status": "matched",
+    "differing_fields": [],
+    "environment_changed": false,
+    "reexecuted": true,
+    "input_fingerprint_verified": true,
+    "validation": {
+      "schema_status": "valid",
+      "reference_status": "valid",
+      "accounting_status": "valid",
+      "math_status": "checked_from_exact_artifact_values",
+      "raw_input_reexecution": "not_run"
+    }
+  },
+  "external_bundle": {
+    "bundle_integrity_status": "valid",
+    "reproduction_status": "matched",
+    "differing_fields": [],
+    "environment_changed": false,
+    "reexecuted": true,
+    "input_fingerprint_verified": true,
+    "validation": {
+      "schema_status": "valid",
+      "reference_status": "valid",
+      "accounting_status": "valid",
+      "math_status": "checked_from_exact_artifact_values",
+      "raw_input_reexecution": "not_run"
+    }
+  }
+}

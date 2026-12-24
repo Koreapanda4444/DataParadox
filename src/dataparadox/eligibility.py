@@ -47,6 +47,8 @@ def metric_gate(dataset, metric):
 
 def partition_diagnostics(dataset, frame, metric, split, missing_split_policy="defer", policy=None):
     policy = policy or ScanPolicy()
+    if split == metric.comparison_column:
+        return {"status":"ineligible","eligibility_reason_codes":["split_is_comparison_column"],"per_level_support":[]}
     if split not in frame.columns or split == ROW_ID:
         return {"status":"ineligible","eligibility_reason_codes":["missing_or_reserved_split"],"per_level_support":[]}
     rows = frame.select([metric.comparison_column, split]).to_dicts()

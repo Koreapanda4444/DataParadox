@@ -1,0 +1,235 @@
+{
+  "artifact_schema_version": "1.7",
+  "export_profile": "local_full",
+  "run": {
+    "run_id": "design-golden-m010",
+    "engine_version": "not_executed_design_fixture",
+    "input_fingerprint": "sha256:23557ad4e3e66370408e7f43102404723be708f8020ad1d8c1e1fc7d3269b18c",
+    "schema_fingerprint": "sha256:cd33563302f723c6ca6042955019257436d0354176a00f4d0bf862e19743823b",
+    "config_fingerprint": "sha256:db5eb6f845ba3e19a6296966afe8552ea145a07734e7c9f84b44d9789e689470",
+    "claim_fingerprint": "sha256:db5eb6f845ba3e19a6296966afe8552ea145a07734e7c9f84b44d9789e689470",
+    "id_canonicalization_version": "1.7",
+    "candidate_canonicalization_version": "1.7",
+    "holdout_usage_ledger_status": "not_used",
+    "fixture_status": "design_example_not_runtime_output"
+  },
+  "metric_spec": {
+    "metric_id": "admission_rate",
+    "grain": "aggregated",
+    "kind": "binomial_rate",
+    "numerator": "admitted_count",
+    "denominator": "applicants_count",
+    "comparison_column": "method",
+    "comparison_levels": [
+      "A",
+      "B"
+    ],
+    "unit": "proportion",
+    "missing_policy": "exclude_with_accounting",
+    "semantics_status": "confirmed"
+  },
+  "claim_spec": {
+    "claim_id": "admission_claim_001",
+    "metric_id": "admission_rate",
+    "baseline_population_filters": [],
+    "comparison_levels": [
+      "A",
+      "B"
+    ],
+    "relation": "A_gt_B",
+    "minimum_effect": "0.1",
+    "allowed_transformations": [
+      "stratify"
+    ],
+    "allowed_split_columns": [
+      "difficulty"
+    ],
+    "missing_split_policy": "defer",
+    "support_policy": "default",
+    "search_profile": "exhaustive_small",
+    "holdout_validation": "exploratory_only"
+  },
+  "claim_status": "baseline_supported_descriptively",
+  "candidate_universe_definition": {
+    "version": "1.7",
+    "input_fingerprint": "sha256:23557ad4e3e66370408e7f43102404723be708f8020ad1d8c1e1fc7d3269b18c",
+    "metric_fingerprint": "sha256:27c8f1e82826020328cf9445f67a851d411b0bf5005f7fe24e0dffee519bdd67",
+    "claim_fingerprint": "sha256:db5eb6f845ba3e19a6296966afe8552ea145a07734e7c9f84b44d9789e689470",
+    "registered_baseline_rule_fingerprint": "sha256:7accc42b60cb6248f2aca05800cb724034ef1f8d9bbfca72376dcbeb76230648",
+    "comparison_levels": [
+      "A",
+      "B"
+    ],
+    "split_columns": [
+      "difficulty"
+    ],
+    "allowed_transformations": {
+      "stratify": {
+        "max_added_split_columns": 1,
+        "require_complete_partition": true
+      }
+    },
+    "candidate_reference_rule": "apply_confirmed_split_missing_policy",
+    "transformed_frame_rule": "identity_for_stratify",
+    "missing_split_policy": "defer",
+    "support_policy": "default",
+    "category_limit_per_split": 8,
+    "candidate_order": "canonical_lexicographic",
+    "candidate_canonicalization_version": "1.7",
+    "eligibility_policy_version": "1.7",
+    "cost_contract_version": "1.7"
+  },
+  "manifest": {
+    "search_status": "completed",
+    "candidate_universe_defined": true,
+    "coverage_attestation_status": "complete",
+    "enumeration_complete": true,
+    "universe_size": 1,
+    "candidate_count": 1,
+    "eligible_count": 1,
+    "ineligible_count": 0,
+    "deferred_count": 0,
+    "budget_not_evaluated_count": 0,
+    "finding_count": 1,
+    "no_finding_count": 0,
+    "execution_error_count": 0,
+    "executed_count": 1,
+    "execution_attempted_count": 1,
+    "evaluation_attempt_total": 1,
+    "finding_object_count": 1,
+    "evidence_count": 1,
+    "witness_item_count": 0,
+    "duplicate_suppressed_count": 0,
+    "partial_search": false,
+    "exhaustive_within_declared_space": true,
+    "unexplored_frontier": "none",
+    "claim_flip_search_status": "no_flip_within_declared_space"
+  },
+  "candidate_index": {
+    "storage": "embedded",
+    "schema_version": "1.7",
+    "count": 1,
+    "uri": null,
+    "sha256": null
+  },
+  "candidates": [
+    {
+      "candidate_id": "candidate-difficulty-stratify-m010",
+      "terminal_status": "finding",
+      "transform_family": "stratify",
+      "split_columns": [
+        "difficulty"
+      ],
+      "planned_frame_rules": {
+        "registered_baseline_rule_fingerprint": "sha256:7accc42b60cb6248f2aca05800cb724034ef1f8d9bbfca72376dcbeb76230648",
+        "candidate_reference_rule": "apply_confirmed_split_missing_policy",
+        "transformed_frame_rule": "identity_for_stratify",
+        "missing_split_policy": "defer"
+      },
+      "resolution_status": "resolved",
+      "resolved_analysis_fingerprint": "sha256:0ee81afae266d2052e3959d5449b99f991e76fe3ba17dd02ca53cf6f0c8c7021",
+      "registered_baseline_population_fingerprint": "sha256:7aff98da760221a002cf73dee12fa0e76280f03526e5982c6d2af5c605c93af3",
+      "candidate_reference_population_fingerprint": "sha256:7aff98da760221a002cf73dee12fa0e76280f03526e5982c6d2af5c605c93af3",
+      "baseline_frame_comparability": "same",
+      "candidate_reference_claim_status": "baseline_supported_descriptively",
+      "math_reversal_status": "strict_simpson_reversal",
+      "claim_flip_observed": false,
+      "phenomenon_id": "phenomenon-difficulty",
+      "evidence_ids": [
+        "evidence-d01"
+      ],
+      "witness_ids": []
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "finding-001",
+      "phenomenon_id": "phenomenon-difficulty",
+      "candidate_ids": [
+        "candidate-difficulty-stratify-m010"
+      ],
+      "finding_class": "observed_reversal",
+      "subtype": "strict_simpson_reversal",
+      "math_reversal_status": "strict_simpson_reversal",
+      "claim_flip_observed": false,
+      "observation_status": "observed_exact",
+      "validation_status": "not_validated",
+      "inference_scope": "descriptive_only",
+      "baseline_effect": 0.17916666666666667,
+      "baseline_effect_exact": {
+        "numerator": 43,
+        "denominator": 240
+      },
+      "evidence_ids": [
+        "evidence-d01"
+      ],
+      "witness_ids": []
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "evidence-d01",
+      "phenomenon_id": "phenomenon-difficulty",
+      "candidate_id": "candidate-difficulty-stratify-m010",
+      "detector_id": "D01",
+      "subtype": "strict_simpson_reversal",
+      "witness_ids": []
+    }
+  ],
+  "witnesses": [],
+  "claim_flip_summary": {
+    "claim_flip_search_status": "no_flip_within_declared_space",
+    "witness_item_count": 0,
+    "minimality_status_by_family": {
+      "stratify": "not_applicable_no_flip"
+    }
+  },
+  "flip_frontier": {
+    "status": "not_evaluated",
+    "frontier_completeness": "not_evaluated",
+    "items": []
+  },
+  "near_miss": {
+    "status": "completed",
+    "near_miss_best_scope": "complete_within_declared_space",
+    "items": [
+      {
+        "candidate_id": "candidate-difficulty-stratify-m010",
+        "stratum_key": "easy",
+        "effect_delta": -0.05,
+        "effect_exact": {
+          "numerator": -1,
+          "denominator": 20
+        },
+        "distance_to_opposite_threshold": 0.05,
+        "distance_exact": {
+          "numerator": 1,
+          "denominator": 20
+        },
+        "threshold_status": "not_flipped"
+      },
+      {
+        "candidate_id": "candidate-difficulty-stratify-m010",
+        "stratum_key": "hard",
+        "effect_delta": -0.05,
+        "effect_exact": {
+          "numerator": -1,
+          "denominator": 20
+        },
+        "distance_to_opposite_threshold": 0.05,
+        "distance_exact": {
+          "numerator": 1,
+          "denominator": 20
+        },
+        "threshold_status": "not_flipped"
+      }
+    ]
+  },
+  "reproduction": {
+    "status": "recipe_available",
+    "bundle_schema_version": "1.7",
+    "included_raw_data": false,
+    "reproduction_status": "not_run",
+    "input_required_for_full_replay": true
+  }
+}

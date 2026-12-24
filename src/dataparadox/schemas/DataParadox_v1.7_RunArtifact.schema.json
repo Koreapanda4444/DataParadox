@@ -1,0 +1,823 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dataparadox:run-artifact-schema:1.7",
+  "title": "DataParadox RunArtifact v1.7 core contract (design reference, not an implemented product schema)",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "artifact_schema_version",
+    "export_profile",
+    "run",
+    "metric_spec",
+    "claim_spec",
+    "claim_status",
+    "candidate_universe_definition",
+    "manifest",
+    "candidate_index",
+    "findings",
+    "evidence",
+    "witnesses",
+    "claim_flip_summary",
+    "flip_frontier",
+    "near_miss",
+    "reproduction"
+  ],
+  "properties": {
+    "artifact_schema_version": {
+      "const": "1.7"
+    },
+    "export_profile": {
+      "const": "local_full"
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "run_id",
+        "input_fingerprint",
+        "config_fingerprint",
+        "claim_fingerprint",
+        "id_canonicalization_version",
+        "candidate_canonicalization_version"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "type": "string"
+        },
+        "config_fingerprint": {
+          "type": "string"
+        },
+        "claim_fingerprint": {
+          "type": "string"
+        },
+        "id_canonicalization_version": {
+          "const": "1.7"
+        },
+        "candidate_canonicalization_version": {
+          "const": "1.7"
+        }
+      }
+    },
+    "metric_spec": {
+      "type": "object",
+      "required": [
+        "metric_id",
+        "kind",
+        "grain",
+        "comparison_column",
+        "comparison_levels",
+        "unit"
+      ],
+      "properties": {
+        "metric_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "grain": {
+          "type": "string"
+        },
+        "comparison_column": {
+          "type": "string"
+        },
+        "comparison_levels": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string"
+          }
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "claim_spec": {
+      "type": "object",
+      "required": [
+        "claim_id",
+        "metric_id",
+        "relation",
+        "minimum_effect",
+        "allowed_transformations",
+        "allowed_split_columns"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string"
+        },
+        "metric_id": {
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "A_gt_B",
+            "A_lt_B"
+          ]
+        },
+        "minimum_effect": {
+          "type": "string",
+          "pattern": "^\\d+(?:\\.\\d+)?$"
+        },
+        "allowed_transformations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowed_split_columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "claim_status": {
+      "enum": [
+        "baseline_supported_descriptively",
+        "contradicted_at_baseline",
+        "not_satisfied_at_baseline",
+        "not_computable",
+        "numerically_indeterminate_at_baseline"
+      ]
+    },
+    "candidate_universe_definition": {
+      "type": "object",
+      "required": [
+        "version",
+        "split_columns",
+        "allowed_transformations",
+        "registered_baseline_rule_fingerprint",
+        "candidate_canonicalization_version"
+      ],
+      "properties": {
+        "version": {
+          "const": "1.7"
+        },
+        "split_columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowed_transformations": {
+          "type": "object"
+        },
+        "registered_baseline_rule_fingerprint": {
+          "type": "string"
+        },
+        "candidate_canonicalization_version": {
+          "const": "1.7"
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "candidate_count",
+        "eligible_count",
+        "ineligible_count",
+        "deferred_count",
+        "budget_not_evaluated_count",
+        "finding_count",
+        "no_finding_count",
+        "execution_error_count",
+        "executed_count",
+        "execution_attempted_count",
+        "evaluation_attempt_total",
+        "finding_object_count",
+        "evidence_count",
+        "witness_item_count",
+        "search_status",
+        "candidate_universe_defined",
+        "coverage_attestation_status",
+        "enumeration_complete",
+        "universe_size",
+        "partial_search",
+        "exhaustive_within_declared_space",
+        "claim_flip_search_status"
+      ],
+      "properties": {
+        "candidate_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eligible_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ineligible_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deferred_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "budget_not_evaluated_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "finding_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_finding_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "execution_error_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "executed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "execution_attempted_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaluation_attempt_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "finding_object_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "witness_item_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "search_status": {
+          "enum": [
+            "skipped_baseline_not_supported",
+            "completed_empty_universe",
+            "completed",
+            "partial",
+            "failed_integrity"
+          ]
+        },
+        "candidate_universe_defined": {
+          "type": "boolean"
+        },
+        "coverage_attestation_status": {
+          "enum": [
+            "not_applicable",
+            "complete",
+            "partial",
+            "failed_integrity"
+          ]
+        },
+        "enumeration_complete": {
+          "type": "boolean"
+        },
+        "universe_size": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "partial_search": {
+          "type": "boolean"
+        },
+        "exhaustive_within_declared_space": {
+          "type": "boolean"
+        },
+        "claim_flip_search_status": {
+          "enum": [
+            "not_started",
+            "empty_declared_space",
+            "no_eligible_candidates",
+            "observed_with_full_coverage",
+            "observed_in_evaluated_candidates",
+            "no_flip_within_declared_space",
+            "no_flip_in_evaluated_candidates",
+            "indeterminate"
+          ]
+        },
+        "duplicate_suppressed_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "candidate_index": {
+      "type": "object",
+      "required": [
+        "storage",
+        "schema_version",
+        "count",
+        "uri",
+        "sha256"
+      ],
+      "properties": {
+        "storage": {
+          "enum": [
+            "embedded",
+            "external"
+          ]
+        },
+        "schema_version": {
+          "const": "1.7"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "witnesses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/witness"
+      }
+    },
+    "claim_flip_summary": {
+      "type": "object",
+      "required": [
+        "claim_flip_search_status",
+        "witness_item_count",
+        "minimality_status_by_family"
+      ],
+      "properties": {
+        "claim_flip_search_status": {
+          "enum": [
+            "not_started",
+            "empty_declared_space",
+            "no_eligible_candidates",
+            "observed_with_full_coverage",
+            "observed_in_evaluated_candidates",
+            "no_flip_within_declared_space",
+            "no_flip_in_evaluated_candidates",
+            "indeterminate"
+          ]
+        },
+        "witness_item_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minimality_status_by_family": {
+          "type": "object"
+        }
+      }
+    },
+    "flip_frontier": {
+      "type": "object",
+      "required": [
+        "status",
+        "items"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array"
+        }
+      }
+    },
+    "near_miss": {
+      "type": "object",
+      "required": [
+        "status",
+        "items"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "candidate_id"
+            ],
+            "properties": {
+              "candidate_id": {
+                "type": "string"
+              },
+              "stratum_key": {
+                "type": "string"
+              },
+              "distance_to_opposite_threshold": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "reproduction": {
+      "type": "object",
+      "required": [
+        "status",
+        "bundle_schema_version",
+        "included_raw_data",
+        "reproduction_status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "bundle_schema_version": {
+          "const": "1.7"
+        },
+        "included_raw_data": {
+          "type": "boolean"
+        },
+        "reproduction_status": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "candidate": {
+      "type": "object",
+      "required": [
+        "candidate_id",
+        "terminal_status",
+        "transform_family",
+        "planned_frame_rules",
+        "resolution_status",
+        "resolved_analysis_fingerprint",
+        "candidate_reference_claim_status",
+        "math_reversal_status",
+        "claim_flip_observed",
+        "phenomenon_id",
+        "evidence_ids",
+        "witness_ids"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string"
+        },
+        "terminal_status": {
+          "enum": [
+            "finding",
+            "no_finding",
+            "ineligible",
+            "deferred",
+            "budget_not_evaluated",
+            "execution_error"
+          ]
+        },
+        "transform_family": {
+          "type": "string"
+        },
+        "planned_frame_rules": {
+          "type": "object"
+        },
+        "resolution_status": {
+          "enum": [
+            "resolved",
+            "not_resolved"
+          ]
+        },
+        "resolved_analysis_fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidate_reference_claim_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "math_reversal_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claim_flip_observed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "not_evaluated"
+            }
+          ]
+        },
+        "phenomenon_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "witness_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resolution_status": {
+                "const": "not_resolved"
+              }
+            },
+            "required": [
+              "resolution_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "resolved_analysis_fingerprint": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "resolution_status": {
+                "const": "resolved"
+              }
+            },
+            "required": [
+              "resolution_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "resolved_analysis_fingerprint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "finding_id",
+        "phenomenon_id",
+        "candidate_ids",
+        "finding_class",
+        "subtype",
+        "claim_flip_observed",
+        "evidence_ids",
+        "witness_ids"
+      ],
+      "properties": {
+        "finding_id": {
+          "type": "string"
+        },
+        "phenomenon_id": {
+          "type": "string"
+        },
+        "candidate_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "finding_class": {
+          "type": "string"
+        },
+        "subtype": {
+          "type": "string"
+        },
+        "claim_flip_observed": {
+          "type": "boolean"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "witness_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "evidence_id",
+        "phenomenon_id",
+        "candidate_id",
+        "detector_id",
+        "subtype",
+        "witness_ids"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string"
+        },
+        "phenomenon_id": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "detector_id": {
+          "type": "string"
+        },
+        "subtype": {
+          "type": "string"
+        },
+        "witness_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "witness": {
+      "type": "object",
+      "required": [
+        "witness_id",
+        "candidate_id",
+        "flip_type",
+        "witness_status",
+        "reference_effect_delta",
+        "contrasted_effect_delta",
+        "support_A",
+        "support_B",
+        "evidence_ids"
+      ],
+      "properties": {
+        "witness_id": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "flip_type": {
+          "type": "string"
+        },
+        "witness_status": {
+          "const": "flip_observed"
+        },
+        "reference_effect_delta": {
+          "type": "number"
+        },
+        "contrasted_effect_delta": {
+          "type": "number"
+        },
+        "support_A": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "support_B": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "candidate_index": {
+            "properties": {
+              "storage": {
+                "const": "embedded"
+              }
+            },
+            "required": [
+              "storage"
+            ]
+          }
+        },
+        "required": [
+          "candidate_index"
+        ]
+      },
+      "then": {
+        "required": [
+          "candidates"
+        ],
+        "properties": {
+          "candidate_index": {
+            "properties": {
+              "uri": {
+                "type": "null"
+              },
+              "sha256": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "candidate_index": {
+            "properties": {
+              "storage": {
+                "const": "external"
+              }
+            },
+            "required": [
+              "storage"
+            ]
+          }
+        },
+        "required": [
+          "candidate_index"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "candidates"
+          ]
+        },
+        "properties": {
+          "candidate_index": {
+            "properties": {
+              "uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -113,5 +113,16 @@ def share_command(artifact:str,output:str=typer.Option(...),policy:str=typer.Opt
     if not result['output_created']:raise typer.Exit(code=2)
 
 
+@app.command(name="time-compare")
+def time_compare_command(data:str,metric:str=typer.Option(...),time_spec:str=typer.Option(...),output:str=typer.Option(...)):
+    """Compare explicitly declared time windows with period and dependency warnings."""
+    import json
+    from .configuration import load_config,atomic_write
+    from .temporal import compare_time_windows
+    result=compare_time_windows(data,load_config(metric),load_config(time_spec))
+    atomic_write(output,json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+    typer.echo('Declared time-window comparison saved.')
+
+
 if __name__ == "__main__":
     app()

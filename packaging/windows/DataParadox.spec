@@ -7,7 +7,7 @@ datas=collect_data_files('dataparadox')
 for package in ('dataparadox','PySide6','PySide6_Addons','PySide6_Essentials','shiboken6','pyqtgraph','polars','pydantic','scipy','numpy','jsonschema','PyYAML','typer','rich'):
     datas+=copy_metadata(package,recursive=True)
 import json,platform,subprocess
-build_info=Path(WORKPATH)/'metadata/build-info.json';build_info.parent.mkdir(parents=True,exist_ok=True)
+build_info=root/'build/metadata/build-info.json';build_info.parent.mkdir(parents=True,exist_ok=True)
 build_info.write_text(json.dumps({'desktop_version':DESKTOP_VERSION,'engine_version':__import__('dataparadox').__version__,'commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),'build_platform':platform.platform(),'python':platform.python_version()},indent=2),encoding='utf-8')
 datas.append((str(build_info),'dataparadox/desktop/assets'))
 a=Analysis([str(root/'src/dataparadox/desktop/launcher.py')],pathex=[str(root/'src')],binaries=[],datas=datas,

@@ -59,3 +59,6 @@ scan은 지표별 선택·사전 Claim 해당 없음, 전용 분석은 초기 au
 C17: 가상화 Finding 목록·같은 현상의 Evidence 링크·다른 모집단 related link·후보 선택·조건부 수치/지원량/정확값·within/composition 차트·세 프레임 inspector 연결.
 전용 프로파일도 구조화 상세 트리로 접근 가능. 희소 상세/원래 라벨은 로컬 민감정보 표시 확인 후만 연다.
 검증: 차트의 -0.05·두 범주·3프레임·앵커/근거 참조와 기본 희소 비노출 통과.
+
+C18: 系열별 Witness/최소성·Near-Miss 거리/엄격 경계/평가 범위·기존 Pareto 참조 표·단위가 다른 별도 계열 차트 연결.
+검증: Witness4·제외계열 비용.35/.65·m.05 Near-Miss2/거리0/boundary_not_flipped·참조 ID·기본 희소 억제 통과.

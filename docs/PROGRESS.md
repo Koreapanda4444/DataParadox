@@ -123,3 +123,8 @@ Audit Diff 대응용 의미 키를 기록하되 후속 기능은 not_implemented
 C34: 입력/지표/실제 프레임/분할별 bounded LRU 집계 캐시·중간 취소 검사·정직한 dataframe 소프트 메모리 게이트 구현.
 고정폭 합산 없이 정수 누적을 최적화하고 대형 Python 행 사전 대신 Polars group-by로 분할 진단. 동일 프레임 재구축을 회피.
 검증: 캐시 on/off 계산/후보 동일·다른 계약 격리·캐시 예산·취소/메모리 보류 스냅샷·회계 통과. 전체 RSS 상한은 보증하지 않는다.
+
+C35: 200개 독립 유리수 oracle·Planner 누락 측정·100k/1m행 격리 subprocess 시간/RSS·캐시 on/off 실측 완료.
+100k: off 4.459s/145.96MiB, on 2.277s/151.89MiB. 1m: off 48.148s/238.14MiB, on 20.707s/245.11MiB.
+오류 strict=0/분류 오류=0(참 strict5), 제한 검색에서 참 flip 후보3 중1 실행/2 미탐색을 별도 기록.
+원시 환경/설정/HEAD/측정은 benchmarks/scaling_2026-12-24.json, 한계는 benchmarks/README.md. 경쟁 실행은 not_benchmarked.

@@ -1,0 +1,128 @@
+{
+  "measurement_date": "2026-12-24",
+  "source_head": "4390382f52dc8cd02ef2f2b978dd294a0a8050dc",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "dependencies": {
+      "polars": "2.2.0",
+      "pydantic": "2.13.4",
+      "scipy": "1.17.0",
+      "jsonschema": "4.26.0"
+    }
+  },
+  "cpu_count": 9,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "workload": "Repeated four-row synthetic aggregated Simpson table; no empirical population claim.",
+  "timing_scope": "Input ingestion through audit; isolated worker peak RSS includes Python/dependency runtime.",
+  "memory_limit_enforced": false,
+  "measurements": [
+    {
+      "physical_rows": 100000,
+      "input_bytes": 1025012,
+      "cache_enabled": false,
+      "elapsed_seconds": 4.45888004399967,
+      "peak_rss_mib": 145.95703125,
+      "candidate_count": 3,
+      "executed_count": 3,
+      "witness_item_count": 4,
+      "strict_D01_count": 1,
+      "baseline_effect_exact": {
+        "numerator": 43,
+        "denominator": 240
+      },
+      "cache": {
+        "hits": 0,
+        "misses": 11,
+        "evictions": 0,
+        "estimated_cache_bytes": 0,
+        "cache_budget_bytes": 0,
+        "scope": "python_cache_estimate_not_process_memory_guarantee"
+      },
+      "exhaustive_within_declared_space": true
+    },
+    {
+      "physical_rows": 100000,
+      "input_bytes": 1025012,
+      "cache_enabled": true,
+      "elapsed_seconds": 2.2773721319999822,
+      "peak_rss_mib": 151.890625,
+      "candidate_count": 3,
+      "executed_count": 3,
+      "witness_item_count": 4,
+      "strict_D01_count": 1,
+      "baseline_effect_exact": {
+        "numerator": 43,
+        "denominator": 240
+      },
+      "cache": {
+        "hits": 7,
+        "misses": 4,
+        "evictions": 0,
+        "estimated_cache_bytes": 6752,
+        "cache_budget_bytes": 33554432,
+        "scope": "python_cache_estimate_not_process_memory_guarantee"
+      },
+      "exhaustive_within_declared_space": true
+    },
+    {
+      "physical_rows": 1000000,
+      "input_bytes": 10250012,
+      "cache_enabled": false,
+      "elapsed_seconds": 48.14794014000017,
+      "peak_rss_mib": 238.14453125,
+      "candidate_count": 3,
+      "executed_count": 3,
+      "witness_item_count": 4,
+      "strict_D01_count": 1,
+      "baseline_effect_exact": {
+        "numerator": 43,
+        "denominator": 240
+      },
+      "cache": {
+        "hits": 0,
+        "misses": 11,
+        "evictions": 0,
+        "estimated_cache_bytes": 0,
+        "cache_budget_bytes": 0,
+        "scope": "python_cache_estimate_not_process_memory_guarantee"
+      },
+      "exhaustive_within_declared_space": true
+    },
+    {
+      "physical_rows": 1000000,
+      "input_bytes": 10250012,
+      "cache_enabled": true,
+      "elapsed_seconds": 20.707477618000212,
+      "peak_rss_mib": 245.11328125,
+      "candidate_count": 3,
+      "executed_count": 3,
+      "witness_item_count": 4,
+      "strict_D01_count": 1,
+      "baseline_effect_exact": {
+        "numerator": 43,
+        "denominator": 240
+      },
+      "cache": {
+        "hits": 7,
+        "misses": 4,
+        "evictions": 0,
+        "estimated_cache_bytes": 6752,
+        "cache_budget_bytes": 33554432,
+        "scope": "python_cache_estimate_not_process_memory_guarantee"
+      },
+      "exhaustive_within_declared_space": true
+    }
+  ],
+  "competitor_benchmarks": "not_benchmarked",
+  "oracle": {
+    "independent_random_tables": 200,
+    "true_strict_table_count": 5,
+    "false_strict_discovery_count": 0,
+    "wrong_D01_classification_count": 0,
+    "planner_exhaustive_true_flip_candidate_count": 3,
+    "planner_limited_observed_true_flip_candidate_count": 1,
+    "planner_missed_true_flip_candidate_count": 2,
+    "planner_budget_recorded": true
+  }
+}

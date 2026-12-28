@@ -274,19 +274,27 @@ class MainWindow(QMainWindow):
         if hasattr(self,'project_changed'):self.project_changed()
 
     def clear_result_views(self):
+        self.artifact=None;self.presenter=None;self.displayed_run_id=None
         for key in ('overview','evidence','alternatives','coverage'):
             state=getattr(self.pages[key],'emptyState',None)
             if state:state.show()
         # Keep native Views/Scenes alive across project switches; clear only their data.
         overview=self.pages['overview'];overview.presenter=None;overview.analysisChoice.clear();overview.countModel.replace([],[]);overview.banner.setText(self.prefs.text('no_result'))
         for card in overview.cards.values():card.set_content('','—')
+        for label in (overview.conclusion,overview.effect,overview.observed,overview.threshold,overview.explanation):label.clear();label.setToolTip('');label.setAccessibleDescription('')
+        overview.explanations=[]
         evidence=self.pages['evidence'];evidence.presenter=None;evidence.current_candidate=None;evidence.chart_rows=[];evidence.findingModel.replace([],[]);evidence.linkTree.clear();evidence.candidateChoice.clear();evidence.detailTree.clear();evidence.clear_charts();evidence.sensitive.setChecked(False);evidence.sensitivity_confirmed=False
         for model in evidence.models.values():model.replace([],[])
+        evidence.visible_groups=[];evidence.selected_group_id=None;evidence.groupHighlight=None;evidence.groupCount.setText('—');evidence.compositionSummary.clear()
+        from PySide6.QtCore import QSignalBlocker
+        block=QSignalBlocker(evidence.groupFilter);evidence.groupFilter.clear();del block
         alternatives=self.pages['alternatives'];alternatives.presenter=None;alternatives.minimumModel.replace([],[]);alternatives.status.setText(self.prefs.state('not_evaluated'));alternatives.sensitive.setChecked(False);alternatives.sensitivity_confirmed=False
         for model in alternatives.models.values():model.replace([],[])
-        alternatives.render()
+        alternatives.render();alternatives.emptyNotice.clear();alternatives.revise.hide()
         coverage=self.pages['coverage'];coverage.presenter=None;coverage.status.setText(self.prefs.text('no_result'))
         for tree in coverage.trees.values():tree.clear()
+        coverage.accountModel.replace([],[]);coverage.frameModel.replace([],[])
+        for label in coverage.primary.values():label.clear()
         coverage.holdoutDetail.clear();coverage.ledgerModel.replace([],[]);coverage.ledgerPath.clear();coverage.ledgerId.clear();coverage.holdoutStatus.setText(self.prefs.state('not_validated'))
 
     def _source_changed(self,path):

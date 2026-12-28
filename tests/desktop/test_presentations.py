@@ -187,3 +187,21 @@ def test_result_sort_selection_and_tab_survive_live_language_change(qtbot,tmp_pa
     w.prefs.update(language='en',theme='dark')
     assert page.selected_group_id==identifier and page.tabs.currentIndex()==1
     assert page.models['subgroups'].rows[0][0]=='hard'
+
+
+def test_project_switch_clears_new_hero_decomposition_and_accounting_widgets(qtbot,tmp_path):
+    from PySide6.QtCore import QSettings
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    w=MainWindow(Preferences(QSettings(str(tmp_path/'derived-clear.ini'),QSettings.Format.IniFormat)));qtbot.addWidget(w)
+    assert w.create_project(tmp_path/'first.dpx','First')
+    w.display_artifact(audit(ROOT/'examples/simpson.csv',load_config(ROOT/'examples/metric.yaml'),load_config(ROOT/'examples/claim_m010.yaml')))
+    evidence=w.pages['evidence'];evidence.sensitivity_confirmed=True;evidence.sensitive.setChecked(True)
+    assert w.pages['overview'].effect.text() and evidence.compositionSummary.text()
+    assert w.create_project(tmp_path/'second.dpx','Second')
+    assert w.presenter is None and w.artifact is None
+    assert not w.pages['overview'].effect.text() and not w.pages['overview'].effect.toolTip()
+    assert not w.pages['overview'].explanation.text() and not evidence.compositionSummary.text()
+    assert evidence.visible_groups==[] and evidence.selected_group_id is None
+    assert w.pages['coverage'].accountModel.rowCount()==0
+    assert not any(label.text() for label in w.pages['coverage'].primary.values())

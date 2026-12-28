@@ -1,7 +1,7 @@
 """Independent summary areas for baseline, mathematics, Claim, validation and coverage."""
 
 from PySide6.QtCore import QSignalBlocker
-from PySide6.QtWidgets import QFrame,QVBoxLayout,QLabel,QGridLayout,QHBoxLayout,QComboBox,QTableView
+from PySide6.QtWidgets import QFrame,QVBoxLayout,QLabel,QGridLayout,QHBoxLayout,QComboBox,QTableView,QGroupBox
 from .widgets import Page,configure_table
 from .models import ReadOnlyTableModel
 from .presentation import display_number,exact_text
@@ -21,13 +21,40 @@ class OverviewPage(Page):
         super().__init__(window,'overview');self.presenter=None
         self.analysisChoice=QComboBox();self.layout.addWidget(self.analysisChoice);self.analysisChoice.currentIndexChanged.connect(self.choose_analysis)
         self.banner=QLabel(self.prefs.text('no_result'));self.banner.setWordWrap(True);self.layout.addWidget(self.banner)
-        grid=QGridLayout();self.cards={key:SummaryCard() for key in ('baseline','math_status','claim_flip','validation','coverage','causality')}
-        for index,card in enumerate(self.cards.values()):grid.addWidget(card,index//3,index%3)
-        self.layout.addLayout(grid)
-        self.counts=QTableView();configure_table(self.counts);self.countModel=ReadOnlyTableModel();self.countModel.setParent(self.counts);self.counts.setModel(self.countModel);self.layout.addWidget(self.counts,1)
-        actions=QHBoxLayout()
-        for key in ('evidence','alternatives','coverage','history'):actions.addWidget(self.button('nav.'+key,lambda checked=False,key=key:window.navigate(key)))
+        self.hero=QFrame();self.hero.setObjectName('card');hero=QVBoxLayout(self.hero)
+        self.conclusion=QLabel();self.conclusion.setObjectName('sectionTitle');self.conclusion.setWordWrap(True);hero.addWidget(self.conclusion)
+        self.effect=QLabel('—');self.effect.setObjectName('heroValue');hero.addWidget(self.effect)
+        self.observed=QLabel();self.observed.setWordWrap(True);hero.addWidget(self.observed)
+        self.threshold=QLabel();self.threshold.setWordWrap(True);hero.addWidget(self.threshold)
+        self.layout.addWidget(self.hero)
+        actions=QGridLayout()
+        for index,key in enumerate(('evidence','alternatives','coverage','history')):
+            actions.addWidget(self.button('nav.'+key,lambda checked=False,key=key:window.navigate(key),index==0),index//2,index%2)
         self.layout.addLayout(actions)
+        self.explanation=QLabel();self.explanation.setWordWrap(True);self.explanation.setOpenExternalLinks(False)
+        self.explanation.linkActivated.connect(self.open_explanation);self.layout.addWidget(self.explanation)
+        self.grid=QGridLayout();self.cards={key:SummaryCard() for key in ('baseline','math_status','claim_flip','validation','coverage','causality')}
+        for index,card in enumerate(self.cards.values()):self.grid.addWidget(card,index//3,index%3)
+        self.layout.addLayout(self.grid)
+        self.technical=QGroupBox(self.prefs.text('advanced'));self.technical.setCheckable(True);self.technical.setChecked(False)
+        technical=QVBoxLayout(self.technical);self.counts=QTableView();configure_table(self.counts)
+        self.countModel=ReadOnlyTableModel();self.countModel.setParent(self.counts);self.counts.setModel(self.countModel)
+        self.counts.setMaximumHeight(230);technical.addWidget(self.counts);self.counts.hide();self.technical.toggled.connect(self.counts.setVisible)
+        self.layout.addWidget(self.technical);self.layout.addStretch()
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        if not hasattr(self,'cards'):return
+        columns=1 if self.width()<600 else 2 if self.width()<880 else 3
+        for index,card in enumerate(self.cards.values()):self.grid.addWidget(card,index//columns,index%columns)
+
+    def open_explanation(self,key):
+        row=next((row for row in self.explanations if row.key==key),None)
+        if not row:return
+        self.window.navigate('evidence')
+        if row.candidate_id:
+            choice=self.window.pages['evidence'].candidateChoice;index=choice.findData(row.candidate_id)
+            if index>=0:choice.setCurrentIndex(index)
 
     def set_presenter(self,presenter):
         self.presenter=presenter;block=QSignalBlocker(self.analysisChoice);self.analysisChoice.clear()
@@ -39,10 +66,20 @@ class OverviewPage(Page):
 
     def render(self):
         if not self.presenter:return
-        summary=self.presenter.summary();p=self.prefs
+        summary=self.presenter.summary();p=self.prefs;facts=self.presenter.facts()
+        from .explanations import explain
+        from html import escape
+        self.explanations=explain(self.presenter,p.language)
+        positive=facts.effect.exact is not None and facts.effect.exact>0
+        self.conclusion.setText(('Overall A leads' if positive else 'Overall comparison') if p.language=='en' else ('전체에서는 A가 높습니다' if positive else '전체 비교 결과'))
+        self.effect.setText(facts.effect.text(signed=True));self.effect.setToolTip(facts.effect.exact_text)
+        self.observed.setText('A '+facts.a.text()+'     B '+facts.b.text())
+        self.threshold.setText(p.text('minimum_effect')+' · '+facts.threshold.text()+'   |   '+p.state(summary['claim_status']))
+        self.explanation.setText('<br><br>'.join(escape(row.text)+' <a href="'+row.key+'">'+('Evidence' if p.language=='en' else '근거')+'</a>' for row in self.explanations if row.key in ('reversal','near')))
+        self.technical.setTitle(p.text('advanced'))
         self.banner.setText(p.text('local_private')+' · '+p.text(summary['profile'])+' · '+p.state(self.presenter.artifact.get('status','')))
         self.cards['baseline'].set_content(p.text('baseline'),p.state(summary['claim_status']),
-            f"{display_number(summary['baseline_effect'])} {p.text(summary['unit'])} · {exact_text(summary['baseline_effect_exact'])}"+ (f" · m={summary['threshold']} · {p.state(summary['relation'])}" if summary['threshold'] is not None else ''))
+            facts.effect.text(signed=True)+" · "+facts.effect.exact_text+ (f" · m={summary['threshold']} · {p.state(summary['relation'])}" if summary['threshold'] is not None else ''))
         self.cards['math_status'].set_content(p.text('math_status'),'\n'.join(p.state(state) for state in summary['math_statuses']))
         self.cards['claim_flip'].set_content(p.text('claim_flip'),p.state(summary['claim_flip_search_status']),p.text('witness_count')+': '+display_number(summary['counters']['witness_item_count']))
         self.cards['validation'].set_content(p.text('validation'),'\n'.join(p.state(state) for state in summary['validation_statuses']))

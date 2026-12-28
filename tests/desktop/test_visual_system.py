@@ -85,3 +85,20 @@ def test_keyboard_shortcuts_and_empty_state_recovery(qtbot, tmp_path):
     qtbot.mouseClick(state.button, Qt.MouseButton.LeftButton)
     assert w.stack.currentIndex() == 2
     assert all(not w.windowIcon().pixmap(size, size).isNull() for size in (16,20,24,32,48,256))
+
+
+def test_overview_answers_question_before_technical_details(qtbot, tmp_path):
+    import json
+    from pathlib import Path
+    from PySide6.QtCore import QSettings
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    w = MainWindow(Preferences(QSettings(str(tmp_path / "hero.ini"), QSettings.Format.IniFormat)))
+    qtbot.addWidget(w)
+    w.display_artifact(json.loads((Path(__file__).parents[1] / "fixtures/desktop-v1/audit.json").read_text()))
+    w.resize(1024, 720); w.navigate("overview"); w.show(); qtbot.wait(20)
+    page = w.pages["overview"]
+    assert page.effect.text() == "+17.92 %p"
+    assert "71.25" in page.observed.text() and "53.33" in page.observed.text()
+    assert page.effect.isVisible() and not page.counts.isVisible()
+    assert page.effect.mapTo(w, page.effect.rect().bottomRight()).y() < w.height()

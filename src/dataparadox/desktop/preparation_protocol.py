@@ -56,6 +56,9 @@ class PreparationPayload(Contract):
     source: SourceReference
     recipe: list[RecipeStep] = Field(max_length=64)
     approved: bool = False
+    input_version_id: str | None = None
+    expected_active_version: str | None = None
+    preview_fingerprint: str | None = Field(default=None,pattern=r"^sha256:[a-f0-9]{64}$")
 
 
 class QualityPayload(Contract):

@@ -25,4 +25,7 @@ def execute_preparation(request, *, cancelled=None, progress=None):
     if request.action=="quality":
         from .quality import diagnose
         return diagnose(request.payload,cancelled=cancelled,progress=progress),"quality"
+    if request.action in ("prep_preview","prep_commit"):
+        from .recipes import prepare
+        return prepare(request,cancelled=cancelled,progress=progress),"preparation" if request.action=="prep_preview" else "input"
     raise PreparationError("preparation_unavailable")

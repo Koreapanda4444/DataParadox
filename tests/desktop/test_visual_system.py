@@ -37,3 +37,19 @@ def test_table_sort_keeps_stable_identity_and_full_accessible_name(qtbot):
     assert held.row() == 1 and model.data(held, Qt.ItemDataRole.UserRole) == 0
     assert model.data(held, Qt.ItemDataRole.AccessibleTextRole) == "long name " * 30
     assert model.data(model.index(0, 1), Qt.ItemDataRole.TextAlignmentRole) & Qt.AlignmentFlag.AlignRight
+
+
+def test_primary_overview_has_no_canonical_field_keys(qtbot, tmp_path):
+    import json
+    from pathlib import Path
+    from PySide6.QtCore import QSettings
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    w = MainWindow(Preferences(QSettings(str(tmp_path / "i18n.ini"), QSettings.Format.IniFormat)))
+    qtbot.addWidget(w)
+    w.display_artifact(json.loads((Path(__file__).parents[1] / "fixtures/desktop-v1/audit.json").read_text()))
+    model = w.pages["overview"].countModel
+    assert model.columnCount() == 2
+    for row in model.rows:
+        assert not any("_count" in str(v) for v in row)
+    assert w.prefs.state("budget_not_evaluated") == "예산 내 미평가"

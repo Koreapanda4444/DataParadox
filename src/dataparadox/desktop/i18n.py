@@ -230,3 +230,34 @@ STRINGS.update({'advanced_policy':('Advanced search policy','고급 탐색 정�
 
 STRINGS['canonical_preserved']=('Result delivery was interrupted after a validated canonical result was saved. Open it from History.','결과 전달이 중단됐지만 검증된 정본은 이미 저장됐습니다. 이력에서 열 수 있습니다.')
 STRINGS['state.not_rechecked_since_open']=('Ledger not rechecked since opening; previous result only','프로젝트를 연 뒤 원장 미재검사 · 과거 결과')
+
+# Public labels are distinct from canonical keys, which stay in technical details.
+STRINGS.update({
+ 'navigation':('Show or collapse navigation','탐색 메뉴 펼치기·접기'),
+ 'field':('Field','항목'),'type':('Type','유형'),'id':('Identifier','식별자'),
+ 'candidate_id':('Candidate','후보'),'evidence_id':('Evidence','근거'),
+ 'phenomenon_id':('Finding','발견'),'witness_id':('Witness','주장 역전 사례'),
+ 'effect_delta':('Difference','차이'),'effect_exact':('Exact difference','정확한 차이'),
+ 'boundary_distance':('Distance to strict threshold','엄격 기준까지 거리'),
+ 'transform_family':('Transformation','변환 계열'),'terminal_status':('Evaluation status','평가 상태'),
+ 'claim_status':('Claim status','주장 판정'),'math_reversal_status':('Mathematical reversal','수학적 역전'),
+ 'validation_status':('Statistical validation','통계적 검증'),'source_status':('Source connection','원본 연결'),
+ 'started_at':('Started','시작 시각'),'finished_at':('Finished','완료 시각'),
+ 'reproduction_status':('Recalculation','재계산'),'mode':('Analysis','분석'),
+ 'status':('Status','상태'),'reason':('Reason','사유'),
+ 'support':('Support','지원량'),'cost':('Cost within family','계열 내 비용'),
+ 'proportion':('proportion','비율'),'audit':('Claim audit','주장 감사'),'scan':('Compatible metric scan','호환 지표 탐색'),
+})
+for _code,_pair in {
+ 'not_run':('Not run','미실시'),'running':('Running','실행 중'),'failed':('Failed','실패'),
+ 'cancelled':('Cancelled','취소됨'),'interrupted':('Interrupted','중단됨'),
+ 'partial':('Partial results','부분 결과'),'completed':('Completed','완료'),
+ 'matched':('Recalculation matched','재계산 일치'),'differed':('Recalculation differed','재계산 불일치'),
+ 'blocked':('Blocked; inspect the reason','차단됨 · 사유 확인 필요'),
+ 'eligible':('Eligible','평가 가능'),'ineligible':('Ineligible','평가 부적격'),
+ 'deferred':('Deferred','판단 보류'),'budget_not_evaluated':('Not evaluated within budget','예산 내 미평가'),
+ 'execution_error':('Evaluation failed','평가 오류'),
+ 'proportion':('proportion','비율'),'audit':('Claim audit','주장 감사'),
+ 'A_gt_B':('A is greater than B','A가 B보다 큼'),'A_lt_B':('A is less than B','A가 B보다 작음'),
+ 'stratify':('Stratification','조건부 분할'),'exclude_whole_stratum':('Exclude one category','범주 하나 제외'),
+}.items():STRINGS['state.'+_code]=_pair

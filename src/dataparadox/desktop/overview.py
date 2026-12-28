@@ -40,9 +40,9 @@ class OverviewPage(Page):
     def render(self):
         if not self.presenter:return
         summary=self.presenter.summary();p=self.prefs
-        self.banner.setText(p.text('local_private')+' · '+summary['profile']+' · '+summary['metric_id']+' · '+p.state(self.presenter.artifact.get('status','')))
+        self.banner.setText(p.text('local_private')+' · '+p.text(summary['profile'])+' · '+p.state(self.presenter.artifact.get('status','')))
         self.cards['baseline'].set_content(p.text('baseline'),p.state(summary['claim_status']),
-            f"{display_number(summary['baseline_effect'])} {summary['unit']} · {exact_text(summary['baseline_effect_exact'])}"+ (f" · m={summary['threshold']} · {summary['relation']}" if summary['threshold'] is not None else ''))
+            f"{display_number(summary['baseline_effect'])} {p.text(summary['unit'])} · {exact_text(summary['baseline_effect_exact'])}"+ (f" · m={summary['threshold']} · {p.state(summary['relation'])}" if summary['threshold'] is not None else ''))
         self.cards['math_status'].set_content(p.text('math_status'),'\n'.join(p.state(state) for state in summary['math_statuses']))
         self.cards['claim_flip'].set_content(p.text('claim_flip'),p.state(summary['claim_flip_search_status']),p.text('witness_count')+': '+display_number(summary['counters']['witness_item_count']))
         self.cards['validation'].set_content(p.text('validation'),'\n'.join(p.state(state) for state in summary['validation_statuses']))
@@ -50,7 +50,7 @@ class OverviewPage(Page):
             'exhaustive_within_declared_space='+str(manifest.get('exhaustive_within_declared_space','—')))
         self.cards['causality'].set_content(p.text('causality'),p.state(summary['causal_status']))
         labels={'finding_object_count':'finding_count','finding_count':'finding_candidate_count','candidate_count':'candidate_count','executed_count':'executed_count','witness_item_count':'witness_count'}
-        self.countModel.replace([p.text('definition'),p.text('value'),'field'],[[p.text(labels[key]),value,key] for key,value in summary['counters'].items()])
+        self.countModel.replace([p.text('definition'),p.text('value')],[[p.text(labels[key]),value] for key,value in summary['counters'].items()])
         self.cards['baseline'].value.setToolTip(summary['claim_status']);self.cards['claim_flip'].value.setToolTip(summary['claim_flip_search_status'])
 
     def retranslate(self):super().retranslate();self.render()

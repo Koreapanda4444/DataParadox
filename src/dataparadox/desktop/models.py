@@ -22,7 +22,15 @@ class ReadOnlyTableModel(QAbstractTableModel):
             return (Qt.AlignmentFlag.AlignRight if numeric else Qt.AlignmentFlag.AlignLeft)|Qt.AlignmentFlag.AlignVCenter
     def headerData(self,section,orientation,role=Qt.ItemDataRole.DisplayRole):
         if role not in (Qt.ItemDataRole.DisplayRole,Qt.ItemDataRole.ToolTipRole,Qt.ItemDataRole.AccessibleTextRole):return None
-        return str(self.headers[section]) if orientation==Qt.Orientation.Horizontal else str(section+1)
+        if orientation!=Qt.Orientation.Horizontal:return str(section+1)
+        label=str(self.headers[section])
+        if role==Qt.ItemDataRole.ToolTipRole:return label
+        parent=self.parent();window=parent.window() if parent and hasattr(parent,'window') else None
+        prefs=getattr(window,'prefs',None)
+        if prefs and not isinstance(self,PreviewTableModel):
+            from .i18n import STRINGS
+            if label in STRINGS:return prefs.text(label)
+        return label
     def source_row(self,row):return self.source_rows[row] if 0<=row<len(self.source_rows) else -1
     def sort(self,column,order=Qt.SortOrder.AscendingOrder):
         if not 0<=column<len(self.headers):return

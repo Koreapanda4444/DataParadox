@@ -1,0 +1,34 @@
+# Excel input contract
+
+The Desktop extra uses openpyxl 3.1.5 or later in the 3.x series (MIT) with
+defusedxml. The engine and CLI do not require these dependencies.
+
+The workbook is opened read-only with formulas preserved as inert text and
+external-link preservation disabled. Selected formula cells are blocked rather
+than evaluated or silently replaced by cached values. External connections are
+reported and never refreshed. Hidden sheets are listed but never selected
+automatically. Workbook dimensions are hints, not verified row counts.
+
+Before parsing, the worker makes a private temporary copy, hashes the exact
+bytes, validates the ZIP directory and actual expanded stream, and verifies the
+current original again before accepting the result. Temporary copies are removed.
+No persistent analysis snapshot is made by inspection.
+
+Defaults: 128 MiB input, 256 MiB expanded total, 192 MiB per entry,
+32 MiB shared-string XML, 200,000 shared strings, 4,096 entries, 128 sheets,
+5,000,000 selected cells, 60 seconds and 512 MiB process peak working memory.
+ZIP64/multipart archives are rejected; worksheets use bounded selected columns.
+The memory counter is a process high-water mark; workers handle one request.
+
+Only local .xlsx is supported. Legacy .xls, macro .xlsm, corrupt/encrypted
+containers, XML entity declarations and unsupported structures give an explicit
+failure. Source changes, cancellation and resource failures do not activate a
+new input. Range/type preview and approved immutable Parquet snapshots are
+implemented in the following work units.
+
+References checked alongside the installed 3.1.5 source:
+https://openpyxl.readthedocs.io/en/stable/optimized.html
+https://openpyxl.readthedocs.io/en/stable/
+
+Windows frozen parser execution is an acceptance requirement for C71–C72;
+source tests alone do not verify packaging.

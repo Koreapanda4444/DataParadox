@@ -12,7 +12,7 @@ dependencies = ["polars>=1.30,<3", "pydantic>=2.10,<3", "typer>=0.15,<1", "rich>
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "hypothesis>=6,<7", "build>=1,<2", "pytest-qt>=4.4,<5"]
-desktop = ["PySide6>=6.8,<7", "pyqtgraph>=0.13,<1"]
+desktop = ["PySide6>=6.8,<7", "pyqtgraph>=0.13,<1", "openpyxl>=3.1.5,<4", "defusedxml>=0.7,<1"]
 
 [project.scripts]
 dataparadox = "dataparadox.cli:app"

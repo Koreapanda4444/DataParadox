@@ -64,3 +64,16 @@ class RunFacts:
         claim = NumericFact(threshold, effect.unit, "/claim_spec/minimum_effect",
             "known" if threshold is not None else "unknown" if presenter.is_audit else "not_applicable", effect.scale)
         return cls(group("A"), group("B"), effect, claim, kind, tuple(metric.get("comparison_levels", [])), presenter.summary())
+
+
+def contribution_facts(candidate, effect_unit="%p", scale=100):
+    """Expose decomposition only with engine attestation and exact identity."""
+    result = candidate.get("result") or {}
+    raw = result.get("contribution") or {}
+    if raw.get("identity_verified") is not True or result.get("population_changed") is not False:
+        return None
+    within, composition, gap = (exact_value(raw.get(key)) for key in ("within_exact", "composition_exact", "observed_gap_exact"))
+    if any(value is None for value in (within, composition, gap)) or within + composition != gap:
+        return None
+    return tuple(NumericFact(value, effect_unit, "/candidates/" + candidate["candidate_id"] + "/result/contribution/" + key, scale=scale)
+        for value, key in ((within, "within_exact"), (composition, "composition_exact"), (gap, "observed_gap_exact")))

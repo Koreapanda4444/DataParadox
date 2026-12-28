@@ -60,3 +60,17 @@ def test_explanations_have_sources_and_respect_strict_boundary(threshold, needle
     assert needle in " ".join(row.text for row in rows)
     assert all(row.sources for row in rows)
     assert "causality" in " ".join(row.text for row in explain(p, "en"))
+
+
+def test_decomposition_requires_attested_exact_identity_and_same_population():
+    import json, copy
+    from dataparadox.desktop.facts import contribution_facts
+    candidate = json.loads((ROOT / "tests/fixtures/desktop-v1/audit.json").read_text())["candidates"][0]
+    facts = contribution_facts(candidate)
+    assert [f.text(signed=True) for f in facts] == ["-5.00 %p", "+22.92 %p", "+17.92 %p"]
+    assert facts[0].exact + facts[1].exact == facts[2].exact
+    for field, value in (("identity_verified", False), ("observed_gap_exact", {"numerator": 1, "denominator": 1})):
+        broken = copy.deepcopy(candidate); broken["result"]["contribution"][field] = value
+        assert contribution_facts(broken) is None
+    candidate["result"]["population_changed"] = True
+    assert contribution_facts(candidate) is None

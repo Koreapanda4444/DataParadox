@@ -275,3 +275,12 @@ for _code,_pair in {
 STRINGS.update({'rates':('A/B values','A/B 지표값'),'difference':('A − B difference','A − B 차이'),
  'overall':('Overall','전체'),'stratum':('Condition','조건'),'exact':('Exact value','정확값'),
  'search_groups':('Search conditions','조건 검색'),'select_chart':('Select a bar or a table row to inspect exact values and support.','막대 또는 표 행을 선택하면 정확값과 분모를 확인합니다.')})
+
+STRINGS.update({'technical_evidence':('Evidence list and technical references','근거 목록·기술 참조'),
+ 'frame':('Frame','분석 프레임'),'population':('Population','모집단'),'registered_baseline':('Registered baseline','등록 기준'),
+ 'candidate_reference':('Candidate reference','후보 참조'),'transformed':('Transformed','변환 후'),
+ 'same_population':('Same population','등록 기준과 동일'),'changed_population':('Changed population','등록 기준과 다름'),
+ 'unknown_population':('Population identity unknown','모집단 일치 여부 미상'),'share':('Share','구성비'),
+ 'within':('Within-group contribution','집단 내 기여'),'composition':('Composition contribution','구성비 기여'),
+ 'arithmetic_not_causal':('Arithmetic decomposition; not a causal explanation.','산술적 분해이며 인과적 설명이 아닙니다.'),
+ 'no_verified_decomposition':('No verified decomposition is available for this population.','이 모집단에서 검증된 분해 근거가 없어 기여 설명을 제공하지 않습니다.')})

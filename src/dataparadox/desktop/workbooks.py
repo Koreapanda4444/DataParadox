@@ -25,6 +25,10 @@ class WorkbookLimits:
 
 
 def _memory_reader():
+    if sys.platform.startswith("linux"):
+        import os
+        page_size=os.sysconf("SC_PAGE_SIZE")
+        return lambda:int(Path("/proc/self/statm").read_text().split()[1])*page_size
     if sys.platform!='win32':
         import resource
         return lambda:resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*(1 if sys.platform=='darwin' else 1024)
@@ -37,19 +41,20 @@ def _memory_reader():
     psapi=ctypes.WinDLL('psapi',use_last_error=True);psapi.GetProcessMemoryInfo.argtypes=[wintypes.HANDLE,ctypes.POINTER(Counters),wintypes.DWORD]
     def read():
         if not psapi.GetProcessMemoryInfo(kernel.GetCurrentProcess(),ctypes.byref(counters),counters.cb):raise PreparationError('preparation_unavailable')
-        return counters.peak
+        return counters.working
     return read
 
 
 class ReadBudget:
     def __init__(self,limits,cancelled=None,progress=None):
-        self.limits=limits;self.cancelled=cancelled;self.progress=progress;self.started=time.monotonic();self.next_check=0;self.memory_reader=_memory_reader()
+        self.limits=limits;self.cancelled=cancelled;self.progress=progress;self.started=time.monotonic();self.next_check=0;self.memory_reader=_memory_reader();self.observed_peak_bytes=0
     def check(self,force=False):
         now=time.monotonic()
         if not force and now<self.next_check:return
         self.next_check=now+.025
-        if self.memory_reader()>self.limits.memory_bytes:raise PreparationError('workbook_budget_exceeded')
         if self.cancelled and self.cancelled():raise PreparationError('preparation_cancelled')
+        self.observed_peak_bytes=max(self.observed_peak_bytes,self.memory_reader())
+        if self.observed_peak_bytes>self.limits.memory_bytes:raise PreparationError('workbook_budget_exceeded')
         if now-self.started>self.limits.seconds:raise PreparationError('workbook_budget_exceeded')
 
 

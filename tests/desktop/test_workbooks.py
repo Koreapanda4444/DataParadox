@@ -94,3 +94,18 @@ def test_workbook_inspection_runs_in_real_isolated_worker(qtbot,tmp_path):
     qtbot.waitUntil(lambda:not manager.busy,timeout=20000)
     assert len(received)==1 and received[0].result_type=="workbook"
     assert received[0].payload["suggested_sheet"]=="한글"
+
+
+def test_linux_inherited_preexec_peak_is_not_workbook_memory(tmp_path,monkeypatch):
+    import sys,resource
+    if not sys.platform.startswith("linux"):pytest.skip("Linux RSS regression")
+    path=make_book(tmp_path)
+    original=resource.getrusage
+    class Historical:
+        ru_maxrss=8*1024*1024
+    monkeypatch.setattr(resource,"getrusage",lambda who:Historical())
+    metadata=inspect_workbook(path)
+    assert metadata["read_only"]
+    from dataparadox.desktop.workbooks import ReadBudget
+    budget=ReadBudget(WorkbookLimits());budget.check(force=True)
+    assert 0<budget.observed_peak_bytes<WorkbookLimits().memory_bytes

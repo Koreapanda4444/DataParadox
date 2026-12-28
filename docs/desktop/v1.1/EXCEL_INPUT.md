@@ -18,7 +18,9 @@ Defaults: 128 MiB input, 256 MiB expanded total, 192 MiB per entry,
 32 MiB shared-string XML, 200,000 shared strings, 4,096 entries, 128 sheets,
 5,000,000 selected cells, 60 seconds and 512 MiB process peak working memory.
 ZIP64/multipart archives are rejected; worksheets use bounded selected columns.
-The memory counter is a process high-water mark; workers handle one request.
+The guard samples current resident/working-set memory and retains the maximum
+observed during the operation. It does not use Linux inherited pre-exec
+high-water marks. Workers handle one request. The 512 MiB limit is unchanged.
 
 Only local .xlsx is supported. Legacy .xls, macro .xlsm, corrupt/encrypted
 containers, XML entity declarations and unsupported structures give an explicit

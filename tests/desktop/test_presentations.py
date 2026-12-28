@@ -110,3 +110,20 @@ def test_evidence_links_open_the_selected_core_record_and_coverage_contract(qtbo
     assert page.detailTree.topLevelItem(0).text(0)==w.prefs.text('show_sensitive')
     coverage=w.pages['coverage'].trees['coverage'];keys=[coverage.topLevelItem(i).text(0) for i in range(coverage.topLevelItemCount())]
     assert 'declared_space_definition' in keys
+
+
+def test_subgroup_selection_survives_numeric_sort_and_links_to_chart(qtbot, tmp_path):
+    from PySide6.QtCore import QSettings, Qt
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    result = audit(ROOT/'examples/simpson.csv', load_config(ROOT/'examples/metric.yaml'), load_config(ROOT/'examples/claim_m010.yaml'))
+    w = MainWindow(Preferences(QSettings(str(tmp_path/'sort.ini'),QSettings.Format.IniFormat))); qtbot.addWidget(w)
+    w.display_artifact(result); page = w.pages['evidence']
+    page.sensitivity_confirmed = True; page.sensitive.setChecked(True)
+    model = page.models['subgroups']; model.sort(0, Qt.SortOrder.DescendingOrder)
+    page.tables['subgroups'].selectRow(0)
+    assert page.selected_group_id[1] == 'hard'
+    assert 'hard' in page.rateChart.toolTip()
+    assert page.rateChart.getAxis('left').labelText == '%'
+    page.chartMode.setCurrentIndex(1)
+    assert page.rateChart.getAxis('left').labelText == '%p'

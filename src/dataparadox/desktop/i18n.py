@@ -271,3 +271,7 @@ for _code,_pair in {
  'A_gt_B':('A is greater than B','A가 B보다 큼'),'A_lt_B':('A is less than B','A가 B보다 작음'),
  'stratify':('Stratification','조건부 분할'),'exclude_whole_stratum':('Exclude one category','범주 하나 제외'),
 }.items():STRINGS['state.'+_code]=_pair
+
+STRINGS.update({'rates':('A/B values','A/B 지표값'),'difference':('A − B difference','A − B 차이'),
+ 'overall':('Overall','전체'),'stratum':('Condition','조건'),'exact':('Exact value','정확값'),
+ 'search_groups':('Search conditions','조건 검색'),'select_chart':('Select a bar or a table row to inspect exact values and support.','막대 또는 표 행을 선택하면 정확값과 분모를 확인합니다.')})

@@ -2,7 +2,7 @@
 
 import json
 from PySide6.QtCore import Qt,QSignalBlocker,QTimer
-from PySide6.QtWidgets import QHBoxLayout,QVBoxLayout,QSplitter,QTableView,QComboBox,QTabWidget,QWidget,QLabel,QCheckBox,QMessageBox,QTreeWidget,QTreeWidgetItem
+from PySide6.QtWidgets import QHBoxLayout,QVBoxLayout,QSplitter,QTableView,QComboBox,QTabWidget,QWidget,QLabel,QGroupBox,QLineEdit,QSpinBox,QCheckBox,QMessageBox,QTreeWidget,QTreeWidgetItem
 import pyqtgraph as pg
 from dataparadox.report import evidence_view
 from .widgets import Page,configure_table
@@ -17,20 +17,27 @@ class EvidencePage(Page):
         self.sensitive=QCheckBox(self.prefs.text('show_sensitive'));self.bindings.append((self.sensitive,'show_sensitive','setText'));self.sensitive.toggled.connect(self.sensitive_changed);self.layout.addWidget(self.sensitive)
         self.notice=self.label('local_private');self.layout.addWidget(self.notice)
         top=QSplitter();self.findingTable=QTableView();configure_table(self.findingTable);self.findingModel=ReadOnlyTableModel();self.findingModel.setParent(self.findingTable);self.findingTable.setModel(self.findingModel)
-        top.addWidget(self.findingTable);self.linkTree=QTreeWidget();self.linkTree.setHeaderLabels(['ID','type / relation']);self.linkTree.currentItemChanged.connect(lambda item,previous:self.open_link(item));self.linkTree.itemActivated.connect(lambda item,column:self.open_link(item,navigate=True));top.addWidget(self.linkTree);top.setSizes([700,450]);self.layout.addWidget(top,1)
+        top.addWidget(self.findingTable);self.linkTree=QTreeWidget();self.linkTree.setHeaderLabels(['ID','type / relation']);self.linkTree.currentItemChanged.connect(lambda item,previous:self.open_link(item));self.linkTree.itemActivated.connect(lambda item,column:self.open_link(item,navigate=True));top.addWidget(self.linkTree);top.setSizes([700,450]);self.technical=QGroupBox(self.prefs.text('advanced'));self.technical.setCheckable(True);self.technical.setChecked(False);technical=QVBoxLayout(self.technical);technical.addWidget(top);top.setMaximumHeight(180);top.hide();self.technical.toggled.connect(top.setVisible);self.layout.addWidget(self.technical)
         self.findingTable.selectionModel().currentRowChanged.connect(lambda current,previous:self.select_finding(self.findingModel.source_row(current.row())))
-        self.candidateChoice=QComboBox();self.candidateChoice.currentIndexChanged.connect(self.choose_candidate);self.layout.addWidget(self.candidateChoice)
-        self.tabs=QTabWidget();self.tables={};self.models={}
+        self.candidateChoice=QComboBox();self.candidateChoice.setMinimumWidth(0);self.candidateChoice.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon);self.candidateChoice.currentIndexChanged.connect(self.choose_candidate);self.layout.addWidget(self.candidateChoice)
+        self.groupFilter=QLineEdit();self.groupPage=QSpinBox();self.groupPage.setMinimum(1)
+        row=QHBoxLayout();row.addWidget(self.groupFilter,1);row.addWidget(self.groupPage);self.groupCount=QLabel();row.addWidget(self.groupCount);self.layout.addLayout(row)
+        self.groupFilter.textChanged.connect(lambda:self.render_candidate());self.groupPage.valueChanged.connect(lambda:self.render_candidate())
+        self.chartMode=self.combo([('rates','rates'),('difference','difference')]);self.layout.addWidget(self.chartMode);self.chartMode.currentIndexChanged.connect(self.render_candidate)
+        self.tabs=QTabWidget();self.tables={};self.models={};self.visible_groups=[];self.selected_group_id=None
         for key in ('subgroups','contributions','frames'):
             widget=QWidget();layout=QVBoxLayout(widget);table=QTableView();configure_table(table);model=ReadOnlyTableModel();model.setParent(table);table.setModel(model);layout.addWidget(table)
             self.tables[key]=table;self.models[key]=model
             if key in ('subgroups','contributions'):
-                chart=pg.PlotWidget();chart.setBackground('w');chart.setMinimumHeight(170);layout.addWidget(chart)
+                chart=pg.PlotWidget();chart.setBackground('w');chart.setMinimumHeight(170);layout.insertWidget(0,chart);chart.setMinimumHeight(240)
                 if key=='subgroups':self.rateChart=chart
                 else:self.contributionChart=chart
             self.tabs.addTab(widget,self.prefs.text(key))
         self.detailTree=JsonTree();self.detailTree.setHeaderLabels(['field','value']);self.tabs.addTab(self.detailTree,self.prefs.text('advanced'))
         self.layout.addWidget(self.tabs,2)
+        self.tables['subgroups'].setMaximumHeight(200);self.tables['subgroups'].setSortingEnabled(True)
+        self.tables['subgroups'].selectionModel().currentRowChanged.connect(lambda current,previous:self.select_group_row(current.row()))
+        self.rateChart.scene().sigMouseClicked.connect(self.chart_clicked)
 
     def sensitive_changed(self,checked):
         if checked and not self.sensitivity_confirmed:
@@ -48,7 +55,7 @@ class EvidencePage(Page):
 
     def fill_candidates(self,candidates):
         old=self.candidateChoice.currentData();block=QSignalBlocker(self.candidateChoice);self.candidateChoice.clear()
-        for candidate in candidates:self.candidateChoice.addItem(candidate['transform_family']+' · '+candidate['candidate_id'],candidate['candidate_id'])
+        for candidate in candidates:self.candidateChoice.addItem(self.prefs.state(candidate['transform_family'])+' · '+', '.join(candidate.get('split_columns',[])),candidate['candidate_id'])
         index=self.candidateChoice.findData(old);self.candidateChoice.setCurrentIndex(max(0,index));del block;self.render_candidate()
 
     def select_finding(self,index):
@@ -87,7 +94,7 @@ class EvidencePage(Page):
             chart.clear();chart.setLabel('left','');chart.getAxis('bottom').setTicks([]);chart.setRange(xRange=(0,1),yRange=(0,1),padding=0);chart.enableAutoRange()
 
     def render_candidate(self):
-        self.clear_charts()
+        self.clear_charts();self.rateChart.setToolTip('');self.rateChart.setAccessibleDescription('');self.groupHighlight=None
         for model in self.models.values():model.replace([],[])
         if not self.presenter:return
         identifier=self.candidateChoice.currentData();candidate=next((c for c in self.presenter.candidates() if c['candidate_id']==identifier),None)
@@ -102,25 +109,73 @@ class EvidencePage(Page):
         safe=evidence_view({'candidates':selected.get('candidates',[]),'baseline_metrics':selected.get('baseline_metrics'),'witnesses':selected.get('witnesses',[])})['status']=='displayable_local_aggregates'
         allowed=safe or self.sensitive.isChecked()
         self.notice.setText(self.prefs.text('local_private')+' · '+(self.prefs.state(candidate['terminal_status']) if allowed else self.prefs.text('sensitive_notice')))
+        self.visible_groups=[];self.selected_group_id=None
         if groups and allowed:
-            labels=[g['stratum_key'] if self.sensitive.isChecked() else f'Stratum {index+1}' for index,g in enumerate(groups)]
-            rows=[[label,g['A']['value'],g['B']['value'],g['A']['support'],g['B']['support'],g['effect_delta'],exact_text(g['effect_exact'])] for label,g in zip(labels,groups)]
-            self.models['subgroups'].replace(['stratum','A','B','support A','support B','A−B','exact'],rows)
-            contributions=[[label,g['share_A'],g['share_B'],g['within_contribution'],g['composition_contribution']] for label,g in zip(labels,groups)]
+            indexed=[(i,g) for i,g in enumerate(groups) if not self.groupFilter.text() or self.groupFilter.text().casefold() in (str(g['stratum_key']) if self.sensitive.isChecked() else str(i+1)).casefold()]
+            page_count=max(1,(len(indexed)+31)//32)
+            block=QSignalBlocker(self.groupPage);self.groupPage.setMaximum(page_count);del block
+            start=(self.groupPage.value()-1)*32;indexed=indexed[start:start+32]
+            self.groupCount.setText(str(len(indexed))+' / '+str(len(groups)))
+            labels=[str(g['stratum_key']) if self.sensitive.isChecked() else ('Group ' if self.prefs.language=='en' else '집단 ')+str(i+1) for i,g in indexed]
+            self.visible_groups=[(identifier,str(g['stratum_key'])) for _,g in indexed]
+            rows=[[label,g['A']['value'],g['B']['value'],g['A']['support'],g['B']['support'],g['effect_delta'],exact_text(g['effect_exact'])] for label,(_,g) in zip(labels,indexed)]
+            self.chart_rows=rows
+            from .facts import numeric
+            facts=self.presenter.facts();ratio=facts.metric_kind=='binomial_rate';scale=100 if ratio else 1;unit='%' if ratio else facts.a.unit
+            table_rows=[]
+            for row,(_,g) in zip(rows,indexed):
+                a=numeric(g['A'].get('value_exact'),unit,'',scale=scale)
+                b=numeric(g['B'].get('value_exact'),unit,'',scale=scale)
+                effect=numeric(g.get('effect_exact'),facts.effect.unit,'',scale=scale)
+                table_rows.append([row[0],a.text(),b.text(),row[3],row[4],effect.text(signed=True),row[6]])
+            self.models['subgroups'].replace([self.prefs.text('stratum'),'A','B',self.prefs.text('denominator' if ratio else 'support')+' A',self.prefs.text('denominator' if ratio else 'support')+' B',self.prefs.text('difference'),self.prefs.text('exact')],table_rows)
+            baseline=selected.get('baseline_metrics') or {};points=[baseline]+[g for _,g in indexed]
+            names=[self.prefs.text('overall')]+labels;xs=list(range(len(points)))
+            self.rateChart.addLegend()
+            difference=self.chartMode.currentData()=='difference'
+            if difference:
+                self.rateChart.addItem(pg.BarGraphItem(x=xs,height=[float('nan') if g.get('effect_delta') is None else g['effect_delta']*scale for g in points],width=.55,brush='#6846b5',name=self.prefs.text('difference')))
+                self.rateChart.addItem(pg.InfiniteLine(pos=0,angle=0,pen=pg.mkPen('#67758b')))
+                if facts.threshold.exact is not None:
+                    direction=-1 if self.presenter.artifact.get('claim_spec',{}).get('relation')=='A_gt_B' else 1
+                    self.rateChart.addItem(pg.InfiniteLine(pos=float(facts.threshold.exact)*scale*direction,angle=0,pen=pg.mkPen('#b06d20',style=Qt.PenStyle.DashLine),label=self.prefs.text('minimum_effect')))
+            else:
+                for key,offset,color in (('A',-.18,'#6846b5'),('B',.18,'#237c88')):
+                    self.rateChart.addItem(pg.BarGraphItem(x=[x+offset for x in xs],height=[float('nan') if g.get(key,{}).get('value') is None else g[key]['value']*scale for g in points],width=.32,brush=color,name=key))
+                if ratio:self.rateChart.setYRange(0,100,padding=.02)
+            self.rateChart.getAxis('bottom').setTicks([list(zip(xs,names))]);self.rateChart.getAxis('left').enableAutoSIPrefix(False)
+            self.rateChart.setLabel('left',facts.effect.unit if difference else unit)
+            self.rateChart.setAccessibleName(self.prefs.text('subgroups'))
+            self.rateChart.setToolTip(self.prefs.text('select_chart'))
+            self.rateChart.setXRange(-.6,max(.6,len(points)-.4),padding=0)
+            contributions=[[label,g['share_A'],g['share_B'],g['within_contribution'],g['composition_contribution']] for label,(_,g) in zip(labels,indexed)]
             self.models['contributions'].replace(['stratum','share A','share B','within','composition'],contributions)
-            xs=list(range(len(groups)));self.chart_rows=rows
-            self.rateChart.addLegend();self.rateChart.addItem(pg.BarGraphItem(x=[x-.18 for x in xs],height=[g['A']['value'] for g in groups],width=.32,brush='#7450ac',name='A'))
-            self.rateChart.addItem(pg.BarGraphItem(x=[x+.18 for x in xs],height=[g['B']['value'] for g in groups],width=.32,brush='#218c96',name='B'))
-            self.rateChart.getAxis('bottom').setTicks([list(zip(xs,labels))]);self.rateChart.setLabel('left',self.presenter.selected.get('metric_spec',{}).get('unit','value'))
-            self.contributionChart.addItem(pg.BarGraphItem(x=[x-.18 for x in xs],height=[g['within_contribution'] for g in groups],width=.32,brush='#aa5d88'))
-            self.contributionChart.addItem(pg.BarGraphItem(x=[x+.18 for x in xs],height=[g['composition_contribution'] for g in groups],width=.32,brush='#348a91'))
-            self.contributionChart.getAxis('bottom').setTicks([list(zip(xs,labels))])
+        else:self.groupCount.setText('0 / '+str(len(groups)))
         self.detailTree.clear()
         if self.sensitive.isChecked():
             selected_evidence=next((e for e in self.presenter.evidence() if e['evidence_id']==self.selected_evidence_id and e['candidate_id']==identifier),None)
             details={'evidence':selected_evidence,'candidate':candidate} if selected_evidence else {'candidate':candidate}
             self.fill_tree(self.detailTree.invisibleRootItem(),details)
         else:QTreeWidgetItem(self.detailTree,[self.prefs.text('show_sensitive'),self.prefs.text('sensitive_notice')])
+
+    def select_group_row(self,row):
+        model=self.models['subgroups'];index=model.source_row(row)
+        if not 0<=index<len(self.visible_groups):return
+        self.selected_group_id=self.visible_groups[index]
+        old=getattr(self,'groupHighlight',None)
+        if old is not None:self.rateChart.removeItem(old)
+        self.groupHighlight=pg.InfiniteLine(pos=index+1,angle=90,pen=pg.mkPen('#ad801c',width=2))
+        self.rateChart.addItem(self.groupHighlight)
+        values=self.chart_rows[index];self.rateChart.setToolTip(str(values[0])+' · A '+str(values[1])+' (n='+str(values[3])+') · B '+str(values[2])+' (n='+str(values[4])+') · '+str(values[6]))
+        self.rateChart.setAccessibleDescription(self.rateChart.toolTip())
+
+    def chart_clicked(self,event):
+        if not self.visible_groups:return
+        point=self.rateChart.plotItem.vb.mapSceneToView(event.scenePos());target=round(point.x())-1
+        if not 0<=target<len(self.visible_groups):return
+        model=self.models['subgroups']
+        for row in range(model.rowCount()):
+            if model.source_row(row)==target:self.tables['subgroups'].selectRow(row);break
 
     def show_specialized(self):
         if not self.presenter:return
@@ -146,6 +201,8 @@ class EvidencePage(Page):
 
     def retranslate(self):
         super().retranslate()
+        if hasattr(self,'groupFilter'):
+            self.groupFilter.setPlaceholderText(self.prefs.text('search_groups'));self.technical.setTitle(self.prefs.text('advanced'))
         if hasattr(self,'tabs'):
             for index,key in enumerate(('subgroups','contributions','frames','advanced')):self.tabs.setTabText(index,self.prefs.text(key))
         self.render_candidate()

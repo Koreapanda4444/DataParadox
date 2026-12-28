@@ -9,7 +9,7 @@ from uuid import uuid4,UUID
 from dataparadox.configuration import atomic_write
 from dataparadox.identity import byte_fingerprint
 
-SCHEMA_VERSION=1
+SCHEMA_VERSION=2
 MAX_METADATA_BYTES=64*1024*1024
 
 
@@ -58,6 +58,8 @@ class ProjectStore:
         return project
 
     def _migrate(self,version):
+        if version==1:
+            return self._migrate_v2()
         if version!=0 or not self.connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='project_meta'").fetchone():
             self.close();raise ProjectError('unsupported_project_migration')
         backup=Path(str(self.path)+'.v0.'+str(uuid4())+'.backup')
@@ -71,8 +73,63 @@ class ProjectStore:
         try:
             self.connection.execute('BEGIN IMMEDIATE')
             for statement in statements:self.connection.execute(statement)
-            self.connection.execute(f'PRAGMA user_version={SCHEMA_VERSION}');self.connection.commit()
+            self.connection.execute('PRAGMA user_version=1');self.connection.commit()
         except Exception:self.connection.rollback();raise
+        self._migrate_v2()
+
+    @staticmethod
+    def _v2_statements():
+        return (
+            'CREATE TABLE input_versions(id TEXT PRIMARY KEY,dataset_id TEXT NOT NULL,parent_id TEXT,source_path TEXT NOT NULL,source_fingerprint TEXT NOT NULL,input_fingerprint TEXT NOT NULL,parse_options TEXT NOT NULL,original_options TEXT NOT NULL,recipe_version INTEGER NOT NULL,recipe TEXT NOT NULL,snapshot_relative TEXT,parser_version TEXT,created_at TEXT NOT NULL,FOREIGN KEY(dataset_id) REFERENCES datasets(id),FOREIGN KEY(parent_id) REFERENCES input_versions(id))',
+            'ALTER TABLE runs ADD COLUMN input_version_id TEXT REFERENCES input_versions(id)',
+            "ALTER TABLE runs ADD COLUMN name TEXT NOT NULL DEFAULT ''",
+            'CREATE TABLE presets(id TEXT PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,version INTEGER NOT NULL,definition TEXT NOT NULL,updated_at TEXT NOT NULL)',
+            'CREATE TABLE comparison_exports(export_id TEXT PRIMARY KEY,left_run_id TEXT NOT NULL,right_run_id TEXT NOT NULL,FOREIGN KEY(export_id) REFERENCES exports(id),FOREIGN KEY(left_run_id) REFERENCES runs(id),FOREIGN KEY(right_run_id) REFERENCES runs(id))')
+
+    def _migrate_v2(self):
+        backup=Path(str(self.path)+'.v1.'+str(uuid4())+'.backup')
+        with sqlite3.connect(backup) as copy:self.connection.backup(copy)
+        try:
+            self.connection.execute('BEGIN IMMEDIATE')
+            for statement in self._v2_statements():self.connection.execute(statement)
+            active=self.get('active_dataset_id')
+            for row in self.connection.execute('SELECT * FROM datasets').fetchall():
+                identifier=str(uuid4())
+                self.connection.execute('INSERT INTO input_versions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    (identifier,row['id'],None,row['source_path'],row['input_fingerprint'],row['input_fingerprint'],row['parse_options'],'{}',1,'[]',None,None,row['verified_at']))
+                if row['id']==active:self.connection.execute('INSERT OR REPLACE INTO project_meta VALUES(?,?)',('active_input_version_id',_json(identifier)))
+            # Historical runs deliberately retain unknown input-version links.
+            self.connection.execute('PRAGMA user_version=2');self.connection.commit()
+        except Exception:
+            self.connection.rollback();self.close();raise
+
+    def input_version(self,identifier=None):
+        row=self.connection.execute('SELECT * FROM input_versions WHERE id=?',(identifier or self.get('active_input_version_id'),)).fetchone()
+        if not row:return None
+        value=dict(row)
+        for key in ('parse_options','original_options','recipe'):value[key]=json.loads(value[key])
+        return value
+
+    def add_input_version(self,dataset_id,*,source_path,source_fingerprint,input_fingerprint,parse_options,
+            parent_id=None,original_options=None,recipe=(),snapshot_relative=None,parser_version=None,activate=True):
+        if snapshot_relative:self.internal_path(snapshot_relative)
+        if parent_id and not self.input_version(parent_id):raise ProjectError('input_parent_not_found')
+        identifier=str(uuid4())
+        with self.connection:
+            self.connection.execute('INSERT INTO input_versions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                (identifier,dataset_id,parent_id,str(source_path),source_fingerprint,input_fingerprint,_json(parse_options),_json(original_options or {}),1,_json(list(recipe)),snapshot_relative,parser_version,utc_now()))
+            if activate:
+                for key,value in (('active_dataset_id',dataset_id),('active_input_version_id',identifier)):
+                    self.connection.execute('INSERT OR REPLACE INTO project_meta VALUES(?,?)',(key,_json(value)))
+        return identifier
+
+    def activate_input_version(self,identifier):
+        value=self.input_version(identifier)
+        if not value:raise ProjectError('input_version_not_found')
+        if value['snapshot_relative']:self.internal_path(value['snapshot_relative'])
+        with self.connection:
+            for key,data in (('active_dataset_id',value['dataset_id']),('active_input_version_id',identifier)):
+                self.connection.execute('INSERT OR REPLACE INTO project_meta VALUES(?,?)',(key,_json(data)))
 
     def close(self):
         if getattr(self,'connection',None):self.connection.close();self.connection=None
@@ -97,7 +154,7 @@ class ProjectStore:
         identifier=str(uuid4())
         with self.connection:
             self.connection.execute('INSERT INTO datasets VALUES(?,?,?,?,?,?,?)',(identifier,str(source),input_fingerprint,schema_fingerprint,_json(parse_options),int(copied),utc_now()))
-        self.set('active_dataset_id',identifier)
+        self.add_input_version(identifier,source_path=str(source),source_fingerprint=input_fingerprint,input_fingerprint=input_fingerprint,parse_options=parse_options)
         return identifier
 
     def source(self):
@@ -120,6 +177,9 @@ class ProjectStore:
             with self.connection:self.connection.execute('INSERT INTO runs(id,mode,status,started_at,input_fingerprint,config_fingerprint) VALUES(?,?,?,?,?,?)',
                 (identifier,mode,'running',utc_now(),input_fingerprint,config_fingerprint))
         except sqlite3.IntegrityError as exc:raise ProjectError('project_has_active_run') from exc
+        version=self.input_version()
+        if version and version['input_fingerprint']==input_fingerprint:
+            with self.connection:self.connection.execute('UPDATE runs SET input_version_id=? WHERE id=?',(version['id'],identifier))
         return identifier
 
     def finish_run(self,identifier,status,artifact=None,*,validate=None):

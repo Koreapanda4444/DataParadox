@@ -311,7 +311,24 @@ class MainWindow(QMainWindow):
         if self.project:self.project.close();self.project=None
         if self.project_lock:self.project_lock.unlock();self.project_lock=None
         if self.pending_project_lock:self.pending_project_lock.unlock();self.pending_project_lock=None
+        self.detach_view_models()
         self.diagnostic_log.record('application_closed');event.accept()
+
+    def detach_view_models(self):
+        """Detach Python virtual models while every native view is still alive."""
+        from PySide6.QtCore import QSignalBlocker
+        from PySide6.QtWidgets import QTableView
+        from .models import ReadOnlyTableModel
+        self._closing_models=[]
+        for table in self.findChildren(QTableView):
+            model=table.model()
+            if not isinstance(model,ReadOnlyTableModel):continue
+            selection=table.selectionModel()
+            block=QSignalBlocker(selection) if selection else None
+            table.setModel(None)
+            model.setParent(self)
+            self._closing_models.append(model)
+            if block is not None:del block
 
     def retranslate(self):
         for i,(key,_) in enumerate(PAGES):

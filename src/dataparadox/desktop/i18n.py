@@ -4,6 +4,27 @@ from PySide6.QtCore import QObject,Signal,QSettings
 from PySide6.QtWidgets import QApplication
 
 STRINGS={
+ 'quality.column':('Column', '열'),
+ 'quality.missing':('Missing', '결측'),
+ 'quality.missing_ratio':('Missing fraction', '결측 비율'),
+ 'quality.empty_strings':('Empty strings', '빈 문자열'),
+ 'quality.outer_whitespace':('Outer whitespace', '바깥 공백'),
+ 'quality.unique_nonnull':('Unique values', '고유값'),
+ 'quality.constant':('Constant', '상수'),
+ 'quality.high_cardinality':('Many unique values', '고유값 과다'),
+ 'quality.numeric_conversion_failures':('Non-numeric values', '숫자 변환 불가'),
+ 'quality.mixed_numeric_text':('Mixed numeric/text', '숫자·문자 혼합'),
+ 'quality.zero_numeric':('Numeric zero', '숫자 0'),
+ 'quality.negative_numeric':('Negative numbers', '음수'),
+
+ 'quality':('Quality','데이터 품질'),'quality_notice':('Read-only diagnostics. Counts describe the checked scope; no rows are repaired or removed.','읽기 전용 진단입니다. 건수는 검사 범위에 한정되며 행을 자동 보정·삭제하지 않습니다.'),
+ 'quality_sample':('Check first 10,000 rows','앞부분 10,000행 검사'),'quality_full':('Check all rows','전체 행 검사'),'quality_metric':('Check current metric too','현재 지표도 검사'),
+ 'quality_scope':('{scope} · {checked:,} / {total:,} rows · duplicate groups {groups:,}, participating rows {rows:,}','{scope} · {checked:,} / {total:,}행 · 중복 그룹 {groups:,}, 해당 행 {rows:,}'),
+ 'quality.first_rows_sample':('First-row sample','앞부분 표본'),'quality.full':('Full data','전체 데이터'),
+ 'quality_metric_summary':('Metric: {status} · {reasons}\nGroup warning (<5 valid rows): {small} · imbalance (>10:1 or absent group): {imbalanced}','지표: {status} · {reasons}\n집단 경고 (유효 행 5 미만): {small} · 불균형 (10:1 초과 또는 집단 없음): {imbalanced}'),
+ 'quality_inference':('Quality eligibility does not validate inference, independence or causality.','품질 적격성은 통계적 검증·독립성·인과성을 확정하지 않습니다.'),
+ 'quality_no_metric':('Metric not checked. Select a metric in Analysis setup to inspect its actual engine validity rules.','지표 미검사. 분석 설정에서 지표를 지정하면 실제 엔진 유효성 규칙을 검사할 수 있습니다.'),
+
  'excel_commit':('Approve private input copy','비공개 입력 사본 승인'),
  'excel_copy_consent':('Create a typed Parquet copy under:\n{destination}\nWorkbook size: {size} bytes (output size varies). The full selected range will be validated. The copy may contain sensitive data and remains on this device. The original workbook stays unchanged. Metric semantics and independence must be confirmed again. Continue?', '다음 위치에 자료형이 지정된 Parquet 사본을 만듭니다.\n{destination}\n통합 문서 크기: {size} 바이트 (출력 크기는 달라집니다). 선택 범위 전체를 검사합니다. 사본에 민감정보가 포함될 수 있으며 이 기기에 보관됩니다. 원본은 유지되고 지표 의미·독립성은 다시 확인해야 합니다. 계속할까요?'),
  'input_saved_delivery_interrupted':('Input saved; reopening after interrupted delivery.','입력 저장 완료 · 전달 중단 후 다시 여는 중입니다.'),

@@ -38,14 +38,16 @@ class DataPage(Page):
         self.profileView=ProfileView(self.prefs);self.tabs.addTab(self.profileView,self.prefs.text('profile'));self.tabs.addTab(self.profileText,'JSON');self.layout.addWidget(self.tabs,1)
         self.nextButton=self.button('nav.setup',lambda:window.navigate('setup'));self.layout.addWidget(self.nextButton);self.nextButton.setEnabled(False)
         from .excel_panel import ExcelPanel
+        from .quality_panel import QualityPanel
+        self.qualityPanel=QualityPanel(window);self.tabs.addTab(self.qualityPanel,self.prefs.text("quality"))
         self.excelPanel=ExcelPanel(window);self.tabs.addTab(self.excelPanel,self.prefs.text('excel'));self.tabs.currentChanged.connect(self.tab_changed)
 
 
     def tab_changed(self,*_):
-        excel=self.tabs.currentWidget()==self.excelPanel;self.csvOptions.setVisible(not excel);self.referenceNotice.setVisible(not excel)
+        source=self.tabs.currentWidget()==self.previewContainer;self.csvOptions.setVisible(source);self.referenceNotice.setVisible(source)
 
     def clear_input(self):
-        self.excelPanel.clear()
+        self.excelPanel.clear();self.qualityPanel.clear()
         self.sourceLabel.setText('—');self.connectionLabel.setText(self.prefs.text('no_input_selected'));self.profileText.clear();self.profileView.clear_input();self.previewModel.replace([],[])
         self.lastPage=None;self.previewOffset=0;self.previewColumnOffset=0;self.pageLabel.setText('—');self.filterValue.clear();self.sortColumn.clear();self.filterColumn.clear()
         self.copyCheck.setChecked(False);self.separator.setText(',');self.nulls.setText('NA,NULL,null');self.nextButton.setEnabled(False)
@@ -107,4 +109,4 @@ class DataPage(Page):
         if hasattr(self,'connectionLabel'):
             dataset=getattr(self.window,'dataset',None);self.connectionLabel.setText(self.prefs.text(dataset.get('source_status','connected') if dataset else 'no_input_selected'))
         if hasattr(self,'tabs'):
-            self.tabs.setTabText(0,self.prefs.text('source'));self.tabs.setTabText(1,self.prefs.text('profile'));self.tabs.setTabText(3,self.prefs.text('excel'))
+            self.tabs.setTabText(0,self.prefs.text('source'));self.tabs.setTabText(1,self.prefs.text('profile'));self.tabs.setTabText(3,self.prefs.text('quality'));self.tabs.setTabText(4,self.prefs.text('excel'))

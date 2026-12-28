@@ -71,7 +71,7 @@ class MainWindow(QMainWindow):
         from .coverage_page import CoveragePage
         self.replace_page('coverage',CoveragePage(self))
         from .history_page import HistoryPage
-        self.replace_page('history',HistoryPage(self));self.jobs=JobManager(self);self.jobs.busyChanged.connect(self.pages['data'].excelPanel.set_busy)
+        self.replace_page('history',HistoryPage(self));self.jobs=JobManager(self);self.jobs.busyChanged.connect(self.pages['data'].excelPanel.set_busy);self.jobs.busyChanged.connect(self.pages['data'].qualityPanel.set_busy)
         self.jobs.progress.connect(self.pages['run'].on_progress);self.jobs.busyChanged.connect(self.pages['run'].on_busy)
         self.jobs.completed.connect(self._job_completed);self.jobs.failed.connect(self._job_failed)
         from .widgets import EmptyState
@@ -179,6 +179,7 @@ class MainWindow(QMainWindow):
         elif request.action in ('export','bundle_reproduce'):
             import json
             self.pages['history'].refresh();self.pages['history'].result.setText(json.dumps(result.payload,ensure_ascii=False));self.navigate('history')
+        elif request.action=='quality':self.pages['data'].qualityPanel.accept(result.payload)
         elif request.action=='excel_inspect':self.pages['data'].excelPanel.accept_metadata(result.payload)
         elif request.action=='excel_preview':self.pages['data'].excelPanel.accept_preview(result.payload)
         elif request.action in ('inspect','excel_commit'):self.accept_input(result.payload)
@@ -221,6 +222,7 @@ class MainWindow(QMainWindow):
             value,_=self.project.configuration('metric')
             if value:self.project.save_configuration('metric',value,confirmed=False)
         self.project.set('last_confirmed_source',metadata['input_fingerprint'])
+        self.pages["data"].qualityPanel.clear()
         self.dataset=metadata
         paths=self.sourceWatcher.files()
         if paths:self.sourceWatcher.removePaths(paths)
@@ -229,7 +231,7 @@ class MainWindow(QMainWindow):
         if hasattr(self.pages['setup'],'set_dataset'):self.pages['setup'].set_dataset(metadata)
         self.restore_run_configuration();self.navigate('data')
         if version_id:self.pages['data'].tabs.setCurrentWidget(self.pages['data'].previewContainer)
-        self.pages['data'].excelPanel.set_busy(self.jobs.busy)
+        self.pages['data'].excelPanel.set_busy(self.jobs.busy);self.pages['data'].qualityPanel.set_busy(self.jobs.busy)
 
     def restore_run_configuration(self):
         if not self.project:return

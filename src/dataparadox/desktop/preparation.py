@@ -22,4 +22,7 @@ def execute_preparation(request, *, cancelled=None, progress=None):
     if request.action=="excel_commit":
         from .prepared_inputs import commit_workbook
         return commit_workbook(request,cancelled=cancelled,progress=progress),"input"
+    if request.action=="quality":
+        from .quality import diagnose
+        return diagnose(request.payload,cancelled=cancelled,progress=progress),"quality"
     raise PreparationError("preparation_unavailable")

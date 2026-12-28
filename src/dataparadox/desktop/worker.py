@@ -15,11 +15,22 @@ from .services import DesktopService,validate_result_artifact
 def main(argv=None):
     parser=argparse.ArgumentParser();parser.add_argument('request_file');args=parser.parse_args(argv)
     path=Path(args.request_file).resolve();root=path.parent;cancel_file=root/'cancel.flag';sequence=0;last_emit=0.;last_phase=None
-    request=JobRequest.model_validate_json(path.read_text(encoding='utf-8'))
+    raw_request={}
+    try:
+        raw_request=json.loads(path.read_text(encoding='utf-8'))
+        request=JobRequest.model_validate(raw_request)
+    except Exception:
+        from uuid import UUID
+        def safe_id(key):
+            try:return str(UUID(str(raw_request.get(key))))
+            except Exception:return None
+        code='protocol_version_mismatch' if isinstance(raw_request,dict) and raw_request.get('desktop_protocol_version',2)!=2 else 'invalid_worker_request'
+        event=JobEvent(job_id=safe_id('job_id') or '00000000-0000-0000-0000-000000000000',project_id=safe_id('project_id'),run_id=safe_id('run_id'),sequence=1,event='failed',phase='done',status='failed',error_code=code)
+        sys.stdout.write(event.model_dump_json()+'\n');sys.stdout.flush();return 1
     def emit(event,phase,**values):
         nonlocal sequence
         sequence+=1
-        item=JobEvent(job_id=request.job_id,sequence=sequence,event=event,phase=phase,**values)
+        item=JobEvent(job_id=request.job_id,project_id=request.project_id,run_id=request.run_id,sequence=sequence,event=event,phase=phase,**values)
         sys.stdout.write(item.model_dump_json()+'\n');sys.stdout.flush()
     def progress(phase,**counts):
         nonlocal last_emit,last_phase
@@ -47,6 +58,8 @@ def main(argv=None):
         if cancel_file.exists():emit('cancelled','cancelling',status='cancelled');return 2
         # Raw exception strings can contain source rows or paths and are never sent to the GUI/log.
         code='permission_denied' if isinstance(exc,PermissionError) else 'disk_full' if isinstance(exc,OSError) and exc.errno==28 else 'input_changed' if type(exc).__name__=='InputError' else 'operation_failed'
+        from .preparation import PreparationError
+        if isinstance(exc,PreparationError):code=exc.code
         emit('failed','done',status='failed',error_code=code);return 1
 
 

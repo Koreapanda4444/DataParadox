@@ -132,7 +132,10 @@ class DesktopService:
     def execute(self,request,*,cancelled=None,progress=None):
         request=request if isinstance(request,JobRequest) else JobRequest.model_validate(request)
         p=request.payload;action=request.action
-        if action=='inspect':payload=inspect_input(**p);kind='input'
+        if action in ('excel_inspect','excel_preview','excel_commit','quality','prep_preview','prep_commit'):
+            from .preparation import execute_preparation
+            payload,kind=execute_preparation(request,cancelled=cancelled,progress=progress)
+        elif action=='inspect':payload=inspect_input(**p);kind='input'
         elif action=='preview':payload=query_page(p);kind='preview'
         elif action=='verify_source':payload=verify_reference(p['source_path'],p['input_fingerprint']);kind='verification'
         elif action=='project_create':
@@ -186,4 +189,4 @@ class DesktopService:
                 if not re.fullmatch(r'[a-z][a-z0-9_]{0,100}',payload['reason_code']):payload['reason_code']='holdout_validation_blocked'
             kind='holdout'
         else:raise ValueError('action_not_yet_connected')
-        return JobResult(job_id=request.job_id,action=action,result_type=kind,payload=payload,engine_validation='validated' if kind=='artifact' else 'not_applicable')
+        return JobResult(job_id=request.job_id,project_id=request.project_id,run_id=request.run_id,action=action,result_type=kind,payload=payload,engine_validation='validated' if kind=='artifact' else 'not_applicable')

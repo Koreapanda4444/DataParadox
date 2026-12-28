@@ -1,0 +1,16 @@
+"""Data preparation dispatcher. Backends are enabled as each unit is verified."""
+ERROR_CODES=frozenset({"preparation_unavailable","preparation_cancelled","workbook_unsupported_format",
+    "workbook_corrupt_or_encrypted","workbook_budget_exceeded","workbook_source_changed",
+    "workbook_formulas_blocked","workbook_header_mapping_required","workbook_sheet_not_found",
+    "workbook_external_links","workbook_type_conversion_failed","input_approval_required",
+    "input_lineage_blocked","recipe_invalid","recipe_conversion_failed"})
+
+
+class PreparationError(ValueError):
+    def __init__(self,code):
+        if code not in ERROR_CODES:raise ValueError("unknown_preparation_error")
+        self.code=code;super().__init__(code)
+
+
+def execute_preparation(request, *, cancelled=None, progress=None):
+    raise PreparationError("preparation_unavailable")

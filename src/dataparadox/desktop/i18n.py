@@ -308,3 +308,9 @@ STRINGS.update({'expected_ledger':('Expected ledger identifier','예상 원장 �
  'exhaustive_within_declared_space':('Exhaustive only within declared space','선언 공간 내 전수 평가')})
 
 STRINGS.update({'single_split_column':('One split column','단일 분할 열'),'private category':('Private condition','비공개 조건')})
+
+STRINGS.update({'phase.inspecting_workbook':('Inspecting workbook','통합 문서 검사'),
+ 'phase.preparing':('Preparing an approved analysis input','승인된 분석 입력 준비'),
+ 'phase.quality':('Checking data quality','데이터 품질 검사'),
+ 'error.protocol_version_mismatch':('GUI and worker protocols differ. Restore the complete application folder.','GUI와 워커 프로토콜이 다릅니다. 프로그램 폴더 전체를 복원하세요.'),
+ 'error.project_changed':('The project changed; the previous task response was discarded.','프로젝트가 바뀌어 이전 작업 응답을 반영하지 않았습니다.')})

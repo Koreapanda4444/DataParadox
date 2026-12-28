@@ -26,7 +26,8 @@ class JobManager(QObject):
 
     def start(self,action,payload,*,project_path=None,run_id=None):
         if self.busy:raise ValueError('job_already_running')
-        request=JobRequest(action=action,payload=payload,project_path=project_path,run_id=run_id);folder=Path(tempfile.mkdtemp(prefix='dataparadox-job-'))
+        project=getattr(self.parent(),'project',None)
+        request=JobRequest(action=action,payload=payload,project_path=project_path,project_id=project.get('project_id') if project else None,run_id=run_id);folder=Path(tempfile.mkdtemp(prefix='dataparadox-job-'))
         atomic_write(folder/'request.json',request.model_dump_json()+'\n')
         self.request=request;self.folder=folder;self.last_folder=folder;self.buffer=b'';self.sequence=0;self.result_event=None;self.cancel_requested=False;self.abort_reason=None
         process=QProcess(self);self.process=process;self._active=True
@@ -49,7 +50,12 @@ class JobManager(QObject):
         while b'\n' in self.buffer:
             line,self.buffer=self.buffer.split(b'\n',1)
             try:
-                event=JobEvent.model_validate_json(line)
+                raw_event=json.loads(line)
+                if raw_event.get('desktop_protocol_version')!=2:self._abort_protocol('protocol_version_mismatch');return
+                event=JobEvent.model_validate(raw_event)
+                if event.project_id!=self.request.project_id or event.run_id!=self.request.run_id:raise ValueError('event_project_or_run_mismatch')
+                project=getattr(self.parent(),'project',None)
+                if self.request.project_id and (not project or project.get('project_id')!=self.request.project_id):self._abort_protocol('project_changed');return
                 if event.job_id!=job_id or event.sequence!=self.sequence+1:raise ValueError('event_identity_or_order')
                 if event.total_count is not None and event.processed_count is not None and event.processed_count>event.total_count:raise ValueError('invalid_progress_range')
                 self.sequence=event.sequence
@@ -57,7 +63,8 @@ class JobManager(QObject):
                 self.progress.emit(event)
             except Exception:self._abort_protocol();return
 
-    def _abort_protocol(self):
+    def _abort_protocol(self,reason='result_integrity_failed'):
+        self.abort_reason=reason
         if self.process:self.process.kill()
         self.result_event=None
 
@@ -76,7 +83,7 @@ class JobManager(QObject):
                 raw=target.read_bytes()
                 if byte_fingerprint(raw)!=event.result_fingerprint:raise ValueError('result_fingerprint_mismatch')
                 result=JobResult.model_validate_json(raw)
-                if result.job_id!=job_id or result.action!=request.action:raise ValueError('result_identity_mismatch')
+                if result.job_id!=job_id or result.action!=request.action or result.project_id!=request.project_id or result.run_id!=request.run_id:raise ValueError('result_identity_mismatch')
                 if result.result_type=='artifact' and result.engine_validation!='validated':raise ValueError('missing_worker_validation')
             elif self.cancel_requested:error='cancelled'
         except Exception:result=None;error='result_integrity_failed'

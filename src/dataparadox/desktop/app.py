@@ -192,7 +192,10 @@ class MainWindow(QMainWindow):
         if hasattr(self,'consume_job_failure'):self.consume_job_failure(request,code)
         self.diagnostic_log.record('job_cancelled' if code=='cancelled' else 'job_failed')
         if self.last_error=='canonical_saved_delivery_interrupted':self.statusBar().showMessage(self.prefs.text('canonical_preserved'))
-        elif code!='cancelled':self.statusBar().showMessage(self.prefs.text('error')+' · '+code)
+        elif code!='cancelled':
+            from .i18n import STRINGS
+            message=self.prefs.text('error.'+code) if 'error.'+code in STRINGS else self.prefs.text('error')+' · '+code
+            self.statusBar().showMessage(message)
         if self._close_after_job:QTimer.singleShot(0,self.close)
 
     def accept_input(self,metadata):

@@ -19,3 +19,14 @@ def test_closing_detaches_virtual_models_before_native_views_are_deleted(qapp,tm
         w.deleteLater();del tables,w;gc.collect()
         QCoreApplication.sendPostedEvents(None,QEvent.Type.DeferredDelete)
         qapp.processEvents();gc.collect()
+
+
+def test_registered_window_survives_gc_while_native_events_still_reference_it(qtbot,tmp_path):
+    import weakref
+    import shiboken6
+    w=MainWindow(Preferences(QSettings(str(tmp_path/"gc.ini"),QSettings.Format.IniFormat)))
+    qtbot.addWidget(w);w.show();reference=weakref.ref(w)
+    del w;gc.collect()
+    assert reference() is not None and shiboken6.isValid(reference())
+    QCoreApplication.processEvents()
+    assert reference().pages["overview"].countModel.rowCount()==0

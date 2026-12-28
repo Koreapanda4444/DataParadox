@@ -84,7 +84,7 @@ class OverviewPage(Page):
         self.cards['claim_flip'].set_content(p.text('claim_flip'),p.state(summary['claim_flip_search_status']),p.text('witness_count')+': '+display_number(summary['counters']['witness_item_count']))
         self.cards['validation'].set_content(p.text('validation'),'\n'.join(p.state(state) for state in summary['validation_statuses']))
         manifest=summary['manifest'];self.cards['coverage'].set_content(p.text('coverage'),p.state(manifest.get('search_status','not_applicable')),
-            'exhaustive_within_declared_space='+str(manifest.get('exhaustive_within_declared_space','—')))
+            p.text('exhaustive_within_declared_space')+' · '+p.state(manifest.get('exhaustive_within_declared_space')))
         self.cards['causality'].set_content(p.text('causality'),p.state(summary['causal_status']))
         labels={'finding_object_count':'finding_count','finding_count':'finding_candidate_count','candidate_count':'candidate_count','executed_count':'executed_count','witness_item_count':'witness_count'}
         self.countModel.replace([p.text('definition'),p.text('value')],[[p.text(labels[key]),value] for key,value in summary['counters'].items()])

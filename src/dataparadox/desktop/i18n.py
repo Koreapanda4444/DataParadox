@@ -296,3 +296,13 @@ STRINGS.update({'review_threshold':('Review threshold and allowed transformation
  'distance':('Remaining strict-boundary distance','엄격 기준까지 거리'),'threshold status':('Threshold status','임계 판정'),
  'scope':('Evaluated scope','평가 범위'),'support A':('Support A','지원량 A'),'support B':('Support B','지원량 B'),
  'flip type':('Flip type','역전 유형')})
+
+STRINGS.update({'expected_ledger':('Expected ledger identifier','예상 원장 식별자'),
+ 'ledger_reason_details':('Inspect the ledger reason in technical details','원장 사유는 기술 상세에서 확인'),
+ 'frames_notice':('Population identity is separate from claim status and changed estimands. Unknown identity is not equality.','모집단 일치는 주장 판정·분석 대상량 변경과 별개입니다. 미상은 동일하다는 뜻이 아닙니다.'),
+ 'universe_size':('Declared universe size','선언 공간 크기'),'candidate_count':('Generated candidates','생성 후보 수'),
+ 'executed_count':('Evaluated candidates','평가 완료 후보 수'),'finding_count':('Candidates with findings','발견 있는 후보 수'),
+ 'no_finding_count':('Evaluated without findings','평가 후 발견 없음'),'ineligible_count':('Ineligible','부적격 후보 수'),
+ 'deferred_count':('Deferred','판단 보류 후보 수'),'budget_not_evaluated_count':('Not evaluated within budget','예산 내 미평가 후보 수'),
+ 'execution_error_count':('Evaluation errors','평가 오류 수'),'enumeration_complete':('Enumeration completed','후보 열거 완료'),
+ 'exhaustive_within_declared_space':('Exhaustive only within declared space','선언 공간 내 전수 평가')})

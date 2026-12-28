@@ -306,3 +306,5 @@ STRINGS.update({'expected_ledger':('Expected ledger identifier','예상 원장 �
  'deferred_count':('Deferred','판단 보류 후보 수'),'budget_not_evaluated_count':('Not evaluated within budget','예산 내 미평가 후보 수'),
  'execution_error_count':('Evaluation errors','평가 오류 수'),'enumeration_complete':('Enumeration completed','후보 열거 완료'),
  'exhaustive_within_declared_space':('Exhaustive only within declared space','선언 공간 내 전수 평가')})
+
+STRINGS.update({'single_split_column':('One split column','단일 분할 열'),'private category':('Private condition','비공개 조건')})

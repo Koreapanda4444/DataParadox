@@ -40,7 +40,7 @@ class AlternativesPage(Page):
 
     def render(self):
         for model in self.models.values():model.replace([],[])
-        for plot in self.plots.values():plot.clear();plot.setRange(xRange=(0,1),yRange=(0,1),padding=0);plot.enableAutoRange()
+        for plot in self.plots.values():plot.clear();plot.setToolTip('');plot.setAccessibleDescription('');plot.setLabel('left','');plot.setLabel('bottom','');plot.getAxis('bottom').setTicks([]);plot.setRange(xRange=(0,1),yRange=(0,1),padding=0);plot.enableAutoRange()
         if not self.presenter:return
         artifact=self.presenter.artifact
         if not self.presenter.is_audit:
@@ -48,7 +48,7 @@ class AlternativesPage(Page):
             self.minimumModel.replace([],[]);return
         family=self.family.currentData();mapping={c['candidate_id']:c for c in artifact['candidates']}
         self.status.setText(self.prefs.state(artifact['manifest']['claim_flip_search_status'])+'\n'+self.prefs.state(artifact['flip_frontier'].get('frontier_completeness','not_evaluated')))
-        self.minimumModel.replace([self.prefs.text('family'),'minimality','space'],[[self.prefs.state(name),self.prefs.state(state),artifact['flip_frontier'].get('families',{}).get(name,{}).get('declared_space_name','declared family')]
+        self.minimumModel.replace([self.prefs.text('family'),'minimality','space'],[[self.prefs.state(name),self.prefs.state(state),self.prefs.text(artifact['flip_frontier'].get('families',{}).get(name,{}).get('declared_space_name','space'))]
             for name,state in artifact['claim_flip_summary']['minimality_status_by_family'].items() if family=='all' or family==name])
         safe=evidence_view(artifact)['status']=='displayable_local_aggregates';allowed=safe or self.sensitive.isChecked()
         def include(item):return family=='all' or mapping[item['candidate_id']]['transform_family']==family
@@ -80,9 +80,12 @@ class AlternativesPage(Page):
         def cost_amount(value,row):
             return (format(value*100,'.2f')+' %' if 'fraction' in str(row[4]) else str(value)) if isinstance(value,(int,float)) else str(value)
         for key,model in self.models.items():model.formatters={0:lambda value,row:self.prefs.state(value)}
+        self.models['witnesses'].formatters[3]=lambda value,row:self.prefs.text(value) if value=='private category' else str(value)
+        self.models['near_miss'].formatters[2]=lambda value,row:self.prefs.text(value) if value=='private category' else str(value)
         self.models['witnesses'].formatters.update({5:cost_amount,7:amount,4:lambda value,row:self.prefs.text(value)})
         self.models['near_miss'].formatters.update({3:amount,6:amount})
         self.models['frontier'].formatters.update({4:lambda value,row:self.prefs.text(value),6:amount})
+        self.minimumTable.setColumnWidth(1,320)
         self.show_identifiers();self.update_empty_state()
 
     def show_identifiers(self,*_):

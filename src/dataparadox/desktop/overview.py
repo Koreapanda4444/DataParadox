@@ -46,6 +46,8 @@ class OverviewPage(Page):
         super().resizeEvent(event)
         if not hasattr(self,'cards'):return
         columns=1 if self.width()<600 else 2 if self.width()<880 else 3
+        if getattr(self,'_columns',None)==columns:return
+        self._columns=columns
         for index,card in enumerate(self.cards.values()):self.grid.addWidget(card,index//columns,index%columns)
 
     def open_explanation(self,key):

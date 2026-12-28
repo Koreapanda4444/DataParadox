@@ -43,7 +43,7 @@ def test_alternatives_separate_cost_families_and_preserve_strict_boundary(qtbot,
     assert page.models['witnesses'].rowCount()==2
     assert sorted(row[5] for row in page.models['witnesses'].rows)==[.35,.65]
     boundary=audit(ROOT/'examples/simpson.csv',metric,load_config(ROOT/'examples/claim_m010.yaml')|{'minimum_effect':'0.05'})
-    page.family.setCurrentIndex(0);w.display_artifact(boundary)
+    page.family.setCurrentIndex(0);w.display_artifact(boundary);page.sensitivity_confirmed=True;page.sensitive.setChecked(True)
     assert page.models['near_miss'].rowCount()==2 and all(row[3]==0 for row in page.models['near_miss'].rows)
     assert all(row[5]==w.prefs.state('boundary_not_flipped') for row in page.models['near_miss'].rows)
 
@@ -154,3 +154,36 @@ def test_coverage_accounting_is_readable_and_does_not_replace_unknown_with_zero(
     assert all('_count' not in str(row[0]) for row in rows)
     assert page.trees['coverage'].isHidden()
     assert '공간 밖' in page.primary['coverage'].text()
+
+
+def test_run_switch_resets_consent_axes_tooltips_accessibility_and_copy(qtbot,tmp_path,qapp):
+    from PySide6.QtCore import QSettings
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    metric=load_config(ROOT/'examples/metric.yaml');claim=load_config(ROOT/'examples/claim_m010.yaml')
+    w=MainWindow(Preferences(QSettings(str(tmp_path/'run-privacy.ini'),QSettings.Format.IniFormat)));qtbot.addWidget(w)
+    w.display_artifact(audit(ROOT/'examples/simpson.csv',metric,claim))
+    page=w.pages['evidence'];page.sensitivity_confirmed=True;page.sensitive.setChecked(True)
+    page.tables['subgroups'].selectRow(0)
+    assert page.rateChart.toolTip()
+    w.display_artifact(audit(ROOT/'examples/simpson.csv',metric,claim|{'minimum_effect':'0.05'}))
+    assert not page.sensitive.isChecked() and not page.sensitivity_confirmed
+    assert 'easy' not in page.rateChart.toolTip()+page.rateChart.accessibleDescription()
+    ticks=str(page.rateChart.getAxis('bottom')._tickLevels)
+    assert 'easy' not in ticks and 'hard' not in ticks
+    page.tables['subgroups'].copy_selection()
+    assert 'easy' not in qapp.clipboard().text()
+
+
+def test_result_sort_selection_and_tab_survive_live_language_change(qtbot,tmp_path):
+    from PySide6.QtCore import QSettings,Qt
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    w=MainWindow(Preferences(QSettings(str(tmp_path/'live-result.ini'),QSettings.Format.IniFormat)));qtbot.addWidget(w)
+    w.display_artifact(audit(ROOT/'examples/simpson.csv',load_config(ROOT/'examples/metric.yaml'),load_config(ROOT/'examples/claim_m010.yaml')))
+    page=w.pages['evidence'];page.sensitivity_confirmed=True;page.sensitive.setChecked(True)
+    page.tables['subgroups'].sortByColumn(0,Qt.SortOrder.DescendingOrder);page.tables['subgroups'].selectRow(0)
+    identifier=page.selected_group_id;page.tabs.setCurrentIndex(1)
+    w.prefs.update(language='en',theme='dark')
+    assert page.selected_group_id==identifier and page.tabs.currentIndex()==1
+    assert page.models['subgroups'].rows[0][0]=='hard'

@@ -36,24 +36,6 @@ class Page(QWidget):
                 if index<widget.count():widget.setItemText(index,self.prefs.text(key))
             if draft is not None:widget.setEditText(draft)
             del block
-        # Keep selection and scroll when subclasses rebuild translated projections.
-        from PySide6.QtCore import QTimer
-        snapshots=[]
-        for table in self.findChildren(QTableView):
-            model=table.model()
-            if not model:continue
-            selected=[index.data(__import__('PySide6.QtCore',fromlist=['Qt']).Qt.ItemDataRole.UserRole) for index in table.selectionModel().selectedRows()]
-            snapshots.append((table,selected,table.verticalScrollBar().value(),table.horizontalScrollBar().value()))
-        def restore():
-            import shiboken6
-            from PySide6.QtCore import Qt
-            for table,selected,v,h in snapshots:
-                if not shiboken6.isValid(table):continue
-                model=table.model()
-                for row in range(model.rowCount()):
-                    if model.index(row,0).data(Qt.ItemDataRole.UserRole) in selected:table.selectRow(row)
-                table.verticalScrollBar().setValue(v);table.horizontalScrollBar().setValue(h)
-        QTimer.singleShot(0,self,restore)
 
 
 
@@ -67,6 +49,17 @@ def configure_table(table):
     table.horizontalHeader().setStretchLastSection(True);table.verticalHeader().setVisible(False);table.verticalHeader().setDefaultSectionSize(36)
     table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
     table.setColumnWidth(0,260)
+    from PySide6.QtGui import QShortcut,QKeySequence
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtCore import Qt
+    def copy_selection():
+        indexes=table.selectionModel().selectedIndexes() if table.selectionModel() else []
+        rows={}
+        for index in indexes:
+            if not table.isColumnHidden(index.column()):rows.setdefault(index.row(),[]).append((index.column(),str(index.data() or '')))
+        QApplication.clipboard().setText('\n'.join('\t'.join(value for _,value in sorted(rows[row])) for row in sorted(rows)))
+    shortcut=QShortcut(QKeySequence.StandardKey.Copy,table);shortcut.setContext(Qt.ShortcutContext.WidgetShortcut);shortcut.activated.connect(copy_selection)
+    table.copy_selection=copy_selection
 
 
 class EmptyState(QWidget):

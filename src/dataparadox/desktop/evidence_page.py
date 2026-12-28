@@ -22,6 +22,7 @@ class EvidencePage(Page):
         self.candidateChoice=QComboBox();self.candidateChoice.setMinimumWidth(0);self.candidateChoice.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon);self.candidateChoice.currentIndexChanged.connect(self.choose_candidate);self.layout.addWidget(self.candidateChoice)
         self.groupFilter=QLineEdit();self.groupPage=QSpinBox();self.groupPage.setMinimum(1)
         row=QHBoxLayout();row.addWidget(self.groupFilter,1);row.addWidget(self.groupPage);self.groupCount=QLabel();row.addWidget(self.groupCount);self.layout.addLayout(row)
+        self.groupRow=row
         self.groupFilter.textChanged.connect(lambda:self.render_candidate());self.groupPage.valueChanged.connect(lambda:self.render_candidate())
         self.chartMode=self.combo([('rates','rates'),('difference','difference')]);self.layout.addWidget(self.chartMode);self.chartMode.currentIndexChanged.connect(self.render_candidate)
         self.tabs=QTabWidget();self.tables={};self.models={};self.visible_groups=[];self.selected_group_id=None
@@ -40,12 +41,20 @@ class EvidencePage(Page):
         self.rateChart.scene().sigMouseClicked.connect(self.chart_clicked)
         self.compositionSummary=QLabel();self.compositionSummary.setWordWrap(True);self.tabs.widget(1).layout().insertWidget(0,self.compositionSummary)
         self.retranslate()
+        for widget in (self.sensitive,self.notice,self.technical,self.candidateChoice,self.chartMode):self.layout.removeWidget(widget)
+        self.layout.removeItem(self.groupRow)
+        for widget in (self.groupFilter,self.groupPage,self.groupCount):self.groupRow.removeWidget(widget)
+        row=QHBoxLayout();row.addWidget(self.sensitive);row.addWidget(self.notice,1);self.layout.insertLayout(1,row)
+        row=QHBoxLayout();row.addWidget(self.candidateChoice,1);row.addWidget(self.technical);self.layout.insertLayout(2,row)
+        row=QHBoxLayout();row.addWidget(self.groupFilter,1);row.addWidget(self.groupPage);row.addWidget(self.groupCount);row.addWidget(self.chartMode);self.chartMode.setMaximumWidth(200);self.layout.insertLayout(3,row)
 
     def sensitive_changed(self,checked):
         if checked and not self.sensitivity_confirmed:
             answer=QMessageBox.warning(self,self.prefs.text('show_sensitive'),self.prefs.text('sensitive_notice'),QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No)
             if answer!=QMessageBox.StandardButton.Yes:self.sensitive.setChecked(False);return
             self.sensitivity_confirmed=True
+        if not checked:
+            block=QSignalBlocker(self.groupFilter);self.groupFilter.clear();del block
         self.render_candidate()
 
     def set_presenter(self,presenter):
@@ -93,9 +102,10 @@ class EvidencePage(Page):
     def clear_charts(self):
         self.chart_rows=[]
         for chart in (self.rateChart,self.contributionChart):
-            chart.clear();chart.setLabel('left','');chart.getAxis('bottom').setTicks([]);chart.setRange(xRange=(0,1),yRange=(0,1),padding=0);chart.enableAutoRange()
+            chart.clear();chart.setToolTip('');chart.setAccessibleDescription('');chart.setLabel('left','');chart.getAxis('bottom').setTicks([]);chart.setRange(xRange=(0,1),yRange=(0,1),padding=0);chart.enableAutoRange()
 
     def render_candidate(self):
+        old_group=getattr(self,'selected_group_id',None)
         self.clear_charts();self.rateChart.setToolTip('');self.rateChart.setAccessibleDescription('');self.groupHighlight=None
         for model in self.models.values():model.replace([],[])
         if not self.presenter:return
@@ -174,6 +184,10 @@ class EvidencePage(Page):
             details={'evidence':selected_evidence,'candidate':candidate} if selected_evidence else {'candidate':candidate}
             self.fill_tree(self.detailTree.invisibleRootItem(),details)
         else:QTreeWidgetItem(self.detailTree,[self.prefs.text('show_sensitive'),self.prefs.text('sensitive_notice')])
+        if old_group in self.visible_groups:
+            target=self.visible_groups.index(old_group);model=self.models['subgroups']
+            for row in range(model.rowCount()):
+                if model.source_row(row)==target:self.tables['subgroups'].selectRow(row);self.select_group_row(row);break
 
     def select_group_row(self,row):
         model=self.models['subgroups'];index=model.source_row(row)

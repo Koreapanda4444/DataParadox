@@ -1,0 +1,87 @@
+{
+  "before_source": "a876de8622145ea23353a640646a173876acd5bb",
+  "after": "C43 working source",
+  "platform": "Linux Qt offscreen",
+  "captures": [
+    {
+      "path": "after/alternatives-m0.png",
+      "size": [
+        1280,
+        900
+      ],
+      "sha256": "f684e4e3bd1bc46bd188d74c1c8ba41645a8a3f63cf7b4ec0937bda1789f2eaa"
+    },
+    {
+      "path": "after/coverage.png",
+      "size": [
+        1280,
+        900
+      ],
+      "sha256": "0a1386319a2b3e66f02c0500f84818faf79f236818972c35d02ffb140672b1fe"
+    },
+    {
+      "path": "after/evidence.png",
+      "size": [
+        1280,
+        900
+      ],
+      "sha256": "8d5c49aa745be523ae6058b238b0b1a4066707a74ec8e365a96189c6c090d8fe"
+    },
+    {
+      "path": "after/history.png",
+      "size": [
+        1280,
+        900
+      ],
+      "sha256": "dd1bfc92a0837b58ab296ec0ebd2be1c6248dfb1c31e6cdfe2bdf6fec9c218fc"
+    },
+    {
+      "path": "after/overview-m0.png",
+      "size": [
+        1280,
+        900
+      ],
+      "sha256": "895f86f1158dba015961a4a423127206b54708b2adae9a439a29d668a2ce9e8e"
+    },
+    {
+      "path": "before/alternatives-m0.png",
+      "size": [
+        1280,
+        900
+      ],
+      "sha256": "57cbcbe74f24133acd6263c2038cfcbc76a3a82ded1725f2350b11116ea24f5c"
+    },
+    {
+      "path": "before/coverage.png",
+      "size": [
+        1280,
+        900
+      ],
+      "sha256": "699cf701b95985f85cc5f91d35d6c17e3a572cdaf7243b5167b6a8127a8faa5e"
+    },
+    {
+      "path": "before/evidence.png",
+      "size": [
+        1280,
+        900
+      ],
+      "sha256": "166c19c30fdf19523e945b5698499d25fee20e8c92612a2b6fd994c4fa2dfc4b"
+    },
+    {
+      "path": "before/history.png",
+      "size": [
+        1280,
+        900
+      ],
+      "sha256": "4adcefcbd6962e9f18f2cf53147337519512b0adf90cc83391551908180f437e"
+    },
+    {
+      "path": "before/overview-m0.png",
+      "size": [
+        1280,
+        900
+      ],
+      "sha256": "46bb736746888a33b39aa6eeed2a217a2cd84a2b25be0a4c16600678d3ae7479"
+    }
+  ]
+}

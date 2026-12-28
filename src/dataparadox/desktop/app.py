@@ -92,6 +92,12 @@ class MainWindow(QMainWindow):
 
 
     def display_artifact(self,artifact):
+        previous=getattr(self,'artifact',None)
+        if previous is None or previous.get('run',{}).get('run_id',previous.get('run_id'))!=artifact.get('run',{}).get('run_id',artifact.get('run_id')) or previous is not artifact:
+            from PySide6.QtCore import QSignalBlocker
+            for key in ('evidence','alternatives'):
+                page=self.pages[key];block=QSignalBlocker(page.sensitive);page.sensitive.setChecked(False);del block;page.sensitivity_confirmed=False
+            evidence=self.pages['evidence'];block=QSignalBlocker(evidence.groupFilter);evidence.groupFilter.clear();del block
         for key in ('overview','evidence','alternatives','coverage'):
             state=getattr(self.pages[key],'emptyState',None)
             if state:state.hide()

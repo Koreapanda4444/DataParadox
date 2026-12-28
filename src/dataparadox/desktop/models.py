@@ -8,7 +8,23 @@ class ReadOnlyTableModel(QAbstractTableModel):
     def __init__(self,headers=(),rows=(),parent=None):
         super().__init__(parent);self.headers=list(headers);self.rows=list(rows);self.source_rows=list(range(len(self.rows)))
     def replace(self,headers,rows):
-        self.beginResetModel();self.headers=list(headers);self.rows=list(rows);self.source_rows=list(range(len(self.rows)));self.endResetModel()
+        from PySide6.QtCore import QSignalBlocker
+        table=self.parent();selection=table.selectionModel() if table and hasattr(table,'selectionModel') else None
+        selected=[self.source_row(i.row()) for i in selection.selectedRows()] if selection else []
+        block=QSignalBlocker(selection) if selection else None
+        self.beginResetModel();self.headers=list(headers);self.rows=list(rows);self.source_rows=list(range(len(self.rows)));self.endResetModel();self.size_description_column()
+        if table and hasattr(table,'isSortingEnabled') and table.isSortingEnabled():
+            self.sort(table.horizontalHeader().sortIndicatorSection(),table.horizontalHeader().sortIndicatorOrder())
+        if table and selection:
+            for row,source in enumerate(self.source_rows):
+                if source in selected:table.selectRow(row)
+        if block is not None:del block
+    def size_description_column(self):
+        table=self.parent()
+        if not table or not hasattr(table,'setColumnWidth') or not self.headers:return
+        metrics=table.fontMetrics()
+        width=max([metrics.horizontalAdvance(str(self.headers[0]))]+[metrics.horizontalAdvance(str(row[0])) for row in self.rows[:100]])+28
+        table.setColumnWidth(0,min(360,max(220,width)))
     def rowCount(self,parent=None):return 0 if parent is not None and parent.isValid() else len(self.rows)
     def columnCount(self,parent=None):return 0 if parent is not None and parent.isValid() else len(self.headers)
     def data(self,index,role=Qt.ItemDataRole.DisplayRole):

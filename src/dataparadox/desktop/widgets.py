@@ -36,7 +36,12 @@ class Page(QWidget):
 
 
 def configure_table(table):
+    table.horizontalHeader().setDefaultSectionSize(156)
+    table.horizontalHeader().setMinimumSectionSize(88)
+    table.horizontalHeader().setResizeContentsPrecision(100)
+    table.setTextElideMode(__import__('PySide6.QtCore',fromlist=['Qt']).Qt.TextElideMode.ElideMiddle)
     table.setAlternatingRowColors(True);table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
     table.setEditTriggers(QTableView.EditTrigger.NoEditTriggers);table.setWordWrap(False)
     table.horizontalHeader().setStretchLastSection(True);table.verticalHeader().setVisible(False);table.verticalHeader().setDefaultSectionSize(36)
     table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+    table.setColumnWidth(0,260)

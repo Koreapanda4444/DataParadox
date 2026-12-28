@@ -25,3 +25,15 @@ def test_small_viewport_keeps_all_navigation_targets(qtbot, tmp_path):
     w.toggle_navigation(); w.resize(1280, 900); qtbot.wait(20)
     w.toggle_navigation()
     assert w.navigation.width() == 200
+
+
+def test_table_sort_keeps_stable_identity_and_full_accessible_name(qtbot):
+    from PySide6.QtCore import Qt, QPersistentModelIndex
+    from dataparadox.desktop.models import ReadOnlyTableModel
+    model = ReadOnlyTableModel(["Description", "Value"], [("long name " * 30, 20), ("other", 2)])
+    held = QPersistentModelIndex(model.index(0, 0))
+    model.sort(1)
+    assert model.data(model.index(0, 1)) == "2"
+    assert held.row() == 1 and model.data(held, Qt.ItemDataRole.UserRole) == 0
+    assert model.data(held, Qt.ItemDataRole.AccessibleTextRole) == "long name " * 30
+    assert model.data(model.index(0, 1), Qt.ItemDataRole.TextAlignmentRole) & Qt.AlignmentFlag.AlignRight

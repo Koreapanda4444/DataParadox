@@ -18,7 +18,7 @@ class EvidencePage(Page):
         self.notice=self.label('local_private');self.layout.addWidget(self.notice)
         top=QSplitter();self.findingTable=QTableView();configure_table(self.findingTable);self.findingModel=ReadOnlyTableModel();self.findingModel.setParent(self.findingTable);self.findingTable.setModel(self.findingModel)
         top.addWidget(self.findingTable);self.linkTree=QTreeWidget();self.linkTree.setHeaderLabels(['ID','type / relation']);self.linkTree.currentItemChanged.connect(lambda item,previous:self.open_link(item));self.linkTree.itemActivated.connect(lambda item,column:self.open_link(item,navigate=True));top.addWidget(self.linkTree);top.setSizes([700,450]);self.layout.addWidget(top,1)
-        self.findingTable.selectionModel().currentRowChanged.connect(lambda current,previous:self.select_finding(current.row()))
+        self.findingTable.selectionModel().currentRowChanged.connect(lambda current,previous:self.select_finding(self.findingModel.source_row(current.row())))
         self.candidateChoice=QComboBox();self.candidateChoice.currentIndexChanged.connect(self.choose_candidate);self.layout.addWidget(self.candidateChoice)
         self.tabs=QTabWidget();self.tables={};self.models={}
         for key in ('subgroups','contributions','frames'):

@@ -1,0 +1,36 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logical_cpus": 9,
+  "qt_platform": "offscreen",
+  "scope": "Synthetic 4-column CSV; source GUI, separate import and page workers. Peaks are cumulative process high-water marks; not analysis scalability or all desktop environments.",
+  "records": [
+    {
+      "rows": 100000,
+      "columns": 4,
+      "input_bytes": 1089026,
+      "import_profile_preview_seconds": 1.092,
+      "last_page_seconds": 0.473,
+      "visible_rows": 100,
+      "visible_cells": 400,
+      "gui_peak_rss_kib": 204036,
+      "children_peak_rss_kib": 204036,
+      "heartbeat_ticks": 147,
+      "maximum_heartbeat_gap_seconds": 0.0281
+    },
+    {
+      "rows": 1000000,
+      "columns": 4,
+      "input_bytes": 10890026,
+      "import_profile_preview_seconds": 1.265,
+      "last_page_seconds": 0.534,
+      "visible_rows": 100,
+      "visible_cells": 400,
+      "gui_peak_rss_kib": 204036,
+      "children_peak_rss_kib": 238676,
+      "heartbeat_ticks": 169,
+      "maximum_heartbeat_gap_seconds": 0.0751
+    }
+  ]
+}

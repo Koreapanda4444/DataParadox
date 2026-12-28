@@ -1,0 +1,11 @@
+{
+  "source_sha": "a876de8622145ea23353a640646a173876acd5bb",
+  "full_suite": {
+    "passed": 164,
+    "failed": 0,
+    "seconds": 63.13
+  },
+  "python_ci": "https://github.com/Koreapanda4444/DataParadox/actions/runs/51624966564",
+  "windows_ci": "https://github.com/Koreapanda4444/DataParadox/actions/runs/51624966507",
+  "scope": "Historical 1.0 Windows evidence; not 1.1 verification. New local baseline: Linux Python 3.12 Qt offscreen."
+}

@@ -5,7 +5,7 @@ import sys
 from PySide6.QtCore import Qt,Signal,QLockFile,QFileSystemWatcher,QTimer
 from PySide6.QtGui import QAction,QKeySequence
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,
-    QLabel,QListWidget,QListWidgetItem,QStackedWidget,QFrame,QStatusBar,QMessageBox,QScrollArea)
+    QToolButton,QSizePolicy,QLabel,QListWidget,QListWidgetItem,QStackedWidget,QFrame,QStatusBar,QMessageBox,QScrollArea)
 from . import DESKTOP_VERSION
 from .i18n import Preferences
 
@@ -22,20 +22,21 @@ class MainWindow(QMainWindow):
         self.prefs=prefs or Preferences()
         self.setObjectName('desktopWindow')
         self.setWindowTitle(f'DataParadox Desktop {DESKTOP_VERSION}')
-        self.resize(1360,900);self.setMinimumSize(960,640)
+        self.resize(1360,900);self.setMinimumSize(640,480);self._rail_requested=False
         from .settings import DesktopSettings,DiagnosticLog
         self.settings=DesktopSettings(self.prefs.settings);self.diagnostic_log=DiagnosticLog();self.diagnostic_log.record('application_started')
         self.project=None;self.dataset=None;self.artifact=None;self.pending_source_path=None;self.project_lock=None;self.pending_project_lock=None;self._close_after_job=False;self.active_run_id=None;self.displayed_run_id=None;self.last_error=None;self.presenter=None
         self.sourceWatcher=QFileSystemWatcher(self);self.sourceWatcher.fileChanged.connect(self._source_changed)
         root=QWidget();outer=QVBoxLayout(root);outer.setContentsMargins(0,0,0,0);outer.setSpacing(0)
         header=QFrame();header.setObjectName('header');top=QHBoxLayout(header)
+        self.navToggle=QToolButton();self.navToggle.setText('☰');self.navToggle.setAccessibleName('Navigation');self.navToggle.clicked.connect(self.toggle_navigation);top.addWidget(self.navToggle)
         self.brand=QLabel('DataParadox');self.brand.setObjectName('brand');top.addWidget(self.brand)
-        self.context=QLabel('Local statistical conclusion audit');top.addWidget(self.context,1)
-        self.versionLabel=QLabel(f'Desktop {DESKTOP_VERSION} · Artifact 1.7');top.addWidget(self.versionLabel)
+        self.context=QLabel('Local statistical conclusion audit');self.context.setWordWrap(True);self.context.setMinimumWidth(0);top.addWidget(self.context,1)
+        self.versionLabel=QLabel(f'Desktop {DESKTOP_VERSION} · Artifact 1.7');self.versionLabel.hide()
         outer.addWidget(header)
         body=QHBoxLayout();body.setSpacing(0)
         self.navigation=QListWidget();self.navigation.setObjectName('navigation');self.navigation.setFixedWidth(224)
-        self.navigation.setAccessibleName('Application navigation')
+        self.navigation.setAccessibleName('Application navigation');self.navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.stack=QStackedWidget();self.stack.setObjectName('pages');self.pages={}
         for key,title in PAGES:
             item=QListWidgetItem(title);item.setData(Qt.ItemDataRole.UserRole,key);self.navigation.addItem(item)
@@ -302,7 +303,22 @@ class MainWindow(QMainWindow):
         if hasattr(self,'newAction'):self.newAction.setText(self.prefs.text('new_project'));self.openAction.setText(self.prefs.text('open_project'))
         self.fileMenu.setTitle(self.prefs.text('file'));self.helpMenu.setTitle(self.prefs.text('help'))
         self.exitAction.setText(self.prefs.text('exit'));self.aboutAction.setText(self.prefs.text('about'))
-        self.statusBar().showMessage(self.prefs.text('ready'))
+        self.statusBar().showMessage(self.prefs.text('ready'));self.adapt_navigation()
+
+    def toggle_navigation(self):
+        self._rail_requested=not self._rail_requested;self.adapt_navigation()
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        if hasattr(self,'navigation'):self.adapt_navigation()
+
+    def adapt_navigation(self):
+        compact=self._rail_requested or self.width()<1100
+        self.navigation.setFixedWidth(64 if compact else 200)
+        for index,(key,_) in enumerate(PAGES):
+            item=self.navigation.item(index);text=self.prefs.text('nav.'+key)
+            item.setText(str(index+1) if compact else text);item.setToolTip(text)
+        self.navToggle.setToolTip(self.prefs.text('navigation'))
 
     def _select(self,row):
         if row>=0:
@@ -313,7 +329,7 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def page_container(page):
-        scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setFrameShape(QFrame.Shape.NoFrame);scroll.setWidget(page)
+        scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff);page.setMinimumWidth(0);page.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred);scroll.setFrameShape(QFrame.Shape.NoFrame);scroll.setWidget(page)
         return scroll
 
     def replace_page(self,key,page):

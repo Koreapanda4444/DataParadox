@@ -9,3 +9,19 @@ def test_palette_roles_and_live_theme_keep_focused_editor(qapp):
         assert editor.text() == "unfinished draft"
         assert "QTableView:focus" in qapp.styleSheet()
     assert set(PALETTES["light"]) == set(PALETTES["dark"])
+
+
+def test_small_viewport_keeps_all_navigation_targets(qtbot, tmp_path):
+    from PySide6.QtCore import QSettings, Qt
+    from dataparadox.desktop.app import MainWindow, PAGES
+    from dataparadox.desktop.i18n import Preferences
+    w = MainWindow(Preferences(QSettings(str(tmp_path / "ui.ini"), QSettings.Format.IniFormat)))
+    qtbot.addWidget(w); w.show(); w.resize(1024, 720); qtbot.wait(20)
+    assert w.navigation.width() == 64
+    for key, _ in PAGES:
+        w.navigate(key)
+        assert w.pages[key].isVisible()
+        assert w.stack.currentWidget().horizontalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+    w.toggle_navigation(); w.resize(1280, 900); qtbot.wait(20)
+    w.toggle_navigation()
+    assert w.navigation.width() == 200

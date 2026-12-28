@@ -60,37 +60,69 @@ def display_value(value):
     return value[:256]+"…" if isinstance(value,str) and len(value)>256 else value
 
 
-def selected_headers(sheet,selection,budget):
+def selected_headers(sheet,selection,budget,auto_last_column=None):
     sheet.reset_dimensions()
     # One bounded Excel header row, independent of unreliable sheet dimensions.
     cells=next(sheet.iter_rows(min_row=selection.header_row,max_row=selection.header_row,max_col=16384),())
-    end=selection.last_column or next((i+1 for i in range(len(cells)-1,-1,-1) if cells[i].value is not None),selection.first_column)
+    end=selection.last_column or auto_last_column or next((i+1 for i in range(len(cells)-1,-1,-1) if cells[i].value is not None),selection.first_column)
     if not 0<=end-selection.first_column<256:raise PreparationError("workbook_budget_exceeded")
+    chosen=cells[selection.first_column-1:end]
+    if any(getattr(cell,'data_type',None)=='f' for cell in chosen):raise PreparationError('workbook_formulas_blocked')
+    if any(getattr(cell,'data_type',None)=='e' for cell in chosen):raise PreparationError('workbook_type_conversion_failed')
     raw=[str(cells[i-1].value) if i<=len(cells) and cells[i-1].value is not None else "" for i in range(selection.first_column,end+1)]
     counts=Counter(raw);names=[];required=False
     for position,header in enumerate(raw,selection.first_column):
         explicit=selection.column_names.get(str(position))
         name=explicit if explicit is not None else header
-        invalid=not name.strip() or len(name)>256 or counts[header]>1 and explicit is None
+        from dataparadox.data import ROW_ID
+        invalid=not name.strip() or len(name)>256 or name==ROW_ID or counts[header]>1 and explicit is None
         if invalid:required=True
         names.append(name if name.strip() else "Column "+str(position))
     if len(set(names))!=len(names):required=True
     return end,raw,names,required
 
 
-def merged_ranges(book,sheet,budget):
+def sheet_structure(book,sheet,selection,budget):
+    """Scan XML without building row arrays or trusting formatted dimensions."""
     from defusedxml.sax import make_parser
     from xml.sax.handler import ContentHandler
-    found=[]
-    class Merges(ContentHandler):
+    from openpyxl.utils.cell import coordinate_from_string,column_index_from_string
+    result={'merged_ranges':[],'last_value_row':selection.header_row,'last_value_column':selection.first_column}
+    class Structure(ContentHandler):
+        row=0;column=0;in_value=False
         def startElement(self,name,attrs):
-            budget.check()
-            if name.split(":")[-1]=="mergeCell":
-                if len(found)>=10000:raise PreparationError("workbook_budget_exceeded")
-                found.append(attrs.get("ref","")[:100])
-    parser=make_parser();parser.setContentHandler(Merges())
+            budget.check();name=name.split(':')[-1]
+            if name=='row':self.row=int(attrs.get('r',self.row+1));self.column=0
+            elif name=='c':
+                self.in_value=False;reference=attrs.get('r')
+                if reference:
+                    column,self.row=coordinate_from_string(reference);self.column=column_index_from_string(column)
+                else:self.column+=1
+            elif name in ('v','t','f'):self.in_value=True
+            elif name=='mergeCell':
+                if len(result['merged_ranges'])>=10000:raise PreparationError('workbook_budget_exceeded')
+                result['merged_ranges'].append(attrs.get('ref','')[:100])
+        def endElement(self,name):
+            if name.split(':')[-1] in ('v','t','f','c'):self.in_value=False
+        def characters(self,text):
+            if not self.in_value or not text:return
+            in_rows=self.row==selection.header_row or self.row>=(selection.first_data_row or selection.header_row+1) and (selection.last_row is None or self.row<=selection.last_row)
+            in_columns=self.column>=selection.first_column and (selection.last_column is None or self.column<=selection.last_column)
+            if in_rows and in_columns:
+                result['last_value_row']=max(result['last_value_row'],self.row)
+                result['last_value_column']=max(result['last_value_column'],self.column)
+    parser=make_parser();parser.setContentHandler(Structure())
     with book._archive.open(sheet._worksheet_path) as stream:parser.parse(stream)
-    return found
+    return result
+
+
+def effective_selection(selection,columns):
+    return {'sheet':selection.sheet,'header_row':selection.header_row,
+        'first_data_row':selection.first_data_row or selection.header_row+1,'last_row':selection.last_row,
+        'first_column':selection.first_column,'last_column':columns[-1]['position'] if columns else selection.first_column,
+        'column_names':{str(column['position']):column['name'] for column in columns},
+        'column_types':{column['name']:column['selected_type'] for column in columns},
+        'null_values':selection.null_values,'skip_empty_rows':selection.skip_empty_rows}
 
 
 def preview_workbook(payload,*,cancelled=None,progress=None):
@@ -98,13 +130,14 @@ def preview_workbook(payload,*,cancelled=None,progress=None):
     with open_bounded_workbook(selection.source_path,selection.input_fingerprint,cancelled=cancelled,progress=progress) as (book,metadata,budget):
         if selection.sheet not in book.sheetnames:raise PreparationError("workbook_sheet_not_found")
         sheet=book[selection.sheet]
-        end,raw,names,mapping_required=selected_headers(sheet,selection,budget)
+        structure=sheet_structure(book,sheet,selection,budget)
+        end,raw,names,mapping_required=selected_headers(sheet,selection,budget,structure["last_value_column"])
         width=len(names);shown=min(128,max(0,width-selection.preview_column_offset))
         if not shown:raise PreparationError("workbook_header_mapping_required")
         maximum=min(selection.preview_rows,10000//shown)
         samples=[];kinds=[Counter() for _ in names];formats=[set() for _ in names];warnings=set();formulas=errors=visited=0
         if metadata["external_links_present"]:warnings.add("external_links_not_updated")
-        for cells in sheet.iter_rows(min_row=selection.first_data_row or selection.header_row+1,max_row=selection.last_row,
+        for cells in sheet.iter_rows(min_row=selection.first_data_row or selection.header_row+1,max_row=selection.last_row or structure["last_value_row"],
                 min_col=selection.first_column,max_col=end):
             budget.check();visited+=1
             if visited*width>budget.limits.selected_cells:raise PreparationError("workbook_budget_exceeded")
@@ -142,7 +175,7 @@ def preview_workbook(payload,*,cancelled=None,progress=None):
             if failed:failures.append({"column":name,"sample_failures":failed})
         if formulas:warnings.add("workbook_formulas_blocked")
         if errors:warnings.add("workbook_type_conversion_failed")
-        merges=merged_ranges(book,sheet,budget)
+        merges=structure["merged_ranges"]
         if merges:warnings.add("merged_cells_present")
         offset=selection.preview_column_offset
         metadata.update(selection=selection.model_dump(mode="json"),columns=columns,display_columns=names[offset:offset+shown],
@@ -151,4 +184,9 @@ def preview_workbook(payload,*,cancelled=None,progress=None):
             warnings=sorted(warnings),conversion_failures=failures,mapping_required=mapping_required,
             ready_for_approval=not mapping_required and not formulas and not errors and not failures,
             date_epoch=book.epoch.isoformat())
+        from dataparadox.identity import fingerprint
+        effective=effective_selection(selection,columns)
+        metadata['effective_selection']=effective
+        metadata['preview_fingerprint']=fingerprint({'source':metadata['input_fingerprint'],'selection':effective,'recipe_version':1})
+        metadata['estimated_snapshot_bytes']=max(4096,metadata['file_bytes']*4)
     return metadata

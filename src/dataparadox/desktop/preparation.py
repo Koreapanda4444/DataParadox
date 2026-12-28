@@ -3,7 +3,7 @@ ERROR_CODES=frozenset({"preparation_unavailable","preparation_cancelled","workbo
     "workbook_corrupt_or_encrypted","workbook_budget_exceeded","workbook_source_changed",
     "workbook_formulas_blocked","workbook_header_mapping_required","workbook_sheet_not_found",
     "workbook_external_links","workbook_type_conversion_failed","input_approval_required",
-    "input_lineage_blocked","recipe_invalid","recipe_conversion_failed"})
+    "input_lineage_blocked","input_version_conflict","recipe_invalid","recipe_conversion_failed"})
 
 
 class PreparationError(ValueError):
@@ -19,4 +19,7 @@ def execute_preparation(request, *, cancelled=None, progress=None):
     if request.action=="excel_preview":
         from .workbook_preview import preview_workbook
         return preview_workbook(request.payload,cancelled=cancelled,progress=progress),"workbook"
+    if request.action=="excel_commit":
+        from .prepared_inputs import commit_workbook
+        return commit_workbook(request,cancelled=cancelled,progress=progress),"input"
     raise PreparationError("preparation_unavailable")

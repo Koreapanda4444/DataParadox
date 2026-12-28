@@ -123,6 +123,29 @@ class ProjectStore:
                     self.connection.execute('INSERT OR REPLACE INTO project_meta VALUES(?,?)',(key,_json(value)))
         return identifier
 
+    def commit_prepared_input(self,identifier,metadata,*,source_path,source_fingerprint,original_options,
+            parser_version,expected_active_version,parent_id=None,recipe=()):
+        UUID(identifier);dataset_id=str(uuid4());relative='inputs/'+identifier+'/data.parquet'
+        if Path(metadata['source_path']).resolve()!=self.internal_path(relative).resolve():raise ProjectError('prepared_input_path_mismatch')
+        try:
+            self.connection.execute('BEGIN IMMEDIATE')
+            if self.get('active_input_version_id')!=expected_active_version:raise ProjectError('input_version_conflict')
+            self.connection.execute('INSERT INTO datasets VALUES(?,?,?,?,?,?,?)',
+                (dataset_id,metadata['source_path'],metadata['input_fingerprint'],metadata['schema_fingerprint'],_json(metadata['parse_options']),1,utc_now()))
+            self.connection.execute('INSERT INTO input_versions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                (identifier,dataset_id,parent_id,str(source_path),source_fingerprint,metadata['input_fingerprint'],_json(metadata['parse_options']),_json(original_options),1,_json(list(recipe)),relative,parser_version,utc_now()))
+            def unconfirm(value):
+                if isinstance(value,list):return [unconfirm(item) for item in value]
+                if not isinstance(value,dict):return value
+                return {key:('proposed' if key=='semantics_status' else False if key in ('independence_confirmed','semantics_confirmed','predeclared') else 'exploratory_only' if key=='holdout_validation' else unconfirm(item)) for key,item in value.items()}
+            for row in self.connection.execute('SELECT kind,value FROM configurations').fetchall():
+                self.connection.execute('UPDATE configurations SET value=?,confirmed=0 WHERE kind=?',(_json(unconfirm(json.loads(row['value']))),row['kind']))
+            for key,value in (('active_dataset_id',dataset_id),('active_input_version_id',identifier),('last_confirmed_source',metadata['input_fingerprint']),('updated_at',utc_now())):
+                self.connection.execute('INSERT OR REPLACE INTO project_meta VALUES(?,?)',(key,_json(value)))
+            self.connection.commit()
+        except Exception:self.connection.rollback();raise
+        return identifier
+
     def activate_input_version(self,identifier):
         value=self.input_version(identifier)
         if not value:raise ProjectError('input_version_not_found')
@@ -161,7 +184,12 @@ class ProjectStore:
         identifier=self.get('active_dataset_id')
         row=self.connection.execute('SELECT * FROM datasets WHERE id=?',(identifier,)).fetchone()
         if not row:return None
-        result=dict(row);result['parse_options']=json.loads(result['parse_options']);return result
+        result=dict(row);result['parse_options']=json.loads(result['parse_options'])
+        version=self.input_version()
+        if version and version['snapshot_relative']:
+            if version['dataset_id']!=identifier:raise ProjectError('active_input_version_mismatch')
+            result.update(source_path=str(self.internal_path(version['snapshot_relative'])),input_version_id=version['id'],origin_path=version['source_path'],origin_fingerprint=version['source_fingerprint'])
+        return result
 
     def save_configuration(self,kind,value,*,confirmed=False):
         if kind not in ('metric','claim','policy','advanced','mode'):raise ProjectError('unknown_configuration_kind')
@@ -196,6 +224,7 @@ class ProjectStore:
 
     def internal_path(self,relative):
         from dataparadox.artifact import safe_relative_path
+        if self.data_dir.is_symlink():raise ProjectError('project_data_symlink_forbidden')
         self.data_dir.mkdir(exist_ok=True)
         return safe_relative_path(self.data_dir,relative)
 

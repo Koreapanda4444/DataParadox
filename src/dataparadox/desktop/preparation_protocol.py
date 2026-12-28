@@ -38,6 +38,8 @@ class WorkbookSelection(WorkbookInspectPayload):
 
 class WorkbookCommitPayload(WorkbookSelection):
     approved: Literal[True]
+    preview_fingerprint: str = Field(pattern=r"^sha256:[a-f0-9]{64}$")
+    expected_active_version: str | None = None
 
 
 class RecipeStep(Contract):

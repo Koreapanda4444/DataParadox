@@ -35,3 +35,27 @@ https://openpyxl.readthedocs.io/en/stable/
 
 Windows frozen parser execution is an acceptance requirement for C71–C72;
 source tests alone do not verify packaging.
+
+## Approved snapshot transaction (C48a)
+
+Approval binds the original byte fingerprint, effective sheet/range, resolved
+column names and fixed types to a preview fingerprint. The full selected range
+is read again, including formulas outside the bounded preview. Blank trailing
+headers are not silently dropped; actual XML values determine the automatic
+extent, and formatting alone does not allocate large row arrays.
+
+Rows are written in bounded typed batches and combined into one Parquet file.
+The existing engine loads and profiles that exact file. The private destination
+is created exclusively, then dataset/input-version/configuration metadata switch
+in one SQLite transaction with an expected-active-version check. The original,
+prior inputs and historical canonical files remain unchanged. New-input
+semantics/independence/holdout approvals are cleared.
+
+Cancel or failure before metadata commit preserves the preceding active input.
+A cancel arriving after atomic commit returns the saved receipt; it does not
+silently discard a completed activation. Existing files and conflicting
+directories are never overwritten. The snapshot path is relative to the
+project data folder.
+
+C48b connects the GUI storage consent, reopening and interrupted-delivery
+recovery. Source-origin regeneration and full replay verification follow in C51.

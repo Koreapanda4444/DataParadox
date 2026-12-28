@@ -42,10 +42,10 @@ def main(argv=None):
     try:
         if cancel_file.exists():emit('cancelled','cancelling',status='cancelled');return 2
         progress({'inspect':'loading','preview':'loading','analyze':'loading','reproduce':'reproducing','export':'exporting',
-                  'project_open':'project','project_create':'project'}.get(request.action,'validating'))
+                  'project_open':'project','project_create':'project','excel_inspect':'inspecting_workbook','excel_preview':'inspecting_workbook','excel_commit':'preparing','quality':'quality','prep_preview':'preparing','prep_commit':'preparing'}.get(request.action,'validating'))
         result=DesktopService().execute(request,cancelled=cancel_file.exists,progress=progress)
         partial=result.result_type=='artifact' and (bool(result.payload.get('manifest',{}).get('partial_search')) or any(a.get('manifest',{}).get('partial_search') for a in result.payload.get('analyses',[])))
-        if cancel_file.exists() and not partial:
+        if cancel_file.exists() and not partial and not result.payload.get('input_committed',False):
             emit('cancelled','cancelling',status='cancelled');return 2
         if partial:result=result.model_copy(update={'status':'partial'})
         if request.action=='analyze' and result.result_type=='artifact' and request.project_path and request.run_id:

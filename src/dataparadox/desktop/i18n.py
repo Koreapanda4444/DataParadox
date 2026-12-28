@@ -171,6 +171,8 @@ class Preferences(QObject):
         return self.text('state.'+str(code)) if 'state.'+str(code) in STRINGS else str(code)
 
     def update(self,*,language=None,theme=None,scale=None):
+        focus=QApplication.focusWidget() if QApplication.instance() else None
+        selection=(focus.cursorPosition(),focus.selectionStart(),len(focus.selectedText())) if focus and hasattr(focus,'cursorPosition') and hasattr(focus,'selectedText') else None
         if language is not None:
             if language not in ('ko','en'):raise ValueError('unsupported_language')
             self.language=language;self.settings.setValue('language',language)
@@ -180,6 +182,14 @@ class Preferences(QObject):
         if scale is not None:
             self.scale=max(.85,min(1.5,float(scale)));self.settings.setValue('text_scale',self.scale)
         self.settings.sync();self.apply();self.changed.emit()
+        if focus:
+            import shiboken6
+            if shiboken6.isValid(focus):
+                focus.setFocus()
+                if selection:
+                    cursor,start,length=selection
+                    if start>=0:focus.setSelection(start,length)
+                    else:focus.setCursorPosition(cursor)
 
     def apply(self):
         from .theme import apply_theme

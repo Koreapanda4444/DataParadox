@@ -30,9 +30,31 @@ class Page(QWidget):
         for widget,key,method in self.bindings:
             getattr(widget,method)(self.prefs.text(key));widget.setAccessibleName(self.prefs.text(key))
         for widget,items in self.combo_bindings:
-            value=widget.currentData();block=QSignalBlocker(widget);widget.clear()
-            for key,data in items:widget.addItem(self.prefs.text(key),data)
-            index=widget.findData(value);widget.setCurrentIndex(max(0,index));del block
+            block=QSignalBlocker(widget)
+            draft=widget.currentText() if widget.isEditable() else None
+            for index,(key,data) in enumerate(items):
+                if index<widget.count():widget.setItemText(index,self.prefs.text(key))
+            if draft is not None:widget.setEditText(draft)
+            del block
+        # Keep selection and scroll when subclasses rebuild translated projections.
+        from PySide6.QtCore import QTimer
+        snapshots=[]
+        for table in self.findChildren(QTableView):
+            model=table.model()
+            if not model:continue
+            selected=[index.data(__import__('PySide6.QtCore',fromlist=['Qt']).Qt.ItemDataRole.UserRole) for index in table.selectionModel().selectedRows()]
+            snapshots.append((table,selected,table.verticalScrollBar().value(),table.horizontalScrollBar().value()))
+        def restore():
+            import shiboken6
+            from PySide6.QtCore import Qt
+            for table,selected,v,h in snapshots:
+                if not shiboken6.isValid(table):continue
+                model=table.model()
+                for row in range(model.rowCount()):
+                    if model.index(row,0).data(Qt.ItemDataRole.UserRole) in selected:table.selectRow(row)
+                table.verticalScrollBar().setValue(v);table.horizontalScrollBar().setValue(h)
+        QTimer.singleShot(0,self,restore)
+
 
 
 def configure_table(table):

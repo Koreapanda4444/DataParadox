@@ -53,3 +53,20 @@ def test_primary_overview_has_no_canonical_field_keys(qtbot, tmp_path):
     for row in model.rows:
         assert not any("_count" in str(v) for v in row)
     assert w.prefs.state("budget_not_evaluated") == "예산 내 미평가"
+
+
+def test_live_preferences_keep_draft_cursor_and_job_identity(qtbot, tmp_path):
+    from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QLineEdit
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    w = MainWindow(Preferences(QSettings(str(tmp_path / "retain.ini"), QSettings.Format.IniFormat)))
+    qtbot.addWidget(w); w.show(); w.navigate("setup")
+    editor = w.pages["setup"].findChildren(QLineEdit)[0]
+    editor.setText("Unfinished 값 0.0500"); editor.setFocus(); editor.setSelection(2, 4)
+    started = []; w.jobs.busyChanged.connect(lambda x: started.append(x))
+    for language, theme in (("en", "dark"), ("ko", "light")):
+        w.prefs.update(language=language, theme=theme); qtbot.wait(20)
+        assert editor.text() == "Unfinished 값 0.0500"
+        assert editor.selectedText() == "fini"
+    assert started == []

@@ -44,6 +44,9 @@ class ResultPresenter:
                 'counters':{key:manifest.get(key) for key in ('finding_object_count','finding_count','candidate_count','executed_count','witness_item_count')},
                 'unit':selected.get('metric_spec',{}).get('unit',''),
                 'specialized_status':self.artifact.get('status',self.artifact.get('diagnostic',{}).get('status'))}
+    def facts(self):
+        from .facts import RunFacts
+        return RunFacts.from_presenter(self)
     def candidates(self):return self.selected.get('candidates',[])
     def findings(self):return self.selected.get('findings',[])
     def evidence(self):return self.selected.get('evidence',[])

@@ -33,3 +33,19 @@ def test_unknown_and_unexecuted_are_not_zero_or_complete():
     assert summary["counters"]["executed_count"] is None
     assert summary["math_statuses"] == ["not_applicable"]
     assert summary["claim_flip_search_status"] == "not_applicable"
+
+
+def test_typed_facts_keep_units_exactness_provenance_and_unknowns():
+    import json
+    p = ResultPresenter(json.loads((ROOT / "tests/fixtures/desktop-v1/audit.json").read_text()))
+    facts = p.facts()
+    assert facts.a.text() == "71.25 %"
+    assert facts.b.text() == "53.33 %"
+    assert facts.effect.text(signed=True) == "+17.92 %p"
+    assert facts.effect.exact == Fraction(43, 240)
+    assert facts.threshold.text() == "10.00 %p"
+    assert facts.effect.source == "/baseline_metrics/effect_exact"
+    from dataparadox.desktop.facts import numeric
+    assert numeric({"numerator": 0, "denominator": 1}, "%p", "/zero").status == "known"
+    assert numeric(None, "%p", "/missing").status == "unknown"
+    assert numeric(None, "", "", applicable=False).status == "not_applicable"

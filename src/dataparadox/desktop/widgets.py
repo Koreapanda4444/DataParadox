@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QComboBox,Q
 class Page(QWidget):
     def __init__(self,window,key=None):
         super().__init__();self.window=window;self.prefs=window.prefs;self.bindings=[];self.combo_bindings=[]
-        self.layout=QVBoxLayout(self);self.layout.setContentsMargins(26,22,26,22);self.layout.setSpacing(12)
+        self.layout=QVBoxLayout(self);self.layout.setContentsMargins(24,24,24,24);self.layout.setSpacing(12)
         self.title=self.label('nav.'+key) if key else QLabel();self.title.setObjectName('pageTitle')
         if key:self.layout.addWidget(self.title)
         self.prefs.changed.connect(self.retranslate)
@@ -38,5 +38,5 @@ class Page(QWidget):
 def configure_table(table):
     table.setAlternatingRowColors(True);table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
     table.setEditTriggers(QTableView.EditTrigger.NoEditTriggers);table.setWordWrap(False)
-    table.horizontalHeader().setStretchLastSection(True);table.verticalHeader().setVisible(False)
+    table.horizontalHeader().setStretchLastSection(True);table.verticalHeader().setVisible(False);table.verticalHeader().setDefaultSectionSize(36)
     table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)

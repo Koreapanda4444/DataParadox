@@ -57,6 +57,12 @@ class OverviewPage(Page):
         if row.candidate_id:
             choice=self.window.pages['evidence'].candidateChoice;index=choice.findData(row.candidate_id)
             if index>=0:choice.setCurrentIndex(index)
+            page=self.window.pages['evidence']
+            if row.stratum_key is not None:
+                target=next((i for i,key in enumerate(page.visible_groups) if key==(row.candidate_id,row.stratum_key)),None)
+                if target is not None:
+                    for i in range(page.models['subgroups'].rowCount()):
+                        if page.models['subgroups'].source_row(i)==target:page.tables['subgroups'].selectRow(i);break
 
     def set_presenter(self,presenter):
         self.presenter=presenter;block=QSignalBlocker(self.analysisChoice);self.analysisChoice.clear()

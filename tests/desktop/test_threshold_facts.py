@@ -74,3 +74,16 @@ def test_decomposition_requires_attested_exact_identity_and_same_population():
         assert contribution_facts(broken) is None
     candidate["result"]["population_changed"] = True
     assert contribution_facts(candidate) is None
+
+
+def test_scan_explanation_locations_resolve_in_selected_analysis():
+    import json
+    from dataparadox.desktop.explanations import explain
+    analysis=json.loads((ROOT / "tests/fixtures/desktop-v1/audit.json").read_text())
+    artifact={"artifact_profile":"scan","analyses":[analysis]}
+    p=ResultPresenter(artifact,trusted_worker=True)
+    for row in explain(p):
+        for source in row.sources:
+            node=artifact
+            for part in source.strip("/").split("/"):
+                node=node[int(part)] if isinstance(node,list) else node[part]

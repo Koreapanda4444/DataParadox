@@ -49,3 +49,14 @@ def test_typed_facts_keep_units_exactness_provenance_and_unknowns():
     assert numeric({"numerator": 0, "denominator": 1}, "%p", "/zero").status == "known"
     assert numeric(None, "%p", "/missing").status == "unknown"
     assert numeric(None, "", "", applicable=False).status == "not_applicable"
+
+
+@pytest.mark.parametrize("threshold,needle", [("0", "2건"), ("0.05", "정확히"), ("0.10", "5.00 %p")])
+def test_explanations_have_sources_and_respect_strict_boundary(threshold, needle):
+    from dataparadox.desktop.explanations import explain
+    claim = load_config(ROOT / "examples/claim_m010.yaml"); claim["minimum_effect"] = threshold
+    p = ResultPresenter(audit(ROOT / "examples/simpson.csv", load_config(ROOT / "examples/metric.yaml"), claim))
+    rows = explain(p)
+    assert needle in " ".join(row.text for row in rows)
+    assert all(row.sources for row in rows)
+    assert "causality" in " ".join(row.text for row in explain(p, "en"))

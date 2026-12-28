@@ -284,3 +284,15 @@ STRINGS.update({'technical_evidence':('Evidence list and technical references','
  'within':('Within-group contribution','집단 내 기여'),'composition':('Composition contribution','구성비 기여'),
  'arithmetic_not_causal':('Arithmetic decomposition; not a causal explanation.','산술적 분해이며 인과적 설명이 아닙니다.'),
  'no_verified_decomposition':('No verified decomposition is available for this population.','이 모집단에서 검증된 분해 근거가 없어 기여 설명을 제공하지 않습니다.')})
+
+STRINGS.update({'review_threshold':('Review threshold and allowed transformations','임계값·허용 변환 확인'),
+ 'items_count':('{count} items in this view','이 보기 {count}건'),
+ 'strict_boundary_notice':('Zero distance is equality, not a strict flip. Positive distance still remains.','거리 0은 경계 일치이며 엄격한 역전이 아닙니다. 양수 거리는 아직 남은 차이입니다.'),
+ 'empty_flip_notice':('No items in this view. Inspect search coverage before interpreting absence.','이 보기에는 사례가 없습니다. 부재를 해석하기 전에 탐색 범위를 확인하세요.'),
+ 'cost_family_notice':('Costs are compared only within the same transformation family.','비용은 같은 변환 계열 안에서만 비교합니다.'),
+ 'additional_split_column_count':('Additional split columns','추가 분할 열 수'),
+ 'family':('Transformation family','변환 계열'),'minimality':('Minimality scope','최소성 범위'),'space':('Declared space','선언 공간'),
+ 'target':('Condition','조건'),'cost unit':('Cost unit','비용 단위'),'effect':('Effect difference','효과 차이'),
+ 'distance':('Remaining strict-boundary distance','엄격 기준까지 거리'),'threshold status':('Threshold status','임계 판정'),
+ 'scope':('Evaluated scope','평가 범위'),'support A':('Support A','지원량 A'),'support B':('Support B','지원량 B'),
+ 'flip type':('Flip type','역전 유형')})

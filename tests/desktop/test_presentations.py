@@ -127,3 +127,17 @@ def test_subgroup_selection_survives_numeric_sort_and_links_to_chart(qtbot, tmp_
     assert page.rateChart.getAxis('left').labelText == '%'
     page.chartMode.setCurrentIndex(1)
     assert page.rateChart.getAxis('left').labelText == '%p'
+
+
+def test_empty_witness_view_explains_threshold_and_offers_repair(qtbot, tmp_path):
+    from PySide6.QtCore import QSettings, Qt
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    result = audit(ROOT/'examples/simpson.csv',load_config(ROOT/'examples/metric.yaml'),load_config(ROOT/'examples/claim_m010.yaml'))
+    w = MainWindow(Preferences(QSettings(str(tmp_path/'empty.ini'),QSettings.Format.IniFormat))); qtbot.addWidget(w)
+    w.display_artifact(result); page=w.pages['alternatives']
+    assert '0건' in page.emptyNotice.text() and not page.revise.isHidden()
+    page.sensitivity_confirmed=True;page.sensitive.setChecked(True);page.tabs.setCurrentIndex(1)
+    assert '거리 0' in page.emptyNotice.text()
+    assert page.models['near_miss'].data(page.models['near_miss'].index(0,3))=='5.00 %p'
+    assert page.tables['near_miss'].isColumnHidden(1)

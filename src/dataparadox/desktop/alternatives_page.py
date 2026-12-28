@@ -15,14 +15,17 @@ class AlternativesPage(Page):
         controls=QHBoxLayout();self.family=self.combo([('all_families','all'),('stratify','stratify'),('exclude_whole_stratum','exclude_whole_stratum')]);controls.addWidget(self.family)
         self.sensitive=QCheckBox(self.prefs.text('show_sensitive'));self.bindings.append((self.sensitive,'show_sensitive','setText'));controls.addWidget(self.sensitive);self.layout.addLayout(controls)
         self.status=QLabel(self.prefs.state('not_evaluated'));self.status.setWordWrap(True);self.layout.addWidget(self.status)
+        self.emptyNotice=QLabel();self.emptyNotice.setWordWrap(True);self.layout.addWidget(self.emptyNotice)
+        self.revise=self.button('review_threshold',lambda:window.navigate('setup'));self.layout.addWidget(self.revise)
+        self.technical=QCheckBox(self.prefs.text('technical_evidence'));self.layout.addWidget(self.technical);self.technical.toggled.connect(self.show_identifiers)
         self.minimumModel=ReadOnlyTableModel();self.minimumTable=QTableView();configure_table(self.minimumTable);self.minimumModel.setParent(self.minimumTable);self.minimumTable.setModel(self.minimumModel);self.minimumTable.setMaximumHeight(110);self.layout.addWidget(self.minimumTable)
         self.tabs=QTabWidget();self.models={};self.tables={}
         for key in ('witnesses','near_miss','frontier'):
             table=QTableView();configure_table(table);model=ReadOnlyTableModel();model.setParent(table);table.setModel(model);self.models[key]=model;self.tables[key]=table;self.tabs.addTab(table,self.prefs.text(key))
-        self.layout.addWidget(self.tabs,2)
+        self.tabs.setMinimumHeight(180);self.tabs.setMaximumHeight(300);self.layout.addWidget(self.tabs,2);self.tabs.currentChanged.connect(self.update_empty_state)
         plots=QHBoxLayout();self.plots={}
         for family in ('stratify','exclude_whole_stratum'):
-            plot=pg.PlotWidget();plot.setBackground('w');plot.setTitle(family);plot.setMinimumHeight(150);self.plots[family]=plot;plots.addWidget(plot)
+            plot=pg.PlotWidget();plot.setBackground('w');plot.setTitle(family);plot.setFixedHeight(180);self.plots[family]=plot;plots.addWidget(plot)
         self.layout.addLayout(plots,1)
         self.family.currentIndexChanged.connect(self.render);self.sensitive.toggled.connect(self.sensitive_changed)
 
@@ -45,7 +48,7 @@ class AlternativesPage(Page):
             self.minimumModel.replace([],[]);return
         family=self.family.currentData();mapping={c['candidate_id']:c for c in artifact['candidates']}
         self.status.setText(self.prefs.state(artifact['manifest']['claim_flip_search_status'])+'\n'+self.prefs.state(artifact['flip_frontier'].get('frontier_completeness','not_evaluated')))
-        self.minimumModel.replace([self.prefs.text('family'),'minimality','space'],[[name,self.prefs.state(state),artifact['flip_frontier'].get('families',{}).get(name,{}).get('declared_space_name','declared family')]
+        self.minimumModel.replace([self.prefs.text('family'),'minimality','space'],[[self.prefs.state(name),self.prefs.state(state),artifact['flip_frontier'].get('families',{}).get(name,{}).get('declared_space_name','declared family')]
             for name,state in artifact['claim_flip_summary']['minimality_status_by_family'].items() if family=='all' or family==name])
         safe=evidence_view(artifact)['status']=='displayable_local_aggregates';allowed=safe or self.sensitive.isChecked()
         def include(item):return family=='all' or mapping[item['candidate_id']]['transform_family']==family
@@ -65,12 +68,34 @@ class AlternativesPage(Page):
         self.models['frontier'].replace(['family','witness_id','candidate_id','cost unit','cost','exact cost','effect','support A','support B'],
             [[p['transform_family'],p['witness_id'],p['candidate_id'],*cost(p),p['contrasted_effect_delta'] if allowed else '—',p['support_A'] if allowed else '—',p['support_B'] if allowed else '—'] for p in points])
         for name,plot in self.plots.items():
-            plot.setVisible(family=='all' or family==name)
+            plot.setVisible(allowed and any(p['transform_family']==name for p in points) and (family=='all' or family==name));plot.setTitle(self.prefs.state(name))
             if allowed:
                 values=[p for p in points if p['transform_family']==name]
                 if values:
-                    plot.setLabel('bottom',values[0]['witness_cost']['unit']);plot.setLabel('left','contrasted_effect_delta')
-                    plot.addItem(pg.ScatterPlotItem(x=[p['witness_cost']['value'] for p in values],y=[p['contrasted_effect_delta'] for p in values],size=11,brush='#7450ac'))
+                    plot.setLabel('bottom',self.prefs.text(values[0]['witness_cost']['unit']));plot.setLabel('left',self.presenter.facts().effect.unit);plot.getAxis('left').enableAutoSIPrefix(False)
+                    plot.addItem(pg.ScatterPlotItem(x=[p['witness_cost']['value'] for p in values],y=[p['contrasted_effect_delta']*self.presenter.facts().effect.scale for p in values],size=11,brush='#7450ac'))
+
+        scale=self.presenter.facts().effect.scale;unit=self.presenter.facts().effect.unit
+        def amount(value,row):return format(value*scale,'.2f')+' '+unit if isinstance(value,(int,float)) else str(value)
+        def cost_amount(value,row):
+            return (format(value*100,'.2f')+' %' if 'fraction' in str(row[4]) else str(value)) if isinstance(value,(int,float)) else str(value)
+        for key,model in self.models.items():model.formatters={0:lambda value,row:self.prefs.state(value)}
+        self.models['witnesses'].formatters.update({5:cost_amount,7:amount,4:lambda value,row:self.prefs.text(value)})
+        self.models['near_miss'].formatters.update({3:amount,6:amount})
+        self.models['frontier'].formatters.update({4:lambda value,row:self.prefs.text(value),6:amount})
+        self.show_identifiers();self.update_empty_state()
+
+    def show_identifiers(self,*_):
+        show=self.technical.isChecked()
+        for key,columns in (('witnesses',(1,2,6,8)),('near_miss',(1,4)),('frontier',(1,2,5))):
+            for column in columns:self.tables[key].setColumnHidden(column,not show)
+
+    def update_empty_state(self,*_):
+        if not self.presenter:return
+        key=('witnesses','near_miss','frontier')[self.tabs.currentIndex()]
+        count=self.models[key].rowCount()
+        self.emptyNotice.setText(self.prefs.text('items_count',count=count)+' · '+(self.prefs.text('strict_boundary_notice') if key=='near_miss' else self.prefs.text('empty_flip_notice') if count==0 else self.prefs.text('cost_family_notice')))
+        self.revise.setVisible(count==0 or key=='near_miss')
 
     def retranslate(self):
         super().retranslate()

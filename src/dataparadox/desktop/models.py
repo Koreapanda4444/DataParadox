@@ -15,7 +15,9 @@ class ReadOnlyTableModel(QAbstractTableModel):
         if not index.isValid() or not 0<=index.row()<len(self.rows) or not 0<=index.column()<len(self.headers):return None
         value=self.rows[index.row()][index.column()]
         if role==Qt.ItemDataRole.UserRole:return self.source_rows[index.row()]
-        if role in (Qt.ItemDataRole.DisplayRole,Qt.ItemDataRole.ToolTipRole,Qt.ItemDataRole.AccessibleTextRole):return '—' if value is None else str(value)
+        if role in (Qt.ItemDataRole.DisplayRole,Qt.ItemDataRole.ToolTipRole,Qt.ItemDataRole.AccessibleTextRole):
+            formatter=getattr(self,'formatters',{}).get(index.column())
+            return formatter(value,self.rows[index.row()]) if formatter else '—' if value is None else str(value)
         if role==Qt.ItemDataRole.TextAlignmentRole:
             try:Decimal(str(value));numeric=True
             except (InvalidOperation,ValueError):numeric=False

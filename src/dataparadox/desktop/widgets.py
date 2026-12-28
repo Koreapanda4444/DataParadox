@@ -67,3 +67,15 @@ def configure_table(table):
     table.horizontalHeader().setStretchLastSection(True);table.verticalHeader().setVisible(False);table.verticalHeader().setDefaultSectionSize(36)
     table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
     table.setColumnWidth(0,260)
+
+
+class EmptyState(QWidget):
+    """A named state plus a recovery action, never an unexplained blank table."""
+    def __init__(self,prefs,message,action,callback,parent=None):
+        super().__init__(parent);self.prefs=prefs;self.message=message;self.action=action
+        layout=QVBoxLayout(self);self.title=QLabel();self.title.setWordWrap(True)
+        self.button=QPushButton();self.button.clicked.connect(callback)
+        layout.addWidget(self.title);layout.addWidget(self.button);prefs.changed.connect(self.retranslate);self.retranslate()
+    def retranslate(self):
+        self.title.setText(self.prefs.text(self.message));self.button.setText(self.prefs.text(self.action))
+        self.setAccessibleName(self.prefs.text(self.message));self.button.setAccessibleName(self.prefs.text(self.action))

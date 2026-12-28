@@ -3,9 +3,10 @@
 import argparse
 import sys
 from PySide6.QtCore import Qt,Signal,QLockFile,QFileSystemWatcher,QTimer
-from PySide6.QtGui import QAction,QKeySequence
+from PySide6.QtGui import QAction,QKeySequence,QIcon
+from pathlib import Path
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,
-    QToolButton,QSizePolicy,QLabel,QListWidget,QListWidgetItem,QStackedWidget,QFrame,QStatusBar,QMessageBox,QScrollArea)
+    QStyle,QToolButton,QSizePolicy,QLabel,QListWidget,QListWidgetItem,QStackedWidget,QFrame,QStatusBar,QMessageBox,QScrollArea)
 from . import DESKTOP_VERSION
 from .i18n import Preferences
 
@@ -20,7 +21,7 @@ class MainWindow(QMainWindow):
     def __init__(self,prefs=None):
         super().__init__()
         self.prefs=prefs or Preferences()
-        self.setObjectName('desktopWindow')
+        self.setObjectName('desktopWindow');self.setWindowIcon(QIcon(str(Path(__file__).parent/'assets/dataparadox.svg')));QApplication.instance().setWindowIcon(self.windowIcon())
         self.setWindowTitle(f'DataParadox Desktop {DESKTOP_VERSION}')
         self.resize(1360,900);self.setMinimumSize(640,480);self._rail_requested=False
         from .settings import DesktopSettings,DiagnosticLog
@@ -73,6 +74,14 @@ class MainWindow(QMainWindow):
         self.replace_page('history',HistoryPage(self));self.jobs=JobManager(self)
         self.jobs.progress.connect(self.pages['run'].on_progress);self.jobs.busyChanged.connect(self.pages['run'].on_busy)
         self.jobs.completed.connect(self._job_completed);self.jobs.failed.connect(self._job_failed)
+        from .widgets import EmptyState
+        for key in ('overview','evidence','alternatives','coverage'):
+            page=self.pages[key];page.emptyState=EmptyState(self.prefs,'no_result','nav.setup',lambda:self.navigate('setup'),page)
+            page.layout.insertWidget(1,page.emptyState)
+        icons=('SP_DirHomeIcon','SP_FileIcon','SP_FileDialogDetailedView','SP_MediaPlay','SP_ComputerIcon','SP_FileDialogContentsView','SP_FileDialogListView','SP_MessageBoxInformation','SP_DialogSaveButton','SP_FileDialogInfoView')
+        for index,(key,_) in enumerate(PAGES):
+            self.navigation.item(index).setIcon(self.style().standardIcon(getattr(QStyle.StandardPixmap,icons[index])))
+            action=QAction(self);action.setShortcut(QKeySequence('Alt+'+str((index+1)%10)));action.triggered.connect(lambda checked=False,key=key:self.navigate(key));self.addAction(action)
         self.newAction=self.fileMenu.addAction(self.prefs.text('new_project'),self.pages['home'].create_dialog,QKeySequence('Ctrl+N'));self.fileMenu.insertAction(self.exitAction,self.newAction)
         self.openAction=self.fileMenu.addAction(self.prefs.text('open_project'),self.pages['home'].open_dialog,QKeySequence('Ctrl+O'));self.fileMenu.insertAction(self.exitAction,self.openAction)
 
@@ -83,6 +92,9 @@ class MainWindow(QMainWindow):
 
 
     def display_artifact(self,artifact):
+        for key in ('overview','evidence','alternatives','coverage'):
+            state=getattr(self.pages[key],'emptyState',None)
+            if state:state.hide()
         from .presentation import ResultPresenter
         self.artifact=artifact;self.presenter=ResultPresenter(artifact,trusted_worker=True);self.refresh_result_views();self.pages['history'].update_export_options();self.navigate('overview')
 
@@ -248,6 +260,9 @@ class MainWindow(QMainWindow):
         if hasattr(self,'project_changed'):self.project_changed()
 
     def clear_result_views(self):
+        for key in ('overview','evidence','alternatives','coverage'):
+            state=getattr(self.pages[key],'emptyState',None)
+            if state:state.show()
         # Keep native Views/Scenes alive across project switches; clear only their data.
         overview=self.pages['overview'];overview.presenter=None;overview.analysisChoice.clear();overview.countModel.replace([],[]);overview.banner.setText(self.prefs.text('no_result'))
         for card in overview.cards.values():card.set_content('','—')
@@ -317,7 +332,7 @@ class MainWindow(QMainWindow):
         self.navigation.setFixedWidth(64 if compact else 200)
         for index,(key,_) in enumerate(PAGES):
             item=self.navigation.item(index);text=self.prefs.text('nav.'+key)
-            item.setText(str(index+1) if compact else text);item.setToolTip(text)
+            item.setText('' if compact else text);item.setToolTip(text)
         self.navToggle.setToolTip(self.prefs.text('navigation'))
 
     def _select(self,row):

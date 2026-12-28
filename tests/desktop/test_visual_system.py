@@ -70,3 +70,18 @@ def test_live_preferences_keep_draft_cursor_and_job_identity(qtbot, tmp_path):
         assert editor.text() == "Unfinished 값 0.0500"
         assert editor.selectedText() == "fini"
     assert started == []
+
+
+def test_keyboard_shortcuts_and_empty_state_recovery(qtbot, tmp_path):
+    from PySide6.QtCore import QSettings, Qt
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    w = MainWindow(Preferences(QSettings(str(tmp_path / "keys.ini"), QSettings.Format.IniFormat)))
+    qtbot.addWidget(w); w.show(); qtbot.wait(20)
+    qtbot.keyClick(w, Qt.Key.Key_5, Qt.KeyboardModifier.AltModifier)
+    assert w.stack.currentIndex() == 4
+    state = w.pages["overview"].emptyState
+    assert state.isVisible() and state.accessibleName()
+    qtbot.mouseClick(state.button, Qt.MouseButton.LeftButton)
+    assert w.stack.currentIndex() == 2
+    assert all(not w.windowIcon().pixmap(size, size).isNull() for size in (16,20,24,32,48,256))

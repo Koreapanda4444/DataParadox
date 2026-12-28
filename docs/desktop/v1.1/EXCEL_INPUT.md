@@ -59,3 +59,14 @@ project data folder.
 
 C48b connects the GUI storage consent, reopening and interrupted-delivery
 recovery. Source-origin regeneration and full replay verification follow in C51.
+
+## GUI approval and recovery (C48b)
+
+The native approval dialog describes local private storage, sensitivity, source
+size, full-range validation and approval reset; No is the default. Reopening a
+prepared input verifies its active version and bytes without creating another
+raw-source dataset. Interrupted result delivery reopens an already committed
+snapshot. Startup only removes receipted scratch owned by dead operations;
+referenced snapshots, live processes, altered snapshots, unknown files and
+ambiguous ownership are preserved. Windows process inspection does not use
+kill(pid, 0). Full source-to-input replay is implemented separately in C51.

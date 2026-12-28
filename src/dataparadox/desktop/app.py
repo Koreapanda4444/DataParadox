@@ -153,13 +153,14 @@ class MainWindow(QMainWindow):
     def request_preview(self,request):
         if not self.jobs.busy:self.jobs.start('preview',request)
 
-    def request_import(self,path,parse_options=None,*,expected_fingerprint=None,copy_source=False):
+    def request_import(self,path,parse_options=None,*,expected_fingerprint=None,copy_source=False,input_version_id=None):
         if not self.project:return self.show_error('no_project')
         if self.jobs.busy:return self.show_error('job_already_running')
         if Path(path).suffix.lower() in ('.xlsx','.xls','.xlsm'):
             self.navigate('data');self.pages['data'].tabs.setCurrentWidget(self.pages['data'].excelPanel);self.pages['data'].excelPanel.clear();self.jobs.start('excel_inspect',{'source_path':str(path)});return
         payload={'path':str(path),'parse_options':parse_options or {},'expected_fingerprint':expected_fingerprint,
                  'copy_directory':str(self.project.data_dir/'source_copies') if copy_source else None}
+        if input_version_id:payload.update(input_version_id=input_version_id,project_path=str(self.project.path))
         self.jobs.start('inspect',payload)
 
     def _job_completed(self,request,result):
@@ -169,7 +170,7 @@ class MainWindow(QMainWindow):
             project=ProjectStore(result.payload['path'],migrate=False,check_integrity=False);project.recover_interrupted()
             self._set_project(project,self.pending_project_lock);self.pending_project_lock=None
             source=project.source()
-            if source:self.request_import(source['source_path'],source['parse_options'],expected_fingerprint=source['input_fingerprint'])
+            if source:self.request_import(source['source_path'],source['parse_options'],expected_fingerprint=source['input_fingerprint'],input_version_id=source.get('input_version_id'))
         elif request.action=='artifact_read':
             self.displayed_run_id=request.payload['run_id'];self.display_artifact(result.payload)
         elif request.action=='reproduce':
@@ -180,7 +181,7 @@ class MainWindow(QMainWindow):
             self.pages['history'].refresh();self.pages['history'].result.setText(json.dumps(result.payload,ensure_ascii=False));self.navigate('history')
         elif request.action=='excel_inspect':self.pages['data'].excelPanel.accept_metadata(result.payload)
         elif request.action=='excel_preview':self.pages['data'].excelPanel.accept_preview(result.payload)
-        elif request.action=='inspect':self.accept_input(result.payload)
+        elif request.action in ('inspect','excel_commit'):self.accept_input(result.payload)
         elif request.action=='preview':self.pages['data'].apply_page(result.payload)
         elif request.action=='holdout':
             self.pages['coverage'].accept_holdout(result.payload)
@@ -190,6 +191,11 @@ class MainWindow(QMainWindow):
         if self._close_after_job:QTimer.singleShot(0,self.close)
 
     def _job_failed(self,request,code):
+        if request.action=='excel_commit' and self.project:
+            version=self.project.input_version(request.job_id)
+            if version and self.project.get('active_input_version_id')==request.job_id:
+                self.statusBar().showMessage(self.prefs.text('input_saved_delivery_interrupted'))
+                source=self.project.source();self.request_import(source['source_path'],source['parse_options'],expected_fingerprint=source['input_fingerprint'],input_version_id=version['id']);return
         if request.action.startswith('excel_'):self.pages['data'].excelPanel.show_failure(code)
         if request.action=='project_open' and self.pending_project_lock:self.pending_project_lock.unlock();self.pending_project_lock=None
         self.pages['run'].state.setText(self.prefs.state('cancelled' if code=='cancelled' else 'failed')+' · '+code)
@@ -204,7 +210,12 @@ class MainWindow(QMainWindow):
         if self._close_after_job:QTimer.singleShot(0,self.close)
 
     def accept_input(self,metadata):
-        self.project.attach_source(metadata['source_path'],metadata['input_fingerprint'],metadata['schema_fingerprint'],metadata['parse_options'],copied=metadata['copied'])
+        version_id=metadata.get('input_version_id')
+        if version_id:
+            version=self.project.input_version(version_id)
+            if not version or self.project.get('active_input_version_id')!=version_id or version['input_fingerprint']!=metadata['input_fingerprint']:return self.show_error('input_lineage_blocked')
+        else:self.project.attach_source(metadata['source_path'],metadata['input_fingerprint'],metadata['schema_fingerprint'],metadata['parse_options'],copied=metadata['copied'])
+        self.clear_result_views()
         previous=self.project.get('last_confirmed_source')
         if previous and previous!=metadata['input_fingerprint']:
             value,_=self.project.configuration('metric')
@@ -217,6 +228,8 @@ class MainWindow(QMainWindow):
         self.pages['data'].show_input(metadata);self.diagnostic_log.record('source_verified')
         if hasattr(self.pages['setup'],'set_dataset'):self.pages['setup'].set_dataset(metadata)
         self.restore_run_configuration();self.navigate('data')
+        if version_id:self.pages['data'].tabs.setCurrentWidget(self.pages['data'].previewContainer)
+        self.pages['data'].excelPanel.set_busy(self.jobs.busy)
 
     def restore_run_configuration(self):
         if not self.project:return

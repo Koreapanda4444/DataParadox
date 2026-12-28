@@ -4,6 +4,9 @@ from PySide6.QtCore import QObject,Signal,QSettings
 from PySide6.QtWidgets import QApplication
 
 STRINGS={
+ 'excel_commit':('Approve private input copy','비공개 입력 사본 승인'),
+ 'excel_copy_consent':('Create a typed Parquet copy under:\n{destination}\nWorkbook size: {size} bytes (output size varies). The full selected range will be validated. The copy may contain sensitive data and remains on this device. The original workbook stays unchanged. Metric semantics and independence must be confirmed again. Continue?', '다음 위치에 자료형이 지정된 Parquet 사본을 만듭니다.\n{destination}\n통합 문서 크기: {size} 바이트 (출력 크기는 달라집니다). 선택 범위 전체를 검사합니다. 사본에 민감정보가 포함될 수 있으며 이 기기에 보관됩니다. 원본은 유지되고 지표 의미·독립성은 다시 확인해야 합니다. 계속할까요?'),
+ 'input_saved_delivery_interrupted':('Input saved; reopening after interrupted delivery.','입력 저장 완료 · 전달 중단 후 다시 여는 중입니다.'),
  'nav.home':('Projects','프로젝트'),'nav.data':('Data workspace','데이터 작업공간'),
  'nav.setup':('Analysis setup','분석 설정'),'nav.run':('Run center','실행 센터'),
  'nav.overview':('Results overview','결과 요약'),'nav.evidence':('Evidence explorer','근거 탐색'),

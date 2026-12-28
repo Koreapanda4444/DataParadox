@@ -136,3 +136,45 @@ def test_cancel_after_atomic_commit_returns_saved_input_instead_of_discarding_it
         result=JobResult.model_validate_json((folder/"result.json").read_text())
         assert result.payload["input_committed"] and store.get("active_input_version_id")==job.job_id
         assert json.loads(capsys.readouterr().out.splitlines()[-1])["event"]=="result"
+
+
+def test_gui_explicit_consent_commit_and_reopen_without_duplicate_versions(qtbot,tmp_path,monkeypatch):
+    from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QMessageBox
+    from dataparadox.desktop.app import MainWindow
+    from dataparadox.desktop.i18n import Preferences
+    path=workbook(tmp_path)
+    w=MainWindow(Preferences(QSettings(str(tmp_path/'ui.ini'),QSettings.Format.IniFormat)));qtbot.addWidget(w);w.show()
+    assert w.create_project(tmp_path/'gui.dpx','Workbook')
+    w.request_import(path);qtbot.waitUntil(lambda:not w.jobs.busy,timeout=20000)
+    panel=w.pages['data'].excelPanel;panel.request_preview();qtbot.waitUntil(lambda:not w.jobs.busy,timeout=20000)
+    monkeypatch.setattr(QMessageBox,'question',lambda *a,**kw:QMessageBox.StandardButton.No)
+    panel.request_commit();assert w.project.source() is None
+    monkeypatch.setattr(QMessageBox,'question',lambda *a,**kw:QMessageBox.StandardButton.Yes)
+    panel.request_commit();qtbot.waitUntil(lambda:not w.jobs.busy,timeout=30000)
+    identifier=w.project.get('active_input_version_id');assert identifier and w.dataset['input_version_id']==identifier
+    assert w.pages['data'].lastPage['total_rows']==4
+    source=w.project.source();w.request_import(source['source_path'],source['parse_options'],expected_fingerprint=source['input_fingerprint'],input_version_id=identifier)
+    qtbot.waitUntil(lambda:not w.jobs.busy,timeout=30000)
+    assert w.project.connection.execute('SELECT count(*) FROM input_versions').fetchone()[0]==1
+    assert w.dataset['input_version_id']==identifier
+
+
+def test_recovery_preserves_committed_altered_unknown_and_live_files(tmp_path,monkeypatch):
+    import os
+    from dataparadox.desktop import prepared_inputs as module
+    with project(tmp_path) as store:
+        monkeypatch.setattr(module,'_process_alive',lambda pid:pid==os.getpid())
+        def orphan(kind,pid=-1,altered=False,unknown=False):
+            identifier=str(uuid4());folder=store.internal_path(kind+'/'+identifier);folder.mkdir(parents=True)
+            receipt={'format':1,'project_id':store.get('project_id'),'operation_id':identifier,'pid':pid}
+            if kind=='inputs':
+                data=folder/'data.parquet';data.write_bytes(b'snapshot');receipt.update(snapshot_relative='inputs/'+identifier+'/data.parquet',input_fingerprint=module.file_fingerprint(data))
+                if altered:data.write_bytes(b'user altered')
+            if unknown:(folder/'user.txt').write_text('preserve')
+            (folder/'owner.json').write_text(json.dumps(receipt));return folder
+        dead=orphan('inputs');altered=orphan('inputs',altered=True);unknown=orphan('staging',unknown=True);live=orphan('staging',os.getpid())
+        result=DesktopService().execute(request(store,workbook(tmp_path)))
+        committed=Path(result.payload['source_path'])
+        assert module.recover_preparations(store)==1 and not dead.exists()
+        assert altered.exists() and unknown.exists() and live.exists() and committed.exists()

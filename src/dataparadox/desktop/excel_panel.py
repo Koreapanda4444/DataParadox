@@ -1,6 +1,6 @@
 """Native workbook selection, positional header mapping and bounded preview."""
 from PySide6.QtCore import Qt,QSignalBlocker
-from PySide6.QtWidgets import QFormLayout,QHBoxLayout,QLabel,QSpinBox,QComboBox,QCheckBox,QTableView,QTableWidget,QTableWidgetItem,QAbstractItemView,QGridLayout,QToolButton,QWidget
+from PySide6.QtWidgets import QFormLayout,QHBoxLayout,QLabel,QSpinBox,QComboBox,QCheckBox,QTableView,QTableWidget,QTableWidgetItem,QAbstractItemView,QGridLayout,QToolButton,QWidget,QMessageBox
 from .widgets import Page,configure_table
 from .models import PreviewTableModel
 
@@ -29,6 +29,7 @@ class ExcelPanel(Page):
         self.mapping_confirm=QCheckBox(self.prefs.text("excel_confirm_mapping"));self.bindings.append((self.mapping_confirm,"excel_confirm_mapping","setText"));self.layout.addWidget(self.mapping_confirm)
         self.mapping_confirm.toggled.connect(lambda:self.invalidate(clear_mapping=False,reset_confirmation=False))
         row=QHBoxLayout();self.preview_button=self.button("excel_preview",self.request_preview,True);row.addWidget(self.preview_button)
+        self.commit_button=self.button("excel_commit",self.request_commit,True);row.addWidget(self.commit_button)
         self.cancel_button=self.button("cancel",lambda:window.jobs.cancel());row.addWidget(self.cancel_button);self.layout.addLayout(row)
         self.table=QTableView();configure_table(self.table);self.model=PreviewTableModel(parent=self.table);self.table.setModel(self.model);self.table.setMinimumHeight(160);self.table.setMaximumHeight(240);self.layout.addWidget(self.table)
         self.summary=QLabel();self.summary.setWordWrap(True);self.layout.insertWidget(self.layout.indexOf(self.table),self.summary);self.layout.addStretch(1)
@@ -86,6 +87,15 @@ class ExcelPanel(Page):
             payload=self.selection();self.invalidate(reset_confirmation=False)
             self.window.jobs.start("excel_preview",payload)
         except ValueError:self.show_failure("workbook_invalid_selection")
+
+    def request_commit(self):
+        if self.window.jobs.busy or not self.last_preview or not self.last_preview["ready_for_approval"]:return
+        project=self.window.project
+        if not project:return
+        preview=self.last_preview
+        message=self.prefs.text("excel_copy_consent",destination=str(project.data_dir/"inputs"),size=self.metadata.get("source_size_bytes",self.metadata.get("size_bytes","—")))
+        if QMessageBox.question(self,self.prefs.text("excel_commit"),message,QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+        self.window.jobs.start("excel_commit",self.selection()|{"approved":True,"preview_fingerprint":preview["preview_fingerprint"],"expected_active_version":project.get("active_input_version_id")},project_path=str(project.path))
 
     def accept_preview(self,preview):
         if not self.metadata or preview["input_fingerprint"]!=self.metadata["input_fingerprint"]:return

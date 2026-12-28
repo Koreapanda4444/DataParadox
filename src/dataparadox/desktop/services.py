@@ -135,7 +135,15 @@ class DesktopService:
         if action in ('excel_inspect','excel_preview','excel_commit','quality','prep_preview','prep_commit'):
             from .preparation import execute_preparation
             payload,kind=execute_preparation(request,cancelled=cancelled,progress=progress)
-        elif action=='inspect':payload=inspect_input(**p);kind='input'
+        elif action=='inspect':
+            options=dict(p);version_id=options.pop('input_version_id',None);project_path=options.pop('project_path',None)
+            payload=inspect_input(**options);kind='input'
+            if version_id:
+                with ProjectStore(project_path,migrate=False) as project:
+                    version=project.input_version(version_id)
+                    if not version or version_id!=project.get('active_input_version_id') or not version['snapshot_relative']:raise ValueError('input_lineage_blocked')
+                    if Path(payload['source_path']).resolve()!=project.internal_path(version['snapshot_relative']).resolve() or payload['input_fingerprint']!=version['input_fingerprint']:raise ValueError('input_lineage_blocked')
+                    payload.update(input_version_id=version_id,origin_path=version['source_path'],origin_fingerprint=version['source_fingerprint'],copied=True)
         elif action=='preview':payload=query_page(p);kind='preview'
         elif action=='verify_source':payload=verify_reference(p['source_path'],p['input_fingerprint']);kind='verification'
         elif action=='project_create':
@@ -143,7 +151,9 @@ class DesktopService:
             kind='project'
         elif action=='project_open':
             with ProjectStore(p['path']) as project:
-                payload=project.metadata()|{'source':project.source(),'history':project.history()}
+                from .prepared_inputs import recover_preparations
+                recovered=recover_preparations(project)
+                payload=project.metadata()|{'source':project.source(),'history':project.history(),'recovered_preparations':recovered}
             kind='project'
         elif action=='analyze':payload=self.analyze(p,cancelled=cancelled,progress=progress);kind='artifact'
         elif action=='artifact_read':

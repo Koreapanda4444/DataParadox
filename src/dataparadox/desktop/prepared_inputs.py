@@ -131,3 +131,50 @@ def commit_workbook(request,*,cancelled=None,progress=None):
                 origin_fingerprint=selection.input_fingerprint,original_options={"format":"xlsx","selection":preview["effective_selection"],
                     "preview_fingerprint":preview["preview_fingerprint"],"counts":metadata["preparation_counts"]},
                 parser_version="openpyxl:"+parser_version,expected_active_version=commit.expected_active_version,cancelled=cancelled,progress=progress,guard=lambda:budget.check(force=True))
+
+
+def _process_alive(pid):
+    """Unknown ownership is live. Windows kill(pid,0) is deliberately never used."""
+    if not isinstance(pid,int) or pid<=0:return True
+    if os.name=='nt':
+        import ctypes
+        from ctypes import wintypes
+        kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+        kernel.OpenProcess.argtypes=[wintypes.DWORD,wintypes.BOOL,wintypes.DWORD];kernel.OpenProcess.restype=wintypes.HANDLE
+        handle=kernel.OpenProcess(0x1000,False,pid)
+        if not handle:return ctypes.get_last_error()!=87
+        try:
+            code=wintypes.DWORD()
+            return not kernel.GetExitCodeProcess(handle,ctypes.byref(code)) or code.value==259
+        finally:kernel.CloseHandle(handle)
+    try:os.kill(pid,0);return True
+    except ProcessLookupError:return False
+    except (OSError,OverflowError):return True
+
+
+def recover_preparations(project):
+    """Remove only dead, receipted scratch; preserve referenced or ambiguous files."""
+    removed=0
+    for kind in ('staging','inputs'):
+        root=project.internal_path(kind)
+        if not root.is_dir() or root.is_symlink():continue
+        for directory in root.iterdir():
+            if not directory.is_dir() or directory.is_symlink():continue
+            try:
+                UUID(directory.name);owner=directory/'owner.json'
+                if owner.is_symlink() or owner.stat().st_size>4096:continue
+                receipt=json.loads(owner.read_text())
+                if receipt.get('format')!=1 or receipt.get('project_id')!=project.get('project_id') or receipt.get('operation_id')!=directory.name or _process_alive(receipt.get('pid')):continue
+                if kind=='inputs' and project.input_version(directory.name):continue
+                files=list(directory.iterdir())
+                if any(not p.is_file() or p.is_symlink() for p in files):continue
+                if kind=='staging':
+                    if any(p.name not in ('owner.json','candidate.parquet') and not re.fullmatch(r'chunk-[0-9]+\.parquet',p.name) for p in files):continue
+                else:
+                    if set(p.name for p in files)-{'owner.json','data.parquet'}:continue
+                    target=directory/'data.parquet'
+                    if target.exists() and (receipt.get('snapshot_relative')!='inputs/'+directory.name+'/data.parquet' or file_fingerprint(target)!=receipt.get('input_fingerprint')):continue
+                for path in files:path.unlink()
+                directory.rmdir();removed+=1
+            except (ValueError,OSError,KeyError):continue
+    return removed

@@ -15,6 +15,8 @@ class WorkbookSelection(WorkbookInspectPayload):
     header_row: int = Field(default=1, ge=1, le=1048576)
     first_column: int = Field(default=1, ge=1, le=16384)
     last_column: int | None = Field(default=None, ge=1, le=16384)
+    first_data_row: int | None = Field(default=None, ge=1, le=1048576)
+    preview_column_offset: int = Field(default=0, ge=0, le=255)
     last_row: int | None = Field(default=None, ge=1, le=1048576)
     column_names: dict[str,str] = Field(default_factory=dict, max_length=256)
     column_types: dict[str,Literal["string","integer","float","boolean","date"]] = Field(default_factory=dict, max_length=256)
@@ -26,7 +28,8 @@ class WorkbookSelection(WorkbookInspectPayload):
     def range_valid(self):
         if self.last_column is not None and not 0 <= self.last_column-self.first_column < 256:
             raise ValueError("selected_column_budget")
-        if self.last_row is not None and self.last_row < self.header_row:
+        if self.first_data_row is not None and self.first_data_row <= self.header_row:raise ValueError("invalid_data_start_row")
+        if self.last_row is not None and self.last_row < (self.first_data_row or self.header_row):
             raise ValueError("invalid_selected_rows")
         if any(not value.strip() or len(value)>256 for value in self.column_names.values()):
             raise ValueError("invalid_column_mapping")

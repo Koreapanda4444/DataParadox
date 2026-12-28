@@ -23,8 +23,9 @@ The memory counter is a process high-water mark; workers handle one request.
 Only local .xlsx is supported. Legacy .xls, macro .xlsm, corrupt/encrypted
 containers, XML entity declarations and unsupported structures give an explicit
 failure. Source changes, cancellation and resource failures do not activate a
-new input. Range/type preview and approved immutable Parquet snapshots are
-implemented in the following work units.
+new input. Range/type preview is connected to the native GUI in C47, with positional
+header mapping, bounded column pages and sample/full-validation distinctions.
+Approved immutable Parquet snapshots follow in C48.
 
 References checked alongside the installed 3.1.5 source:
 https://openpyxl.readthedocs.io/en/stable/optimized.html

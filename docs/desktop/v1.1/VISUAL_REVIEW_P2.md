@@ -30,3 +30,12 @@ clear-state regression. Consent is independent from export permissions.
 Subsequent phases still require new input/setup/comparison/report screens, all
 languages/themes/DPI states and Windows package captures. This review does not
 claim final acceptance of those unfinished phases.
+
+## C47 Excel preview review
+
+The source GUI opened a synthetic XLSX through actual worker inspection and
+preview. The developer opened the saved screenshot in visual/excel. Large
+vertical gaps were removed, range/type controls are available through named
+expanders, and sample scope is shown above the table. Original column names
+remain untranslated. The active analysis input is unchanged by inspection or
+preview. This is Linux offscreen evidence, not a Windows installation test.

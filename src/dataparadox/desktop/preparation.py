@@ -16,4 +16,7 @@ def execute_preparation(request, *, cancelled=None, progress=None):
     if request.action=="excel_inspect":
         from .workbooks import inspect_workbook
         return inspect_workbook(**request.payload,cancelled=cancelled,progress=progress),"workbook"
+    if request.action=="excel_preview":
+        from .workbook_preview import preview_workbook
+        return preview_workbook(request.payload,cancelled=cancelled,progress=progress),"workbook"
     raise PreparationError("preparation_unavailable")

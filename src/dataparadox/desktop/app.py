@@ -71,7 +71,7 @@ class MainWindow(QMainWindow):
         from .coverage_page import CoveragePage
         self.replace_page('coverage',CoveragePage(self))
         from .history_page import HistoryPage
-        self.replace_page('history',HistoryPage(self));self.jobs=JobManager(self)
+        self.replace_page('history',HistoryPage(self));self.jobs=JobManager(self);self.jobs.busyChanged.connect(self.pages['data'].excelPanel.set_busy)
         self.jobs.progress.connect(self.pages['run'].on_progress);self.jobs.busyChanged.connect(self.pages['run'].on_busy)
         self.jobs.completed.connect(self._job_completed);self.jobs.failed.connect(self._job_failed)
         from .widgets import EmptyState
@@ -156,6 +156,8 @@ class MainWindow(QMainWindow):
     def request_import(self,path,parse_options=None,*,expected_fingerprint=None,copy_source=False):
         if not self.project:return self.show_error('no_project')
         if self.jobs.busy:return self.show_error('job_already_running')
+        if Path(path).suffix.lower() in ('.xlsx','.xls','.xlsm'):
+            self.navigate('data');self.pages['data'].tabs.setCurrentWidget(self.pages['data'].excelPanel);self.pages['data'].excelPanel.clear();self.jobs.start('excel_inspect',{'source_path':str(path)});return
         payload={'path':str(path),'parse_options':parse_options or {},'expected_fingerprint':expected_fingerprint,
                  'copy_directory':str(self.project.data_dir/'source_copies') if copy_source else None}
         self.jobs.start('inspect',payload)
@@ -176,6 +178,8 @@ class MainWindow(QMainWindow):
         elif request.action in ('export','bundle_reproduce'):
             import json
             self.pages['history'].refresh();self.pages['history'].result.setText(json.dumps(result.payload,ensure_ascii=False));self.navigate('history')
+        elif request.action=='excel_inspect':self.pages['data'].excelPanel.accept_metadata(result.payload)
+        elif request.action=='excel_preview':self.pages['data'].excelPanel.accept_preview(result.payload)
         elif request.action=='inspect':self.accept_input(result.payload)
         elif request.action=='preview':self.pages['data'].apply_page(result.payload)
         elif request.action=='holdout':
@@ -186,6 +190,7 @@ class MainWindow(QMainWindow):
         if self._close_after_job:QTimer.singleShot(0,self.close)
 
     def _job_failed(self,request,code):
+        if request.action.startswith('excel_'):self.pages['data'].excelPanel.show_failure(code)
         if request.action=='project_open' and self.pending_project_lock:self.pending_project_lock.unlock();self.pending_project_lock=None
         self.pages['run'].state.setText(self.prefs.state('cancelled' if code=='cancelled' else 'failed')+' · '+code)
         self.pages['run'].bar.setRange(0,1);self.pages['run'].bar.setValue(0)
@@ -226,7 +231,7 @@ class MainWindow(QMainWindow):
         source=self.project.source()
         if source:
             self.pages['data'].sourceLabel.setText(source['source_path'])
-            self.pages['data'].connectionLabel.setText(self.prefs.text('missing'))
+            self.pages['data'].connectionLabel.setText(self.prefs.text('reference_pending'))
 
     def show_error(self,code):
         QMessageBox.warning(self,self.prefs.text('error'),self.prefs.text('error')+'\n'+str(code))

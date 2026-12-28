@@ -314,3 +314,50 @@ STRINGS.update({'phase.inspecting_workbook':('Inspecting workbook','통합 문�
  'phase.quality':('Checking data quality','데이터 품질 검사'),
  'error.protocol_version_mismatch':('GUI and worker protocols differ. Restore the complete application folder.','GUI와 워커 프로토콜이 다릅니다. 프로그램 폴더 전체를 복원하세요.'),
  'error.project_changed':('The project changed; the previous task response was discarded.','프로젝트가 바뀌어 이전 작업 응답을 반영하지 않았습니다.')})
+
+STRINGS.update({
+ 'excel':('Excel import','Excel 가져오기'),'automatic':('Automatic','자동'),
+ 'excel_no_source':('Choose a local .xlsx workbook from Open data.','데이터 불러오기에서 로컬 .xlsx 통합 문서를 선택하세요.'),
+ 'excel_sheet':('Worksheet','워크시트'),'excel_hidden':('Hidden','숨김'),
+ 'excel.header_row':('Header row','머리글 행'),'excel.first_data_row':('First data row','첫 데이터 행'),
+ 'excel.last_row':('Last included row','마지막 포함 행'),'excel.first_column':('First column (1=A)','첫 열 (1=A)'),
+ 'excel.last_column':('Last included column','마지막 포함 열'),'excel.preview_column_offset':('Preview column offset','미리보기 열 이동'),
+ 'excel_skip_empty':('Skip entirely empty rows','완전히 빈 행 제외'),
+ 'excel_columns':('Column names and data types','열 이름·자료형 설정'),
+ 'excel_confirm_mapping':('I reviewed the positional names and resolved header conflicts.','열 위치별 이름을 확인하고 머리글 충돌을 해결했습니다.'),
+ 'excel_preview':('Preview selected range','선택 범위 미리보기'),'excel_preview_required':('Options changed. Preview this selection again.','설정이 바뀌었습니다. 선택 범위를 다시 미리 보세요.'),
+ 'excel_pending':('Workbook preview: {name}. The active analysis input is unchanged.','통합 문서 미리보기: {name} · 활성 분석 입력은 아직 바뀌지 않았습니다.'),
+ 'excel_position':('Excel position','Excel 열 번호'),'excel_source_header':('Original header','원래 머리글'),
+ 'excel_analysis_name':('Analysis column name','분석 열 이름'),'excel_sample_type':('Observed sample types','표본 관측 자료형'),
+ 'excel_target_type':('Target type','목표 자료형'),
+ 'excel_sample':('Sample: {rows} rows; {shown}/{total} columns shown. Full validation occurs on approval.','표본 {rows}행 · {shown}/{total}열 표시 · 전체 검증은 확정 시 수행합니다.'),
+ 'excel_mapping_required':('Blank or duplicate headers require explicit positional mapping.','빈 머리글·중복 이름을 열 위치별로 명시적으로 매핑해야 합니다.'),
+ 'type.string':('Text','문자열'),'type.integer':('Integer','정수'),'type.float':('Real number','실수'),
+ 'type.boolean':('Boolean','참/거짓'),'type.date':('Date','날짜'),'type.datetime':('Date and time','날짜·시간'),'type.null':('Missing','결측'),
+ 'excel_warning.empty_row_preview_limit':('Empty-row preview bound reached; narrow the data range.','빈 행 미리보기 한도 도달 · 데이터 시작 범위를 조정하세요.'),
+ 'excel_warning.leading_zero_display_format':('Numeric display format contains leading zeros; lost digits are not reconstructed.','숫자 표시 서식에 선행 0이 있습니다. 잃은 자릿수를 복원하지 않습니다.'),
+ 'excel_warning.date_format_normalized':('Dates use the workbook epoch and ISO preview.','통합 문서 날짜 기준을 사용하며 ISO 형식으로 미리 봅니다.'),
+ 'excel_warning.mixed_column_types':('Mixed types found in the sample; review the target type.','표본에 혼합 자료형이 있습니다. 목표 자료형을 확인하세요.'),
+ 'excel_warning.merged_cells_present':('Merged cells remain empty outside their anchor; no filling is performed.','병합 셀의 기준 셀 밖은 빈 값으로 유지하며 자동으로 채우지 않습니다.'),
+ 'excel_warning.workbook_formulas_blocked':('Formula cells block approval; save values or exclude their columns.','수식 셀은 확정을 차단합니다. 값으로 저장하거나 해당 열을 제외하세요.'),
+ 'excel_warning.workbook_type_conversion_failed':('Excel error cells require correction or exclusion.','Excel 오류 셀을 수정하거나 해당 열을 제외하세요.'),
+ 'error.workbook_unsupported_format':('Only local .xlsx is supported. Save legacy or macro workbooks as values in .xlsx.','로컬 .xlsx만 지원합니다. 구형·매크로 문서는 값을 보존한 .xlsx로 저장하세요.'),
+ 'error.workbook_corrupt_or_encrypted':('The workbook is encrypted, corrupt or structurally unsupported. Save an unencrypted .xlsx copy.','암호화·손상 또는 미지원 구조입니다. 암호화하지 않은 .xlsx 사본으로 저장하세요.'),
+ 'error.workbook_budget_exceeded':('Workbook resource limit reached. Reduce file size, sheets or selected range.','통합 문서 자원 한도에 도달했습니다. 파일 크기·시트·선택 범위를 줄이세요.'),
+ 'error.workbook_source_changed':('Workbook bytes changed. Inspect the current file again.','통합 문서 바이트가 바뀌었습니다. 현재 파일을 다시 검사하세요.'),
+ 'error.workbook_formulas_blocked':('Selected formula cells are blocked. Save values or exclude their columns.','선택 범위의 수식 셀은 차단합니다. 값으로 저장하거나 열을 제외하세요.'),
+ 'error.workbook_header_mapping_required':('Review blank, duplicate or invalid column names.','빈 이름·중복·유효하지 않은 열 이름을 확인하세요.'),
+ 'error.workbook_sheet_not_found':('Choose an existing worksheet.','실제로 존재하는 워크시트를 선택하세요.'),
+ 'error.workbook_type_conversion_failed':('A value cannot be converted without loss. Review its type or exclude the column.','손실 없이 변환할 수 없는 값이 있습니다. 자료형을 확인하거나 열을 제외하세요.'),
+ 'error.preparation_cancelled':('Preparation was cancelled. The previous input remains active.','준비를 취소했습니다. 이전 입력을 유지합니다.')
+})
+
+STRINGS.update({'open_data':('Open data','데이터 불러오기'),'no_input_selected':('No analysis input selected','분석 입력을 아직 선택하지 않았습니다.')})
+
+STRINGS.update({'excel_range_options':('Header and range options','머리글·범위 선택'),
+ 'excel_range_summary':('Header {header}; data rows {first}–{last}; columns {left}–{right}.','머리글 {header}행 · 데이터 {first}–{last}행 · {left}–{right}열'),
+ 'excel_warning.external_links_not_updated':('External connections exist and are not refreshed.','외부 연결이 있으며 갱신하지 않습니다.'),
+ 'error.workbook_invalid_selection':('Check the worksheet, header, row/column range and mapping.','시트·머리글·행/열 범위·열 매핑을 확인하세요.'),
+ 'error.cancelled':('Cancelled. The previous analysis input remains active.','취소했습니다. 이전 분석 입력을 유지합니다.')})
+
+STRINGS['excel_end']=('End','끝')

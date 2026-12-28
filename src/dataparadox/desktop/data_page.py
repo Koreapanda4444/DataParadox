@@ -12,11 +12,11 @@ class DataPage(Page):
         actions=QHBoxLayout();self.loadButton=self.button('open_data',self.open_dialog,True);actions.addWidget(self.loadButton)
         self.reconnectButton=self.button('reconnect',self.reconnect);actions.addWidget(self.reconnectButton);actions.addStretch();self.layout.addLayout(actions)
         self.sourceLabel=QLabel('—');self.sourceLabel.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse);self.layout.addWidget(self.sourceLabel)
-        self.connectionLabel=self.label('missing');self.layout.addWidget(self.connectionLabel)
-        form=QFormLayout();self.separator=QLineEdit(',');self.separator.setMaxLength(1);self.separator.setAccessibleName(self.prefs.text('separator'))
+        self.connectionLabel=QLabel(self.prefs.text('no_input_selected'));self.layout.addWidget(self.connectionLabel)
+        self.csvOptions=QWidget();form=QFormLayout(self.csvOptions);self.separator=QLineEdit(',');self.separator.setMaxLength(1);self.separator.setAccessibleName(self.prefs.text('separator'))
         self.nulls=QLineEdit('NA,NULL,null');form.addRow(self.label('separator'),self.separator);form.addRow(self.label('null_values'),self.nulls)
         self.copyCheck=QCheckBox(self.prefs.text('copy_source'));self.bindings.append((self.copyCheck,'copy_source','setText'));form.addRow(self.copyCheck)
-        self.layout.addLayout(form);self.layout.addWidget(self.label('reference_only'))
+        self.layout.addWidget(self.csvOptions);self.referenceNotice=self.label('reference_only');self.layout.addWidget(self.referenceNotice)
         self.tabs=QTabWidget();self.previewContainer=QWidget();self.previewLayout=QVBoxLayout(self.previewContainer)
         from .models import PreviewTableModel
         from .widgets import configure_table
@@ -36,11 +36,17 @@ class DataPage(Page):
         self.profileText=QPlainTextEdit();self.profileText.setReadOnly(True);self.profileText.setMaximumBlockCount(10000)
         from .profile_view import ProfileView
         self.profileView=ProfileView(self.prefs);self.tabs.addTab(self.profileView,self.prefs.text('profile'));self.tabs.addTab(self.profileText,'JSON');self.layout.addWidget(self.tabs,1)
-        self.nextButton=self.button('nav.setup',lambda:window.navigate('setup'));self.layout.addWidget(self.nextButton)
+        self.nextButton=self.button('nav.setup',lambda:window.navigate('setup'));self.layout.addWidget(self.nextButton);self.nextButton.setEnabled(False)
+        from .excel_panel import ExcelPanel
+        self.excelPanel=ExcelPanel(window);self.tabs.addTab(self.excelPanel,self.prefs.text('excel'));self.tabs.currentChanged.connect(self.tab_changed)
 
+
+    def tab_changed(self,*_):
+        excel=self.tabs.currentWidget()==self.excelPanel;self.csvOptions.setVisible(not excel);self.referenceNotice.setVisible(not excel)
 
     def clear_input(self):
-        self.sourceLabel.setText('—');self.connectionLabel.setText(self.prefs.text('missing'));self.profileText.clear();self.profileView.clear_input();self.previewModel.replace([],[])
+        self.excelPanel.clear()
+        self.sourceLabel.setText('—');self.connectionLabel.setText(self.prefs.text('no_input_selected'));self.profileText.clear();self.profileView.clear_input();self.previewModel.replace([],[])
         self.lastPage=None;self.previewOffset=0;self.previewColumnOffset=0;self.pageLabel.setText('—');self.filterValue.clear();self.sortColumn.clear();self.filterColumn.clear()
         self.copyCheck.setChecked(False);self.separator.setText(',');self.nulls.setText('NA,NULL,null');self.nextButton.setEnabled(False)
 
@@ -71,14 +77,14 @@ class DataPage(Page):
     def parse_options(self):return {'separator':self.separator.text() or ',', 'null_values':[v for v in self.nulls.text().split(',') if v!=''],'encoding':'utf8'}
 
     def open_dialog(self):
-        path,_=QFileDialog.getOpenFileName(self,self.prefs.text('open_data'),self.window.settings.output_directory(),'Data (*.csv *.parquet)')
+        path,_=QFileDialog.getOpenFileName(self,self.prefs.text('open_data'),self.window.settings.output_directory(),'Data (*.csv *.parquet *.xlsx);;All files (*)')
         if path:self.window.request_import(path,self.parse_options(),copy_source=self.copyCheck.isChecked())
 
     def reconnect(self):
         if not self.window.project:return self.window.show_error('no_project')
         source=self.window.project.source()
         if not source:return self.open_dialog()
-        path,_=QFileDialog.getOpenFileName(self,self.prefs.text('reconnect'),'','Data (*.csv *.parquet)')
+        path,_=QFileDialog.getOpenFileName(self,self.prefs.text('reconnect'),'','Data (*.csv *.parquet *.xlsx);;All files (*)')
         if path:self.window.request_import(path,source['parse_options'],expected_fingerprint=source['input_fingerprint'])
 
     def show_input(self,metadata):
@@ -90,7 +96,7 @@ class DataPage(Page):
         self.separator.setText(metadata['parse_options']['separator']);self.nulls.setText(','.join(metadata['parse_options']['null_values']))
 
     def dragEnterEvent(self,event):
-        if any(url.isLocalFile() and url.toLocalFile().lower().endswith(('.csv','.parquet')) for url in event.mimeData().urls()):event.acceptProposedAction()
+        if any(url.isLocalFile() and url.toLocalFile().lower().endswith(('.csv','.parquet','.xlsx','.xls','.xlsm')) for url in event.mimeData().urls()):event.acceptProposedAction()
 
     def dropEvent(self,event):
         paths=[url.toLocalFile() for url in event.mimeData().urls() if url.isLocalFile()]
@@ -98,5 +104,7 @@ class DataPage(Page):
 
     def retranslate(self):
         super().retranslate()
+        if hasattr(self,'connectionLabel'):
+            dataset=getattr(self.window,'dataset',None);self.connectionLabel.setText(self.prefs.text(dataset.get('source_status','connected') if dataset else 'no_input_selected'))
         if hasattr(self,'tabs'):
-            self.tabs.setTabText(0,self.prefs.text('source'));self.tabs.setTabText(1,self.prefs.text('profile'))
+            self.tabs.setTabText(0,self.prefs.text('source'));self.tabs.setTabText(1,self.prefs.text('profile'));self.tabs.setTabText(3,self.prefs.text('excel'))

@@ -148,21 +148,23 @@ def open_bounded_workbook(source_path,expected=None,*,limits=None,cancelled=None
         scratch=Path(folder)/"input.xlsx";book=None
         fingerprint,size=_copy_source(source,scratch,budget,expected)
         try:
-            external=_validate_archive(scratch,budget)
-            from openpyxl import load_workbook
-            book=load_workbook(scratch,read_only=True,data_only=False,keep_links=False)
-            if len(book.worksheets)>limits.sheets:raise PreparationError("workbook_budget_exceeded")
-            # Shared strings are XML-expanded before worksheet iteration.
-            for sheet in book.worksheets:
-                if len(getattr(sheet,"_shared_strings",[]))>200_000:
-                    raise PreparationError("workbook_budget_exceeded")
-            budget.check()
+            try:
+                external=_validate_archive(scratch,budget)
+                from openpyxl import load_workbook
+                book=load_workbook(scratch,read_only=True,data_only=False,keep_links=False)
+                if len(book.worksheets)>limits.sheets:raise PreparationError("workbook_budget_exceeded")
+                # Shared strings are XML-expanded before worksheet iteration.
+                for sheet in book.worksheets:
+                    if len(getattr(sheet,"_shared_strings",[]))>200_000:
+                        raise PreparationError("workbook_budget_exceeded")
+                budget.check()
+
+            except PreparationError:raise
+            except (PermissionError,FileNotFoundError):raise
+            except Exception:raise PreparationError("workbook_corrupt_or_encrypted") from None
             yield book,{"source_path":str(source),"input_fingerprint":fingerprint,"file_bytes":size,
                 "external_links_present":external,"external_links_updated":False,"formula_execution":False},budget
             if not _source_matches(source,fingerprint,budget):raise PreparationError("workbook_source_changed")
-        except PreparationError:raise
-        except (PermissionError,FileNotFoundError):raise
-        except Exception:raise PreparationError("workbook_corrupt_or_encrypted") from None
         finally:
             if book is not None:book.close()
 

@@ -1,0 +1,15 @@
+{
+  "platform": "offscreen",
+  "size": [
+    1280,
+    900
+  ],
+  "preview_top": 715,
+  "panel_size": [
+    1016,
+    988
+  ],
+  "sample_rows": 4,
+  "full_validation": false,
+  "active_input_unchanged": true
+}
